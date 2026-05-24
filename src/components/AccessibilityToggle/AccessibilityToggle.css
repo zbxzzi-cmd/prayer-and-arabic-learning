@@ -1,0 +1,66 @@
+/* Toggle Button Style */
+.accessibility-toggle {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1000;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--color-surface);
+    color: var(--color-primary);
+    box-shadow: var(--shadow-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1.2rem;
+    transition: all 0.3s ease;
+    border: 2px solid var(--color-border);
+}
+
+.accessibility-toggle:hover {
+    transform: scale(1.05);
+    border-color: var(--color-primary);
+}
+
+.accessibility-toggle.active {
+    background: var(--color-primary);
+    color: white;
+    border-color: var(--color-primary);
+}
+
+/* GLOBAL ACCESSIBILITY MODE OVERRIDES */
+body.accessible-mode {
+    --a11y-scale: 1.25;
+    /* 25% Larger */
+    letter-spacing: 0.02em;
+    word-spacing: 0.05em;
+}
+
+/* Apply scaling to common elements */
+body.accessible-mode p,
+body.accessible-mode span,
+body.accessible-mode button,
+body.accessible-mode input,
+body.accessible-mode li {
+    font-size: calc(1rem * var(--a11y-scale));
+    line-height: 1.8;
+}
+
+body.accessible-mode h1 {
+    font-size: calc(2.5rem * var(--a11y-scale));
+}
+
+body.accessible-mode h2 {
+    font-size: calc(2rem * var(--a11y-scale));
+}
+
+body.accessible-mode h3 {
+    font-size: calc(1.5rem * var(--a11y-scale));
+}
+
+body.accessible-mode .arabic-text {
+    font-size: calc(2.5rem * var(--a11y-scale));
+    line-height: 2.5;
+}

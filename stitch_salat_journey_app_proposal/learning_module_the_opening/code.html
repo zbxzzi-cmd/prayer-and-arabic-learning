@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Salat Journey - The Opening</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&amp;family=Inter:wght@400;500;600&amp;family=Noto+Naskh+Arabic:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-surface": "#1b1c1a",
+              "surface-dim": "#dbdad6",
+              "tertiary-fixed-dim": "#c8c8b0",
+              "surface-container-high": "#eae8e4",
+              "on-error-container": "#93000a",
+              "inverse-primary": "#95d3ba",
+              "on-secondary-fixed-variant": "#574500",
+              "on-surface-variant": "#3f4946",
+              "primary": "#003325",
+              "on-primary-container": "#7dbba2",
+              "tertiary-fixed": "#e4e4cc",
+              "on-primary-fixed": "#002117",
+              "secondary-fixed-dim": "#e9c349",
+              "inverse-surface": "#30312e",
+              "on-primary": "#ffffff",
+              "on-tertiary": "#ffffff",
+              "error": "#ba1a1a",
+              "inverse-on-surface": "#f2f0ed",
+              "on-secondary-container": "#745c00",
+              "tertiary": "#2b2d1d",
+              "surface-tint": "#2b6954",
+              "surface-container-lowest": "#ffffff",
+              "surface-container": "#efeeea",
+              "on-background": "#1b1c1a",
+              "error-container": "#ffdad6",
+              "outline-variant": "#bfc9c5",
+              "primary-fixed-dim": "#95d3ba",
+              "on-secondary-fixed": "#241a00",
+              "on-tertiary-fixed-variant": "#474836",
+              "outline": "#707976",
+              "surface-container-low": "#f5f3ef",
+              "background": "#fbf9f5",
+              "secondary": "#735c00",
+              "surface-bright": "#fbf9f5",
+              "secondary-container": "#fed65b",
+              "secondary-fixed": "#ffe088",
+              "tertiary-container": "#424332",
+              "on-tertiary-fixed": "#1b1d0e",
+              "surface": "#fbf9f5",
+              "on-error": "#ffffff",
+              "on-secondary": "#ffffff",
+              "primary-fixed": "#b0f0d6",
+              "primary-container": "#024c39",
+              "surface-container-highest": "#e4e2de",
+              "on-primary-fixed-variant": "#0b513d",
+              "surface-variant": "#e4e2de",
+              "on-tertiary-container": "#afb099"
+            },
+            fontFamily: {
+              "headline": ["Manrope"],
+              "body": ["Inter"],
+              "label": ["Inter"],
+              "arabic": ["Noto Naskh Arabic"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        }
+        .arabic-text {
+            font-family: 'Noto Naskh Arabic', serif;
+            line-height: 2.2;
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-background font-body text-on-surface">
+<!-- TopNavBar -->
+<header class="bg-[#fbf9f5]/80 dark:bg-emerald-950/80 backdrop-blur-md sticky top-0 z-50 flex justify-between items-center px-10 h-20 w-full max-w-none shadow-[0_20px_40px_rgba(43,105,84,0.06)]">
+<div class="text-2xl font-bold text-[#004B40] dark:text-emerald-500 font-headline">Salat Journey</div>
+<div class="hidden md:flex items-center space-x-8 font-manrope text-sm font-semibold tracking-wide">
+<a class="text-[#1b1c1a]/60 dark:text-white/60 hover:bg-[#f5f3ef] dark:hover:bg-emerald-900/40 transition-colors px-3 py-2 rounded-lg" href="#">Home</a>
+<a class="text-[#004B40] dark:text-emerald-400 font-bold px-3 py-2 rounded-lg" href="#">Learn</a>
+<a class="text-[#1b1c1a]/60 dark:text-white/60 hover:bg-[#f5f3ef] dark:hover:bg-emerald-900/40 transition-colors px-3 py-2 rounded-lg" href="#">Library</a>
+<a class="text-[#1b1c1a]/60 dark:text-white/60 hover:bg-[#f5f3ef] dark:hover:bg-emerald-900/40 transition-colors px-3 py-2 rounded-lg" href="#">Play</a>
+</div>
+<div class="flex items-center space-x-4">
+<button class="material-symbols-outlined text-[#004B40] p-2 hover:bg-[#f5f3ef] rounded-full transition-colors" data-icon="notifications">notifications</button>
+<button class="material-symbols-outlined text-[#004B40] p-2 hover:bg-[#f5f3ef] rounded-full transition-colors" data-icon="account_circle">account_circle</button>
+</div>
+</header>
+<div class="flex min-h-screen">
+<!-- SideNavBar -->
+<aside class="hidden md:flex flex-col p-6 space-y-4 h-screen w-72 fixed left-0 top-0 z-40 bg-[#fbf9f5] dark:bg-emerald-950 border-r border-[#bfc9c5]/15 pt-24">
+<div class="mb-8 px-4">
+<h3 class="font-black text-xl text-[#004B40] dark:text-emerald-500 font-headline leading-tight">Salat Journey</h3>
+<p class="text-xs text-[#1b1c1a]/60 font-medium">Shia Ithna Ashari Guide</p>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="flex items-center space-y-4 text-[#1b1c1a] dark:text-white/80 px-4 py-3 hover:bg-[#f5f3ef] dark:hover:bg-emerald-900/50 rounded-xl transition-all duration-300" href="#">
+<span class="material-symbols-outlined mr-3" data-icon="map">map</span>
+<span class="font-manrope text-base">Journey</span>
+</a>
+<a class="flex items-center space-y-4 text-[#1b1c1a] dark:text-white/80 px-4 py-3 hover:bg-[#f5f3ef] dark:hover:bg-emerald-900/50 rounded-xl transition-all duration-300" href="#">
+<span class="material-symbols-outlined mr-3" data-icon="auto_stories">auto_stories</span>
+<span class="font-manrope text-base">Guides</span>
+</a>
+<a class="flex items-center bg-gradient-to-r from-[#003325] to-[#024c39] text-white rounded-xl shadow-lg px-4 py-3 transition-all duration-300" href="#">
+<span class="material-symbols-outlined mr-3" data-icon="menu_book">menu_book</span>
+<span class="font-manrope text-base font-semibold">Modules</span>
+</a>
+<a class="flex items-center space-y-4 text-[#1b1c1a] dark:text-white/80 px-4 py-3 hover:bg-[#f5f3ef] dark:hover:bg-emerald-900/50 rounded-xl transition-all duration-300" href="#">
+<span class="material-symbols-outlined mr-3" data-icon="mic_none">mic_none</span>
+<span class="font-manrope text-base">Pronunciation</span>
+</a>
+<a class="flex items-center space-y-4 text-[#1b1c1a] dark:text-white/80 px-4 py-3 hover:bg-[#f5f3ef] dark:hover:bg-emerald-900/50 rounded-xl transition-all duration-300" href="#">
+<span class="material-symbols-outlined mr-3" data-icon="extension">extension</span>
+<span class="font-manrope text-base">Games</span>
+</a>
+<a class="flex items-center space-y-4 text-[#1b1c1a] dark:text-white/80 px-4 py-3 hover:bg-[#f5f3ef] dark:hover:bg-emerald-900/50 rounded-xl transition-all duration-300" href="#">
+<span class="material-symbols-outlined mr-3" data-icon="military_tech">military_tech</span>
+<span class="font-manrope text-base">Achievements</span>
+</a>
+</nav>
+<button class="mt-auto w-full py-4 px-6 bg-gradient-to-br from-primary to-primary-container text-on-primary rounded-xl font-bold text-sm tracking-wide shadow-lg active:scale-95 transition-transform">
+                Start Daily Lesson
+            </button>
+</aside>
+<!-- Main Content -->
+<main class="flex-1 md:ml-72 p-10 pt-24">
+<div class="max-w-6xl mx-auto">
+<!-- Header Section -->
+<div class="mb-12 text-center md:text-left">
+<span class="text-secondary font-bold tracking-widest uppercase text-xs">Learning Module 01</span>
+<h1 class="text-5xl font-extrabold text-primary font-headline mt-2 mb-4 tracking-tight">The Opening</h1>
+<p class="text-on-surface-variant max-w-2xl text-lg leading-relaxed">The Takbiratul Ihram marks the formal beginning of Salat. It is the moment we leave the world behind and enter the presence of the Divine.</p>
+</div>
+<!-- Learning Bento Grid & Carousel -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-16">
+<!-- Progress Sidebar -->
+<div class="lg:col-span-3 space-y-6">
+<div class="bg-surface-container-lowest p-6 rounded-2xl shadow-[0_20px_40px_rgba(43,105,84,0.06)] border border-[#bfc9c5]/15">
+<h4 class="font-headline font-bold text-primary mb-4">Module Progress</h4>
+<div class="relative h-32 w-32 mx-auto flex items-center justify-center">
+<svg class="transform -rotate-90 w-32 h-32">
+<circle class="text-surface-container-high" cx="64" cy="64" fill="transparent" r="58" stroke="currentColor" stroke-width="8"></circle>
+<circle class="text-secondary drop-shadow-[0_0_8px_rgba(115,92,0,0.4)]" cx="64" cy="64" fill="transparent" r="58" stroke="currentColor" stroke-dasharray="364.4" stroke-dashoffset="280" stroke-width="8"></circle>
+</svg>
+<span class="absolute text-2xl font-black text-primary font-headline">25%</span>
+</div>
+<p class="text-center text-xs text-on-surface-variant mt-4 font-medium uppercase tracking-wider">Step 1 of 4</p>
+</div>
+<div class="bg-primary p-6 rounded-2xl text-on-primary">
+<span class="material-symbols-outlined mb-2 text-secondary-fixed" data-icon="lightbulb">lightbulb</span>
+<h4 class="font-headline font-bold mb-2">Did you know?</h4>
+<p class="text-sm text-on-primary/80 leading-relaxed">Takbiratul Ihram is a 'Rukn' (pillar) of Salat. Intentionally omitting it renders the prayer void.</p>
+</div>
+</div>
+<!-- Main Carousel Section -->
+<div class="lg:col-span-9">
+<div class="relative overflow-hidden rounded-[2rem] bg-surface-container-low p-8 md:p-12">
+<!-- Carousel Navigation -->
+<div class="absolute inset-y-0 left-4 flex items-center z-10">
+<button class="w-12 h-12 rounded-full bg-white/80 backdrop-blur-sm text-primary shadow-lg flex items-center justify-center hover:bg-white transition-all">
+<span class="material-symbols-outlined" data-icon="chevron_left">chevron_left</span>
+</button>
+</div>
+<div class="absolute inset-y-0 right-4 flex items-center z-10">
+<button class="w-12 h-12 rounded-full bg-white/80 backdrop-blur-sm text-primary shadow-lg flex items-center justify-center hover:bg-white transition-all">
+<span class="material-symbols-outlined" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+<!-- Carousel Card Content -->
+<div class="flex flex-col md:flex-row items-center gap-10">
+<!-- Movement Visual -->
+<div class="w-full md:w-1/2 bg-surface-container-lowest rounded-3xl p-6 aspect-square flex items-center justify-center shadow-inner overflow-hidden border border-[#bfc9c5]/10">
+<img alt="Illustration showing a person standing with hands raised to ears for Takbir" class="w-full h-full object-contain" data-alt="Muslim man in prayer standing and raising hands to ears" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC9pcIoW40DZ6s0p9Xb0gyBA16NFCHljvFcvptrd1QRNslQ4Oi2a_83iB4FdE3J04JtD58tZcJ-lBuAqksFeu0L-x-ZOGmbyQZkw4bm2mLfg-mF2xE4Vs5VsV7StAaxqU4CBEo8F41O5J18QhwKbeJ5bBWGlSp4ViaT-YQVGDQmItK3Kh1qjN4nKpwkV8ziTjvyLbgaziIiohzmOBMWFnec2n_aLdliI4b-gd7gKaj4o6EW2cpEyDakYMIetgZAQ8NQjfz6uG1bCg"/>
+</div>
+<!-- Text Content -->
+<div class="w-full md:w-1/2 space-y-8">
+<div class="space-y-2">
+<h3 class="text-on-surface-variant font-medium tracking-widest uppercase text-xs">Step 1: Takbiratul Ihram</h3>
+<div class="arabic-text text-6xl text-primary font-bold text-right md:text-left" dir="rtl">
+                                            اللهُ أَكْبَرُ
+                                        </div>
+<p class="text-2xl font-headline font-bold text-on-surface/80 italic">Allāhu Akbar</p>
+<div class="h-1 w-12 bg-secondary rounded-full"></div>
+<p class="text-xl font-medium text-on-surface-variant">"God is the Greatest"</p>
+</div>
+<div class="flex flex-wrap gap-4">
+<button class="flex items-center gap-2 px-6 py-3 bg-primary text-on-primary rounded-xl font-bold shadow-lg hover:shadow-primary/20 transition-all active:scale-95">
+<span class="material-symbols-outlined" data-icon="play_circle" data-weight="fill">play_circle</span>
+                                            Listen
+                                        </button>
+<button class="flex items-center gap-2 px-6 py-3 bg-surface-container-highest text-secondary rounded-xl font-bold transition-all hover:bg-surface-dim">
+<span class="material-symbols-outlined" data-icon="info">info</span>
+                                            Deep Meaning
+                                        </button>
+</div>
+<!-- Deep Meaning Expansion (Sample) -->
+<div class="p-4 bg-white/50 rounded-xl border border-dashed border-outline-variant">
+<p class="text-sm text-on-surface-variant leading-relaxed italic">
+                                            "By saying this, you acknowledge that nothing in your life—no worry, no person, no desire—is greater than the One you stand before."
+                                        </p>
+</div>
+</div>
+</div>
+<!-- Dot Indicators -->
+<div class="flex justify-center mt-12 gap-2">
+<div class="w-8 h-2 bg-primary rounded-full"></div>
+<div class="w-2 h-2 bg-outline-variant rounded-full"></div>
+<div class="w-2 h-2 bg-outline-variant rounded-full"></div>
+<div class="w-2 h-2 bg-outline-variant rounded-full"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Footer Action -->
+<div class="flex justify-end gap-6 items-center border-t border-[#bfc9c5]/20 pt-10">
+<button class="text-on-surface-variant font-bold hover:text-primary px-4 py-2">Save for later</button>
+<button class="px-10 py-4 bg-gradient-to-br from-primary to-primary-container text-on-primary rounded-xl font-bold text-lg shadow-xl active:scale-95 transition-all">
+                        Complete &amp; Next Step
+                    </button>
+</div>
+</div>
+</main>
+</div>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full flex justify-around items-center px-4 pb-8 pt-4 bg-[#fbf9f5]/80 dark:bg-emerald-950/80 backdrop-blur-xl rounded-t-[2.5rem] shadow-[0_-10px_30px_rgba(43,105,84,0.08)] z-50">
+<a class="flex flex-col items-center justify-center text-[#1b1c1a]/40 dark:text-white/40 px-6 py-2" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-manrope text-[10px] font-medium uppercase tracking-widest mt-1">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#1b1c1a]/40 dark:text-white/40 px-6 py-2" href="#">
+<span class="material-symbols-outlined" data-icon="menu_book">menu_book</span>
+<span class="font-manrope text-[10px] font-medium uppercase tracking-widest mt-1">Library</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-[#f5f3ef] dark:bg-emerald-900/40 text-[#004B40] dark:text-[#fbf9f5] rounded-2xl px-6 py-2" href="#">
+<span class="material-symbols-outlined" data-icon="play_circle" data-weight="fill">play_circle</span>
+<span class="font-manrope text-[10px] font-medium uppercase tracking-widest mt-1">Learn</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#1b1c1a]/40 dark:text-white/40 px-6 py-2" href="#">
+<span class="material-symbols-outlined" data-icon="sports_esports">sports_esports</span>
+<span class="font-manrope text-[10px] font-medium uppercase tracking-widest mt-1">Play</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#1b1c1a]/40 dark:text-white/40 px-6 py-2" href="#">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="font-manrope text-[10px] font-medium uppercase tracking-widest mt-1">Profile</span>
+</a>
+</nav>
+</body></html>

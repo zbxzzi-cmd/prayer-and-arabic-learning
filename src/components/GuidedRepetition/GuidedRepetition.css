@@ -1,0 +1,209 @@
+.guided-repetition-container {
+    max-width: 800px;
+    margin: 2rem auto;
+    padding: 2rem;
+    background: var(--color-surface);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    /* Ensure it takes enough space but doesn't overflow improperly */
+    min-height: 400px;
+    position: relative;
+    overflow-y: auto;
+    /* Allow scroll if content is too tall */
+}
+
+.guided-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid var(--color-border);
+    padding-bottom: 1rem;
+    color: var(--color-text-secondary);
+    flex-wrap: wrap;
+    /* Wrap on small screens */
+    gap: 0.5rem;
+}
+
+.progress-bar-container {
+    height: 12px;
+    background: var(--color-bg);
+    border-radius: 99px;
+    overflow: hidden;
+    margin: 0.5rem 0;
+    width: 100%;
+}
+
+.progress-fill {
+    height: 100%;
+    background: var(--color-primary);
+    transition: width 0.3s ease-out;
+}
+
+.rep-counter {
+    font-weight: bold;
+    color: var(--color-primary);
+}
+
+.focus-area {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    padding: 1rem 0;
+}
+
+.visual-anchor {
+    position: relative;
+    max-width: 300px;
+    width: 100%;
+    margin: 0 auto;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+}
+
+.visual-anchor img {
+    width: 100%;
+    height: auto;
+    display: block;
+    object-fit: contain;
+}
+
+.visual-hint {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(0, 0, 0, 0.6);
+    color: white;
+    padding: 0.5rem;
+    font-size: 0.8rem;
+}
+
+.arabic-text.large {
+    font-size: 2.5rem;
+    color: var(--color-text-main);
+    line-height: 1.6;
+    margin: 0.5rem 0;
+}
+
+.translation {
+    font-size: 1.2rem;
+    color: var(--color-text-secondary);
+}
+
+/* Link Step Styles */
+.link-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.link-item {
+    font-family: var(--font-family-arabic);
+    font-size: 1.8rem;
+}
+
+.link-icon {
+    font-size: 1.5rem;
+    color: var(--color-accent);
+}
+
+/* Controls */
+.controls-area {
+    margin-top: auto;
+    padding-top: 2rem;
+    border-top: 1px solid var(--color-border);
+    display: flex;
+    flex-direction: column;
+    /* Stack audio controls and restart */
+    gap: 1rem;
+    align-items: center;
+}
+
+.audio-controller {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    /* Allow wrapping */
+}
+
+.play-btn {
+    background: var(--color-primary);
+    color: white;
+    border: none;
+    padding: 0.8rem 2.5rem;
+    font-size: 1.1rem;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: transform 0.2s, background 0.2s;
+    min-width: 140px;
+}
+
+.play-btn.playing {
+    background: #e74c3c;
+    /* Red for pause */
+}
+
+.play-btn:hover {
+    transform: scale(1.05);
+    filter: brightness(1.1);
+}
+
+.control-btn {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-main);
+    padding: 0.6rem 1rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.control-btn:hover:not(:disabled) {
+    background: var(--color-bg);
+}
+
+.control-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.reset-step-btn {
+    background: none;
+    border: none;
+    color: var(--color-text-secondary);
+    font-size: 0.9rem;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+/* Mobile Responsive */
+@media (max-width: 600px) {
+    .guided-repetition-container {
+        padding: 1rem;
+        margin: 0.5rem;
+        min-height: auto;
+    }
+
+    .arabic-text.large {
+        font-size: 1.8rem;
+    }
+
+    .visual-anchor {
+        max-width: 200px;
+    }
+
+    .play-btn {
+        padding: 0.8rem 1.5rem;
+    }
+}

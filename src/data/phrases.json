@@ -1,0 +1,374 @@
+{
+  "sections": [
+    {
+      "id": "takbir",
+      "title": "Takbiratul Ihram",
+      "description": "The opening phrase to start the prayer",
+      "phrases": [
+        {
+          "id": "takbir_1",
+          "arabic": "اَللَّهُ أَكْبَر",
+          "transliteration": "Allahu Akbar",
+          "translation": "Allah is Greater than anything we can imagine",
+          "audio": "/audio/takbir.mp3",
+          "feedback_guide": {
+            "key_points": [
+              "Stress on the Lam in Allah (Shaddah)",
+              "Clear 'H' sound",
+              "Sharp 'K' in Akbar"
+            ],
+            "common_errors": [
+              "Skipping the Shaddah on Lam",
+              "Pronouncing 'Hu' too long",
+              "Softening the 'K'"
+            ],
+            "tajweed_rules": [
+              "Lam of Allah is heavy (Tafkheem)",
+              "Ra in Akbar is heavy"
+            ],
+            "definitions": [
+              {
+                "term": "Tafkheem (Heavy Sound)",
+                "definition": "The name 'Allah' is pronounced with a full mouth (heavy) when preceded by a Fatha or Dhamma."
+              },
+              {
+                "term": "Shaddah (ّ)",
+                "definition": "Doubling of a letter. You must emphasize and hold the 'L' sound in Allah."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fatiha",
+      "title": "Surah Al-Fatiha",
+      "description": "The Opening Chapter",
+      "phrases": [
+        {
+          "id": "fatiha_1",
+          "arabic": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+          "transliteration": "Bismill laher Rah manir Raheem",
+          "translation": "In the name of Allah, the Most Gracious, the Most Merciful",
+          "audio": "/audio/fatiha_1.mp3",
+          "image": "/assets/visuals/fatiha_1_scroll.png",
+          "visual_description": "Opening a Scroll or Book",
+          "feedback_guide": {
+            "key_points": [
+              "Connect 'Bismill-lahi'",
+              "Sun letters in Ar-Rahman",
+              "Sharp Ha (ح) distinction"
+            ],
+            "common_errors": [
+              "Breaking the connection between words",
+              "Sun Letter error",
+              "Using soft 'h'"
+            ],
+            "tajweed_rules": [
+              "Sun Letters (Shamssiyah)",
+              "Madd (Elongation) in Raheem"
+            ],
+            "definitions": [
+              {
+                "term": "Sun Letters (Shamssiyah)",
+                "definition": "Sun Letters cause the 'Lam' (L) of 'Al' (ال) to become silent. Connect directly to the letter and stress it.\n\nExample: 'Ar-Rahman' (Ra is a Sun Letter)."
+              },
+              {
+                "term": "Ha (ح) vs Ha (هـ)",
+                "definition": "This verse uses the sharp 'Ha' (ح) from the middle of the throat."
+              }
+            ],
+            "youtube_links": [
+              {
+                "title": "Pronouncing Ha (ح) Correctly",
+                "url": "https://www.youtube.com/results?search_query=pronouncing+arabic+letter+ha"
+              },
+              {
+                "title": "Sun & Moon Letters Explained",
+                "url": "https://www.youtube.com/results?search_query=sun+and+moon+letters+tajweed"
+              }
+            ]
+          },
+          "segments": [
+            {
+              "id": "fatiha_1_s1",
+              "arabic": "بِسْمِ اللَّهِ",
+              "transliteration": "Bismill lahi",
+              "translation": "In the name of Allah",
+              "audio": "/audio/fatiha_1_s1.mp3",
+              "feedback_guide": {
+                "key_points": [
+                  "Short 'Bi'",
+                  "Connect to Allah"
+                ],
+                "definitions": [
+                  {
+                    "term": "Tarqiq",
+                    "definition": "Allah is light/thin here because of the 'i' in Bismill-hi."
+                  }
+                ]
+              }
+            },
+            {
+              "id": "fatiha_1_s2",
+              "arabic": "الرَّحْمَٰنِ الرَّحِيمِ",
+              "transliteration": "Rah manir Raheem",
+              "translation": "The Most Gracious, the Most Merciful",
+              "audio": "/audio/fatiha_1_s2.mp3",
+              "feedback_guide": {
+                "key_points": [
+                  "Skip the Al- (Sun Letter)",
+                  "Sharp Ha"
+                ],
+                "definitions": [
+                  {
+                    "term": "Sun Letters",
+                    "definition": "Ra is a Sun Letter. Skip the L."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "fatiha_2",
+          "arabic": "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ",
+          "transliteration": "Al hamdu lil lahi Rab bill عalameen",
+          "translation": "All praise is due to Allah, Lord of the worlds",
+          "audio": "/audio/fatiha_2.mp3",
+          "image": "/assets/visuals/fatiha_2_hands.png",
+          "visual_description": "Hands raised in Dua (Silhouette)",
+          "feedback_guide": {
+            "key_points": [
+              "Sharp 'Ha' (ح)",
+              "Ayn (ع)",
+              "Double Lam in Lillahi"
+            ],
+            "common_errors": [
+              "Ha as H",
+              "Missing Ayn",
+              "Rushing Shaddah"
+            ],
+            "tajweed_rules": [
+              "Ithar (Clarity)",
+              "Madd Arid Lissukoon"
+            ],
+            "definitions": [
+              {
+                "term": "Ayn (ع)",
+                "definition": "A deep throat sound from the middle throat."
+              },
+              {
+                "term": "Moon Letters (Qamari)",
+                "definition": "Ha and Ayn are Moon letters, so pronounce the 'Al' clearly."
+              }
+            ],
+            "youtube_links": [
+              {
+                "title": "Mastering Ayn",
+                "url": "https://www.youtube.com/results?search_query=pronouncing+arabic+ayn"
+              }
+            ]
+          },
+          "segments": [
+            {
+              "id": "fatiha_2_s1",
+              "arabic": "الْحَمْدُ لِلَّهِ",
+              "transliteration": "Al hamdu lil lahi",
+              "translation": "All praise is due to Allah",
+              "audio": "/audio/fatiha_2_s1.mp3"
+            },
+            {
+              "id": "fatiha_2_s2",
+              "arabic": "رَبِّ الْعَالَمِينَ",
+              "transliteration": "Rab bill عalameen",
+              "translation": "Lord of the worlds",
+              "audio": "/audio/fatiha_2_s2.mp3"
+            }
+          ]
+        },
+        {
+          "id": "fatiha_3",
+          "arabic": "الرَّحْمَٰنِ الرَّحِيمِ",
+          "transliteration": "Ar Rah manir Raheem",
+          "translation": "The Most Gracious, the Most Merciful",
+          "audio": "/audio/fatiha_3.mp3",
+          "image": "/assets/visuals/fatiha_3_heart.png",
+          "visual_description": "Heart beaming light",
+          "feedback_guide": {
+            "key_points": [
+              "Sun letters",
+              "Deep Ha"
+            ],
+            "tajweed_rules": [
+              "Sun Letters"
+            ]
+          },
+          "segments": [
+            {
+              "id": "fatiha_3_s1",
+              "arabic": "الرَّحْمَٰنِ",
+              "transliteration": "Ar Rah manir",
+              "translation": "The Most Gracious",
+              "audio": "/audio/fatiha_3_s1.mp3"
+            },
+            {
+              "id": "fatiha_3_s2",
+              "arabic": "الرَّحِيمِ",
+              "transliteration": "Raheem",
+              "translation": "The Most Merciful",
+              "audio": "/audio/fatiha_3_s2.mp3"
+            }
+          ]
+        },
+        {
+          "id": "fatiha_4",
+          "arabic": "مَالِكِ يَوْمِ الدِّينِ",
+          "transliteration": "Maliki yawmid deen",
+          "translation": "Master of the Day of Judgment",
+          "audio": "/audio/fatiha_4.mp3",
+          "image": "/assets/visuals/fatiha_4_crown_scales.png",
+          "visual_description": "Crown and Golden Scales (Balance)",
+          "feedback_guide": {
+            "key_points": [
+              "Short Ki",
+              "Sun letter (Dal)"
+            ],
+            "tajweed_rules": [
+              "Sun Letter (Dal)"
+            ]
+          },
+          "segments": [
+            {
+              "id": "fatiha_4_s1",
+              "arabic": "مَالِكِ يَوْمِ",
+              "transliteration": "Maliki yawmi",
+              "translation": "Master of the Day",
+              "audio": "/audio/fatiha_4_s1.mp3"
+            },
+            {
+              "id": "fatiha_4_s2",
+              "arabic": "الدِّينِ",
+              "transliteration": "deen",
+              "translation": "of Judgment",
+              "audio": "/audio/fatiha_4_s2.mp3"
+            }
+          ]
+        },
+        {
+          "id": "fatiha_5",
+          "arabic": "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ",
+          "transliteration": "iy yaka naعbudu wa iy yaka nasta عeen",
+          "translation": "You alone we worship and You alone we ask for help",
+          "audio": "/audio/fatiha_5.mp3",
+          "image": "/assets/visuals/fatiha_5_sujood_help.png",
+          "visual_description": "Person in Sujood and Reaching Hand",
+          "feedback_guide": {
+            "key_points": [
+              "Strong Shaddah on Iyyaka",
+              "Clear Ayn"
+            ],
+            "tajweed_rules": [
+              "Shaddah Emphasis"
+            ]
+          },
+          "segments": [
+            {
+              "id": "fatiha_5_s1",
+              "arabic": "إِيَّاكَ نَعْبُدُ",
+              "transliteration": "iy yaka naعbudu",
+              "translation": "You alone we worship",
+              "audio": "/audio/fatiha_5_s1.mp3"
+            },
+            {
+              "id": "fatiha_5_s2",
+              "arabic": "وَإِيَّاكَ نَسْتَعِينُ",
+              "transliteration": "wa iy yaka nasta عeen",
+              "translation": "and You alone we ask for help",
+              "audio": "/audio/fatiha_5_s2.mp3"
+            }
+          ]
+        },
+        {
+          "id": "fatiha_6",
+          "arabic": "اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ",
+          "transliteration": "Ihdinas Siratal Mustaqeem",
+          "translation": "Guide us to the straight path",
+          "audio": "/audio/fatiha_6.mp3",
+          "image": "/assets/visuals/fatiha_6_path.png",
+          "visual_description": "Straight illuminated path in dark forest ending in Allah light",
+          "segments": [
+            {
+              "id": "fatiha_6_s1",
+              "arabic": "اهْدِنَا الصِّرَاطَ",
+              "transliteration": "Ihdinas Sirata",
+              "translation": "Guide us to the path",
+              "audio": "/audio/fatiha_6_s1.mp3"
+            },
+            {
+              "id": "fatiha_6_s2",
+              "arabic": "الْمُسْتَقِيمَ",
+              "transliteration": "al-Mustaqeem",
+              "translation": "The Straight One",
+              "audio": "/audio/fatiha_6_s2.mp3"
+            }
+          ]
+        },
+        {
+          "id": "fatiha_7",
+          "arabic": "صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ",
+          "transliteration": "Siratal latheena an عamta عalayhim ghayril maghdubi عalayhim wa laduh leen",
+          "translation": "The path of those You have bestowed favor upon...",
+          "audio": "/audio/fatiha_7.mp3",
+          "image": "/assets/visuals/fatiha_7_three_paths.png",
+          "visual_description": "Three Paths: Shining (Right), Pit of Fire (Hell), Maze (Astray)",
+          "segments": [
+            {
+              "id": "fatiha_7_s1",
+              "arabic": "صِرَاطَ الَّذِينَ",
+              "transliteration": "Siratal latheena",
+              "translation": "The path of those",
+              "audio": "/audio/fatiha_7_s1.mp3"
+            },
+            {
+              "id": "fatiha_7_s2",
+              "arabic": "أَنْعَمْتَ عَلَيْهِمْ",
+              "transliteration": "an عamta عalayhim",
+              "translation": "You have bestowed favor upon",
+              "audio": "/audio/fatiha_7_s2.mp3"
+            },
+            {
+              "id": "fatiha_7_s3",
+              "arabic": "غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ",
+              "transliteration": "ghayril maghdubi عalayhim",
+              "translation": "not of those who earned wrath",
+              "audio": "/audio/fatiha_7_s3.mp3"
+            },
+            {
+              "id": "fatiha_7_s4",
+              "arabic": "وَلَا الضَّالِّينَ",
+              "transliteration": "wa laduh leen",
+              "translation": "nor of those who go astray",
+              "audio": "/audio/fatiha_7_s4.mp3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ikhlas",
+      "title": "Surah Al-Ikhlas",
+      "phrases": []
+    },
+    {
+      "id": "ruku",
+      "title": "Rukoo",
+      "phrases": []
+    },
+    {
+      "id": "sujood",
+      "title": "Sujood",
+      "phrases": []
+    }
+  ]
+}

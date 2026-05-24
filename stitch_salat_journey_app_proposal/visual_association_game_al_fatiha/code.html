@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Salat Journey - Visual Association</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Noto+Naskh+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "tertiary": "#293932",
+                        "background": "#fcf9f2",
+                        "on-error": "#ffffff",
+                        "on-surface-variant": "#44474d",
+                        "on-secondary-fixed": "#2c1600",
+                        "tertiary-container": "#3f5049",
+                        "surface-dim": "#dcdad3",
+                        "error-container": "#ffdad6",
+                        "on-secondary-container": "#79542d",
+                        "on-primary": "#ffffff",
+                        "inverse-on-surface": "#f3f0ea",
+                        "secondary": "#7c5730",
+                        "on-tertiary-fixed-variant": "#3a4a43",
+                        "inverse-primary": "#b4c8e7",
+                        "error": "#ba1a1a",
+                        "secondary-fixed-dim": "#eebd8e",
+                        "primary-container": "#3a4d67",
+                        "outline-variant": "#c4c6ce",
+                        "outline": "#74777e",
+                        "on-tertiary-container": "#afc1b8",
+                        "on-secondary": "#ffffff",
+                        "secondary-container": "#fdcb9b",
+                        "on-surface": "#1c1c18",
+                        "on-primary-fixed-variant": "#354862",
+                        "primary-fixed": "#d3e4ff",
+                        "inverse-surface": "#31312c",
+                        "surface-tint": "#4d607a",
+                        "secondary-fixed": "#ffdcbd",
+                        "surface-bright": "#fcf9f2",
+                        "tertiary-fixed-dim": "#b8cbc1",
+                        "surface-container": "#f0eee7",
+                        "tertiary-fixed": "#d4e7dd",
+                        "on-error-container": "#93000a",
+                        "surface-variant": "#e5e2db",
+                        "on-secondary-fixed-variant": "#61401b",
+                        "surface-container-low": "#f6f3ec",
+                        "surface-container-high": "#ebe8e1",
+                        "on-background": "#1c1c18",
+                        "primary": "#23364f",
+                        "on-tertiary-fixed": "#0f1f19",
+                        "on-tertiary": "#ffffff",
+                        "surface": "#fcf9f2",
+                        "on-primary-container": "#aabedd",
+                        "surface-container-lowest": "#ffffff",
+                        "primary-fixed-dim": "#b4c8e7",
+                        "on-primary-fixed": "#061c34",
+                        "surface-container-highest": "#e5e2db"
+                    },
+                    fontFamily: {
+                        "headline": ["Manrope"],
+                        "body": ["Manrope"],
+                        "label": ["Manrope"],
+                        "arabic": ["Noto Naskh Arabic"]
+                    },
+                    borderRadius: { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .naskh-text {
+            font-family: 'Noto Naskh Arabic', serif;
+            line-height: 1.8;
+        }
+        body {
+            background-color: #fcf9f2;
+            color: #1c1c18;
+        }
+    </style>
+</head>
+<body class="font-body selection:bg-tertiary-fixed">
+<header class="fixed top-0 w-full z-50 bg-[#fcf9f2]/70 backdrop-blur-3xl shadow-[0px_12px_32px_rgba(28,28,24,0.04)] px-6 py-4 flex justify-between items-center">
+<div class="flex flex-col">
+<span class="text-primary font-bold text-lg tracking-tight">Prayer Sanctuary</span>
+<div class="flex items-center gap-2 mt-0.5">
+<div class="w-24 h-1.5 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="w-[28%] h-full bg-primary transition-all duration-500"></div>
+</div>
+<span class="font-headline text-[10px] tracking-widest uppercase font-semibold text-on-surface-variant">Verse 2 of 7</span>
+</div>
+</div>
+<button class="flex items-center gap-2 px-4 py-2 rounded-full hover:bg-surface-container-low transition-colors group active:scale-95 duration-150">
+<span class="material-symbols-outlined text-secondary text-xl">close</span>
+<span class="font-headline text-sm tracking-wide uppercase font-semibold text-primary">Quit</span>
+</button>
+</header>
+<main class="pt-28 pb-12 px-6 max-w-5xl mx-auto min-h-screen">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+<div class="lg:col-span-5 sticky lg:top-28">
+<div class="relative group">
+<div class="absolute -inset-1 bg-tertiary-fixed rounded-xl blur opacity-25 group-hover:opacity-40 transition duration-1000"></div>
+<div class="relative bg-surface-container-lowest p-3 rounded-xl shadow-sm border border-outline-variant/10">
+<img alt="Serene landscape with mountains and calm water" class="w-full aspect-[4/5] object-cover rounded-lg" data-alt="Peaceful lake reflecting mountain peaks at dawn" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBO1kVMhgutcMoOtox1EebiTNXz1tfylBVwWFSCBpSpIZ_UdxIzPXrN5q4dmJkScj8RlKScVgEwGfILung7m3yB9zHDf56OMe525oEKCUc4VQ5dN6M_HhL7lSSzC50QLS7Lb_nsr3D4EB5TERRkEVeSHXhdaOfUVpgXSZgJZHn21S-Xj3zMFPbgjAKUmFY-Xc1Lk7oh8pm-CCatWf-VckHU2hdbmh8FwKqDKcmso65Ulv3U590mcIFv5qLPMvfW1gjVNQBoudBReQ"/>
+<div class="mt-6 px-2 pb-2">
+<span class="font-headline text-secondary text-xs tracking-widest uppercase font-bold">Theme</span>
+<h2 class="font-headline text-2xl text-primary font-extrabold mt-1 tracking-tight leading-tight">Infinite Mercy</h2>
+<p class="text-on-surface-variant text-sm mt-3 leading-relaxed">Observe the visual representation of universal compassion and sustenance provided by the Creator of all realms.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="lg:col-span-7 flex flex-col gap-6">
+<div class="bg-surface-container-low p-8 rounded-xl border border-outline-variant/5">
+<h3 class="font-headline text-sm text-secondary tracking-[0.2em] uppercase font-bold mb-8">Select the Matching Verse</h3>
+<div class="flex flex-col gap-4">
+<button class="group flex items-center justify-between p-6 bg-surface-container-lowest rounded-lg border border-transparent hover:border-tertiary-fixed hover:bg-tertiary-fixed/10 transition-all duration-300 text-right active:scale-[0.98]">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 flex items-center justify-center rounded-full bg-surface-container-high text-primary group-hover:bg-primary group-hover:text-white transition-colors">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</div>
+</div>
+<span class="naskh-text text-3xl text-primary font-medium tracking-wide">الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ</span>
+</button>
+<div class="relative">
+<button class="w-full flex items-center justify-between p-6 bg-tertiary-fixed rounded-lg border-2 border-primary/10 shadow-sm text-right">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 flex items-center justify-center rounded-full bg-primary text-white">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">check</span>
+</div>
+<span class="font-headline text-xs font-bold text-primary tracking-widest uppercase">Selected</span>
+</div>
+<span class="naskh-text text-3xl text-primary font-bold tracking-wide">الرَّحْمَٰنِ الرَّحِيمِ</span>
+</button>
+<div class="absolute -right-2 -top-2 bg-primary text-white text-[10px] font-bold px-2 py-1 rounded-sm uppercase tracking-tighter">Correct</div>
+</div>
+<button class="group flex items-center justify-between p-6 bg-surface-container-lowest rounded-lg border border-transparent hover:border-error-container/50 hover:bg-error-container/10 transition-all duration-300 text-right active:scale-[0.98]">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 flex items-center justify-center rounded-full bg-surface-container-high text-primary group-hover:bg-error group-hover:text-white transition-colors">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</div>
+</div>
+<span class="naskh-text text-3xl text-primary font-medium tracking-wide">مَالِكِ يَوْمِ الدِّينِ</span>
+</button>
+<button class="group flex items-center justify-between p-6 bg-surface-container-lowest rounded-lg border border-transparent hover:border-tertiary-fixed hover:bg-tertiary-fixed/10 transition-all duration-300 text-right active:scale-[0.98]">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 flex items-center justify-center rounded-full bg-surface-container-high text-primary group-hover:bg-primary group-hover:text-white transition-colors">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</div>
+</div>
+<span class="naskh-text text-3xl text-primary font-medium tracking-wide">إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ</span>
+</button>
+</div>
+</div>
+<div class="flex items-center justify-between bg-tertiary-fixed-dim/40 p-8 rounded-xl">
+<div class="flex flex-col">
+<span class="font-headline text-secondary text-[10px] tracking-[0.2em] uppercase font-extrabold">Translation</span>
+<p class="text-primary font-medium italic mt-1 text-lg">"The Entirely Merciful, the Especially Merciful."</p>
+</div>
+<button class="flex items-center gap-3 bg-gradient-to-br from-primary to-primary-container text-on-primary px-8 py-4 rounded-full font-headline font-bold text-sm tracking-widest uppercase shadow-lg hover:shadow-primary/20 transition-all active:scale-95">
+                        Next Verse
+                        <span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+</main>
+<footer class="fixed bottom-0 left-0 w-full md:hidden flex justify-around items-center px-4 pb-6 pt-3 bg-white/70 backdrop-blur-3xl shadow-[0px_-8px_24px_rgba(28,28,24,0.04)] z-50 rounded-t-xl">
+<a class="flex flex-col items-center justify-center text-secondary px-5 py-2 hover:opacity-80 transition-opacity active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined">menu_book</span>
+<span class="font-manrope text-[10px] font-medium">Learn</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-tertiary-fixed text-primary rounded-full px-5 py-2 transition-opacity active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">sports_esports</span>
+<span class="font-manrope text-[10px] font-medium">Practice</span>
+</a>
+<a class="flex flex-col items-center justify-center text-secondary px-5 py-2 hover:opacity-80 transition-opacity active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined">self_improvement</span>
+<span class="font-manrope text-[10px] font-medium">Reflect</span>
+</a>
+<a class="flex flex-col items-center justify-center text-secondary px-5 py-2 hover:opacity-80 transition-opacity active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="font-manrope text-[10px] font-medium">Profile</span>
+</a>
+</footer>
+</body></html>

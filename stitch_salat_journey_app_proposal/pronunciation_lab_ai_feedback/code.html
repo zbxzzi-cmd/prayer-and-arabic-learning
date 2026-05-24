@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Pronunciation Lab - Salat Journey</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&amp;family=Inter:wght@300..700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-surface": "#1b1c1a",
+              "surface-dim": "#dbdad6",
+              "tertiary-fixed-dim": "#c8c8b0",
+              "surface-container-high": "#eae8e4",
+              "on-error-container": "#93000a",
+              "inverse-primary": "#95d3ba",
+              "on-secondary-fixed-variant": "#574500",
+              "on-surface-variant": "#3f4946",
+              "primary": "#003325",
+              "on-primary-container": "#7dbba2",
+              "tertiary-fixed": "#e4e4cc",
+              "on-primary-fixed": "#002117",
+              "secondary-fixed-dim": "#e9c349",
+              "inverse-surface": "#30312e",
+              "on-primary": "#ffffff",
+              "on-tertiary": "#ffffff",
+              "error": "#ba1a1a",
+              "inverse-on-surface": "#f2f0ed",
+              "on-secondary-container": "#745c00",
+              "tertiary": "#2b2d1d",
+              "surface-tint": "#2b6954",
+              "surface-container-lowest": "#ffffff",
+              "surface-container": "#efeeea",
+              "on-background": "#1b1c1a",
+              "error-container": "#ffdad6",
+              "outline-variant": "#bfc9c5",
+              "primary-fixed-dim": "#95d3ba",
+              "on-secondary-fixed": "#241a00",
+              "on-tertiary-fixed-variant": "#474836",
+              "outline": "#707976",
+              "surface-container-low": "#f5f3ef",
+              "background": "#fbf9f5",
+              "secondary": "#735c00",
+              "surface-bright": "#fbf9f5",
+              "secondary-container": "#fed65b",
+              "secondary-fixed": "#ffe088",
+              "tertiary-container": "#424332",
+              "on-tertiary-fixed": "#1b1d0e",
+              "surface": "#fbf9f5",
+              "on-error": "#ffffff",
+              "on-secondary": "#ffffff",
+              "primary-fixed": "#b0f0d6",
+              "primary-container": "#024c39",
+              "surface-container-highest": "#e4e2de",
+              "on-primary-fixed-variant": "#0b513d",
+              "surface-variant": "#e4e2de",
+              "on-tertiary-container": "#afb099"
+            },
+            fontFamily: {
+              "headline": ["Manrope"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+      .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+      }
+      .arabic-script {
+        font-family: 'Times New Roman', serif; /* Fallback for Naskh style */
+        direction: rtl;
+      }
+    </style>
+</head>
+<body class="bg-background font-body text-on-surface">
+<!-- TopNavBar -->
+<nav class="bg-[#fbf9f5]/80 dark:bg-emerald-950/80 backdrop-blur-md text-[#004B40] dark:text-emerald-400 docked full-width top-0 sticky z-50 shadow-[0_20px_40px_rgba(43,105,84,0.06)] flex justify-between items-center px-10 h-20 w-full max-w-none">
+<div class="text-2xl font-bold text-[#004B40] dark:text-emerald-500 font-headline">Salat Journey</div>
+<div class="flex items-center space-x-8">
+<div class="flex items-center space-x-6">
+<span class="font-manrope text-sm font-semibold tracking-wide text-[#1b1c1a]/60 dark:text-white/60 hover:bg-[#f5f3ef] dark:hover:bg-emerald-900/40 transition-colors px-3 py-1 rounded-lg cursor-pointer">Explore</span>
+<span class="font-manrope text-sm font-semibold tracking-wide text-[#004B40] dark:text-emerald-400 font-bold px-3 py-1 rounded-lg cursor-pointer">Journey</span>
+<span class="font-manrope text-sm font-semibold tracking-wide text-[#1b1c1a]/60 dark:text-white/60 hover:bg-[#f5f3ef] dark:hover:bg-emerald-900/40 transition-colors px-3 py-1 rounded-lg cursor-pointer">Community</span>
+</div>
+<div class="flex items-center space-x-4">
+<span class="material-symbols-outlined cursor-pointer" data-icon="notifications">notifications</span>
+<span class="material-symbols-outlined cursor-pointer text-3xl" data-icon="account_circle">account_circle</span>
+</div>
+</div>
+</nav>
+<div class="flex">
+<!-- SideNavBar -->
+<aside class="bg-[#fbf9f5] dark:bg-emerald-950 h-screen w-72 fixed left-0 top-0 z-40 border-r border-[#bfc9c5]/15 flex flex-col p-6 space-y-4 pt-24 hidden md:flex">
+<div class="mb-8 px-4">
+<p class="text-xs font-bold uppercase tracking-widest text-secondary mb-1">Current Path</p>
+<h2 class="text-xl font-black text-[#004B40] dark:text-emerald-500 font-headline leading-tight">Salat Journey</h2>
+<p class="text-sm text-on-surface-variant">Shia Ithna Ashari Guide</p>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="flex items-center gap-4 text-[#1b1c1a] dark:text-white/80 px-4 py-3 hover:bg-[#f5f3ef] dark:hover:bg-emerald-900/50 rounded-xl transition-all duration-300" href="#">
+<span class="material-symbols-outlined" data-icon="map">map</span>
+<span class="font-manrope text-base">Journey</span>
+</a>
+<a class="flex items-center gap-4 text-[#1b1c1a] dark:text-white/80 px-4 py-3 hover:bg-[#f5f3ef] dark:hover:bg-emerald-900/50 rounded-xl transition-all duration-300" href="#">
+<span class="material-symbols-outlined" data-icon="auto_stories">auto_stories</span>
+<span class="font-manrope text-base">Guides</span>
+</a>
+<a class="flex items-center gap-4 text-[#1b1c1a] dark:text-white/80 px-4 py-3 hover:bg-[#f5f3ef] dark:hover:bg-emerald-900/50 rounded-xl transition-all duration-300" href="#">
+<span class="material-symbols-outlined" data-icon="menu_book">menu_book</span>
+<span class="font-manrope text-base">Modules</span>
+</a>
+<!-- Active Tab: Pronunciation -->
+<a class="flex items-center gap-4 bg-gradient-to-r from-[#003325] to-[#024c39] text-white rounded-xl shadow-lg px-4 py-3 transition-all duration-300" href="#">
+<span class="material-symbols-outlined" data-icon="mic_none">mic_none</span>
+<span class="font-manrope text-base">Pronunciation</span>
+</a>
+<a class="flex items-center gap-4 text-[#1b1c1a] dark:text-white/80 px-4 py-3 hover:bg-[#f5f3ef] dark:hover:bg-emerald-900/50 rounded-xl transition-all duration-300" href="#">
+<span class="material-symbols-outlined" data-icon="extension">extension</span>
+<span class="font-manrope text-base">Games</span>
+</a>
+<a class="flex items-center gap-4 text-[#1b1c1a] dark:text-white/80 px-4 py-3 hover:bg-[#f5f3ef] dark:hover:bg-emerald-900/50 rounded-xl transition-all duration-300" href="#">
+<span class="material-symbols-outlined" data-icon="military_tech">military_tech</span>
+<span class="font-manrope text-base">Achievements</span>
+</a>
+</nav>
+<button class="mt-auto w-full py-4 px-6 bg-primary text-white font-bold rounded-xl shadow-md hover:opacity-90 transition-opacity">
+                Start Daily Lesson
+            </button>
+</aside>
+<!-- Main Content Canvas -->
+<main class="flex-1 md:ml-72 p-10 max-w-7xl mx-auto space-y-12 pb-32">
+<!-- Header Section -->
+<section>
+<div class="flex items-end gap-4 mb-2">
+<span class="material-symbols-outlined text-secondary text-4xl" data-icon="graphic_eq">graphic_eq</span>
+<h1 class="text-4xl font-headline font-extrabold text-primary tracking-tight leading-none">Pronunciation Lab</h1>
+</div>
+<p class="text-lg text-on-surface-variant max-w-2xl leading-relaxed">Perfect your recitation through real-time AI analysis. Listen to the masters and refine your flow with rhythmic precision.</p>
+</section>
+<!-- Grid Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+<!-- Left Column: Master & Record -->
+<div class="lg:col-span-7 space-y-8">
+<!-- Master Audio Section -->
+<div class="bg-surface-container-low rounded-3xl p-8 shadow-[0_20px_40px_rgba(43,105,84,0.06)]">
+<div class="flex justify-between items-center mb-6">
+<h3 class="text-xl font-headline font-bold text-primary flex items-center gap-2">
+<span class="material-symbols-outlined" data-icon="verified">verified</span>
+                                Master Audio
+                            </h3>
+<!-- Creator-only upload -->
+<button class="flex items-center gap-2 px-4 py-2 bg-surface-container-highest text-primary font-bold text-xs rounded-full hover:bg-surface-dim transition-colors">
+<span class="material-symbols-outlined text-sm" data-icon="upload">upload</span>
+                                UPDATE REFERENCE
+                            </button>
+</div>
+<div class="bg-surface-container-lowest rounded-2xl p-6 flex flex-col items-center gap-6">
+<div class="w-full">
+<div class="flex justify-between text-xs font-bold text-secondary mb-4">
+<span>SURAH AL-FATIHA</span>
+<span>SHEIKH MISHARY RASHID</span>
+</div>
+<div class="text-3xl arabic-script leading-loose text-center py-4 text-primary">
+                                    بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+                                </div>
+</div>
+<div class="w-full h-1 bg-surface-container rounded-full relative overflow-hidden">
+<div class="absolute left-0 top-0 h-full w-1/3 bg-primary"></div>
+</div>
+<button class="w-16 h-16 rounded-full bg-primary flex items-center justify-center text-white shadow-lg transform active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-3xl" data-icon="play_arrow" data-weight="fill">play_arrow</span>
+</button>
+</div>
+</div>
+<!-- Record Yourself Section -->
+<div class="bg-surface-container-lowest rounded-3xl p-10 border border-[#bfc9c5]/15 text-center space-y-8">
+<div class="space-y-2">
+<h3 class="text-2xl font-headline font-bold text-primary">Record Your Recitation</h3>
+<p class="text-on-surface-variant">Press the emerald button and recite the verse above clearly.</p>
+</div>
+<!-- Waveform Mockup -->
+<div class="flex items-center justify-center gap-1 h-24 w-full px-4">
+<div class="w-2 h-4 bg-primary-container/20 rounded-full"></div>
+<div class="w-2 h-8 bg-primary-container/30 rounded-full"></div>
+<div class="w-2 h-16 bg-primary-container/40 rounded-full"></div>
+<div class="w-2 h-12 bg-primary-container/50 rounded-full"></div>
+<div class="w-2 h-20 bg-primary-container/60 rounded-full"></div>
+<div class="w-2 h-10 bg-primary-container/70 rounded-full"></div>
+<div class="w-2 h-24 bg-primary rounded-full"></div>
+<div class="w-2 h-14 bg-primary rounded-full"></div>
+<div class="w-2 h-8 bg-primary/80 rounded-full"></div>
+<div class="w-2 h-16 bg-primary/60 rounded-full"></div>
+<div class="w-2 h-4 bg-primary/40 rounded-full"></div>
+</div>
+<div class="flex justify-center">
+<button class="relative group">
+<div class="absolute -inset-4 bg-primary/10 rounded-full scale-110 group-active:scale-100 transition-all duration-500"></div>
+<div class="w-24 h-24 rounded-full bg-gradient-to-br from-primary to-primary-container flex items-center justify-center text-white shadow-[0_15px_30px_rgba(0,51,37,0.3)] transform active:scale-90 transition-transform">
+<span class="material-symbols-outlined text-4xl" data-icon="mic" data-weight="fill">mic</span>
+</div>
+</button>
+</div>
+<div class="text-sm font-bold text-primary tracking-widest uppercase">Tap to Record</div>
+</div>
+</div>
+<!-- Right Column: AI Feedback -->
+<div class="lg:col-span-5 space-y-8">
+<!-- AI Feedback Card -->
+<div class="bg-surface-container-lowest rounded-3xl p-8 border-2 border-secondary/20 shadow-[0_20px_60px_rgba(115,92,0,0.08)] relative overflow-hidden">
+<!-- Background Glow -->
+<div class="absolute -top-24 -right-24 w-48 h-48 bg-secondary/5 blur-[80px] rounded-full"></div>
+<div class="flex items-center justify-between mb-8">
+<div>
+<h3 class="text-xl font-headline font-bold text-primary">AI Evaluation</h3>
+<p class="text-xs font-bold text-secondary uppercase tracking-widest">Last Attempt</p>
+</div>
+<!-- Progress Halo -->
+<div class="relative w-20 h-20 flex items-center justify-center">
+<svg class="w-full h-full transform -rotate-90">
+<circle class="text-surface-container-high" cx="40" cy="40" fill="transparent" r="34" stroke="currentColor" stroke-width="6"></circle>
+<circle class="text-secondary drop-shadow-[0_0_8px_rgba(115,92,0,0.4)]" cx="40" cy="40" fill="transparent" r="34" stroke="currentColor" stroke-dasharray="213.6" stroke-dashoffset="32" stroke-width="6"></circle>
+</svg>
+<span class="absolute text-xl font-black text-secondary">85%</span>
+</div>
+</div>
+<div class="space-y-6">
+<div class="p-4 bg-primary/5 rounded-2xl border-l-4 border-primary">
+<p class="text-sm font-bold text-primary mb-1">Praise</p>
+<p class="text-sm text-on-surface-variant leading-relaxed">Excellent breath control and rhythm. Your 'Madd' duration is nearly perfect.</p>
+</div>
+<div class="space-y-4">
+<h4 class="text-sm font-bold text-primary uppercase tracking-widest">Points for Improvement</h4>
+<div class="flex items-start gap-4 p-4 rounded-2xl hover:bg-surface-container transition-colors cursor-pointer">
+<div class="w-10 h-10 rounded-xl bg-secondary-container/30 flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-lg" data-icon="graphic_eq">graphic_eq</span>
+</div>
+<div>
+<p class="text-sm font-bold text-primary">Makhraj: 'Ra' (ر)</p>
+<p class="text-xs text-on-surface-variant leading-relaxed">Ensure the tongue vibrates slightly more against the upper gums for a fuller sound.</p>
+</div>
+</div>
+<div class="flex items-start gap-4 p-4 rounded-2xl hover:bg-surface-container transition-colors cursor-pointer">
+<div class="w-10 h-10 rounded-xl bg-secondary-container/30 flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-lg" data-icon="timer">timer</span>
+</div>
+<div>
+<p class="text-sm font-bold text-primary">Tempo Consistency</p>
+<p class="text-xs text-on-surface-variant leading-relaxed">The transition between the first and second word was slightly rushed.</p>
+</div>
+</div>
+</div>
+<button class="w-full py-4 bg-surface-container-highest text-secondary font-black rounded-2xl hover:bg-secondary-fixed transition-colors">
+                                View Detailed Breakdown
+                            </button>
+</div>
+</div>
+<!-- Learning Insight -->
+<div class="bg-primary text-white rounded-3xl p-8 relative overflow-hidden">
+<img class="absolute inset-0 w-full h-full object-cover opacity-10" data-alt="Abstract golden Islamic geometric pattern on dark background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDdulEZNgU8_9xaFvb5Vi_xQNMtCwUbCvpGAKwqBdgSnB3vjrGdjoyNLYW1TrQmpOAYQLpGCwxLwbIbREr9hJSttn-npRss_tk6C2DegRSBdRE9ll9B5fU9n67xh5aSPQTt2DnCUdJ3Sb9XJ-M3GFndS7yqRc3KDZP83hA95oOcn2ZP1OhlpgAWx70DFcG6r9tNhhXNVyaiDhRvX73KyN1vUlzC0YeV8pdiwwdxbfm9GlphTfL5tQwv3SSpZvEmM0xnDwRGNd9LOg"/>
+<div class="relative z-10 space-y-4">
+<span class="inline-block px-3 py-1 bg-white/10 rounded-full text-[10px] font-bold tracking-widest uppercase">Quick Tip</span>
+<h4 class="text-xl font-headline font-bold">The Art of Khushu</h4>
+<p class="text-sm text-white/70 leading-relaxed">Pronunciation isn't just about technical accuracy; it's about the presence of the heart. Breathe deeply before you begin.</p>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full flex justify-around items-center px-4 pb-8 pt-4 bg-[#fbf9f5]/80 dark:bg-emerald-950/80 backdrop-blur-xl z-50 shadow-[0_-10px_30px_rgba(43,105,84,0.08)] rounded-t-[2.5rem]">
+<div class="flex flex-col items-center justify-center text-[#1b1c1a]/40 dark:text-white/40 px-6 py-2">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-manrope text-[10px] font-medium uppercase tracking-widest mt-1">Home</span>
+</div>
+<div class="flex flex-col items-center justify-center text-[#1b1c1a]/40 dark:text-white/40 px-6 py-2">
+<span class="material-symbols-outlined" data-icon="menu_book">menu_book</span>
+<span class="font-manrope text-[10px] font-medium uppercase tracking-widest mt-1">Library</span>
+</div>
+<!-- Active -->
+<div class="flex flex-col items-center justify-center bg-[#f5f3ef] dark:bg-emerald-900/40 text-[#004B40] dark:text-[#fbf9f5] rounded-2xl px-6 py-2">
+<span class="material-symbols-outlined" data-icon="play_circle">play_circle</span>
+<span class="font-manrope text-[10px] font-medium uppercase tracking-widest mt-1">Learn</span>
+</div>
+<div class="flex flex-col items-center justify-center text-[#1b1c1a]/40 dark:text-white/40 px-6 py-2">
+<span class="material-symbols-outlined" data-icon="sports_esports">sports_esports</span>
+<span class="font-manrope text-[10px] font-medium uppercase tracking-widest mt-1">Play</span>
+</div>
+<div class="flex flex-col items-center justify-center text-[#1b1c1a]/40 dark:text-white/40 px-6 py-2">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="font-manrope text-[10px] font-medium uppercase tracking-widest mt-1">Profile</span>
+</div>
+</nav>
+</body></html>

@@ -1,0 +1,93 @@
+.audio-player {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #F5F7FA;
+    /* Neutral grey, not green pill */
+    border-radius: 12px;
+    padding: 12px 16px;
+    border: 1px solid #E1E8ED;
+    width: 100%;
+}
+
+.play-btn {
+    background: var(--color-primary);
+    color: white;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: none;
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: transform 0.1s;
+}
+
+.play-btn:active {
+    transform: scale(0.95);
+}
+
+.play-btn:disabled {
+    background: #CCC;
+    cursor: not-allowed;
+}
+
+.progress-bar-container {
+    flex-grow: 1;
+    height: 6px;
+    background: #DDD;
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+}
+
+.progress-bar {
+    height: 100%;
+    background: var(--color-accent);
+    transition: width 0.1s linear;
+}
+
+.speed-controls {
+    margin-left: 8px;
+}
+
+.speed-select {
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid #CCC;
+    font-size: 0.85rem;
+    color: #555;
+    background: white;
+    cursor: pointer;
+}
+
+/* Custom Audio Indicator */
+.audio-player.custom-active {
+    border-color: #81C784;
+    /* Subtle green border for custom audio */
+    background: #F1F8E9;
+}
+
+.custom-indicator {
+    font-size: 1rem;
+    margin-left: 8px;
+    color: #4CAF50;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% {
+        opacity: 0.6;
+    }
+
+    50% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0.6;
+    }
+}
