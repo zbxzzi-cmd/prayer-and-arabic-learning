@@ -1,73 +1,137 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import './ActivityHub.css';
+import ProgressService from '../../services/ProgressService';
+import PrayerModeService, { PRAYER_MODES } from '../../services/PrayerModeService';
 
 const ACTIVITIES = [
     {
         id: 'learn',
         title: 'Pronunciation & Learning',
-        description: 'Listen, read, and record your recitation.',
+        description: 'Listen to the teacher recording, follow along, and record your own recitation for AI feedback.',
         icon: '🎧',
-        color: 'var(--color-primary)'
+        featured: true,
     },
     {
         id: 'flashcards',
         title: 'Flashcards',
-        description: 'Test your memory of meanings.',
-        icon: '⚡', // Lightning bolt or similar
-        color: 'var(--color-accent)'
+        description: 'Test your memory of Arabic phrases and their meanings.',
+        icon: '📖',
     },
     {
         id: 'match_game',
         title: 'Match Translation',
-        description: 'Connect Arabic words to English.',
-        icon: '🧩',
-        color: '#889CB4'
+        description: 'Connect Arabic words to their English translations.',
+        icon: '🎯',
     },
     {
         id: 'visual_match',
         title: 'Visual Match',
-        description: 'Match images to verses.',
-        icon: '🖼️',
-        color: '#E67E22' // Orange/Gold
+        description: 'Match illustrated scenes to the corresponding Quranic verses.',
+        icon: '🎨',
     },
     {
         id: 'guided_repetition',
         title: 'Guided Memorization',
-        description: '1-2-1+2 Method: Learn, link, and repeat.',
-        icon: '🔁',
-        color: '#20B2AA' // Light Sea Green (Distinct but soft)
-    }
+        description: 'Use the 1-2-1+2 method to deeply encode each phrase in memory.',
+        icon: '🧠',
+    },
 ];
 
 const ActivityHub = ({ section, onBack, onSelectActivity }) => {
+    const [, setTick] = useState(0);
+    useEffect(() => {
+        const handler = () => setTick(t => t + 1);
+        window.addEventListener('progress-update', handler);
+        window.addEventListener('prayer-mode-change', handler);
+        return () => {
+            window.removeEventListener('progress-update', handler);
+            window.removeEventListener('prayer-mode-change', handler);
+        };
+    }, []);
+
+    const sectionProgress = ProgressService.getSectionProgress(section.id);
+
     return (
-        <div className="activity-hub container">
-            <button className="back-button" onClick={onBack}>
-                ← Back to Dashboard
+        <div className="activity-hub">
+
+            {/* Back link */}
+            <button className="hub-back" onClick={onBack}>
+                <span className="material-symbols-outlined">arrow_back</span>
+                <span>Journey Map</span>
             </button>
 
+            {/* Section header */}
             <header className="hub-header">
-                <span className="hub-label">Current Section</span>
-                <h1>{section.title}</h1>
-                <p>{section.description}</p>
+                <div className="hub-header-top-row">
+                    <span className="hub-eyebrow">Current Section</span>
+                    <div className="hub-mode-toggle-pill">
+                        <button
+                            type="button"
+                            className={`hub-mode-btn ${PrayerModeService.getMode() === PRAYER_MODES.SIMPLE ? 'active' : ''}`}
+                            onClick={() => PrayerModeService.setMode(PRAYER_MODES.SIMPLE)}
+                            title="Minimal required acts only (Wajib)"
+                        >
+                            <span className="material-symbols-outlined" style={{ fontSize: '0.875rem' }}>bolt</span>
+                            Simple (Wajib)
+                        </button>
+                        <button
+                            type="button"
+                            className={`hub-mode-btn ${PrayerModeService.getMode() === PRAYER_MODES.FULL ? 'active' : ''}`}
+                            onClick={() => PrayerModeService.setMode(PRAYER_MODES.FULL)}
+                            title="Full recitation with recommended acts (Mustahab)"
+                        >
+                            <span className="material-symbols-outlined" style={{ fontSize: '0.875rem' }}>auto_awesome</span>
+                            Full (Recommended)
+                        </button>
+                    </div>
+                </div>
+                <h1 className="hub-title">{section.title}</h1>
+                <p className="hub-desc">{section.description}</p>
+                <div className="hub-progress-summary">
+                    <div className="hub-progress-track">
+                        <div className="hub-progress-fill" style={{ width: `${sectionProgress.percentage}%` }} />
+                    </div>
+                    <span className="hub-progress-text">{sectionProgress.completed.length} of {sectionProgress.total} completed ({sectionProgress.percentage}%)</span>
+                </div>
             </header>
 
+            {/* Activities grid */}
             <div className="activities-grid">
-                {ACTIVITIES.map((activity) => (
-                    <div
-                        key={activity.id}
-                        className="activity-card"
-                        style={{ borderTopColor: activity.color }}
-                        onClick={() => onSelectActivity(activity.id)}
-                    >
-                        <div className="activity-icon-wrapper" style={{ backgroundColor: activity.color }}>
-                            <span className="activity-icon">{activity.icon}</span>
+                {ACTIVITIES.map((activity) => {
+                    const isCompleted = ProgressService.isActivityComplete(section.id, activity.id);
+
+                    return (
+                        <div
+                            key={activity.id}
+                            className={`activity-card activity-card--${activity.id} ${activity.featured ? 'activity-card--featured' : ''} ${isCompleted ? 'activity-card--completed' : ''}`}
+                            onClick={() => onSelectActivity(activity.id)}
+                        >
+                            <div className={`activity-icon-box ${activity.featured ? 'icon-box--featured' : ''}`}>
+                                <span className="activity-emoji" role="img">{activity.icon}</span>
+                            </div>
+
+                            <div className="activity-card-body">
+                                <div className="activity-title-row">
+                                    <h3 className="activity-title">{activity.title}</h3>
+                                    {isCompleted && (
+                                        <span className="activity-status-chip">
+                                            <span className="material-symbols-outlined fill-icon" style={{ fontSize: '0.875rem' }}>check_circle</span>
+                                            Done
+                                        </span>
+                                    )}
+                                </div>
+                                <p className="activity-desc">{activity.description}</p>
+                            </div>
+
+                            <div className="activity-card-footer">
+                                <span className="start-label">{isCompleted ? 'Review' : 'Start'}</span>
+                                <span className="material-symbols-outlined" style={{ fontSize: '1.125rem' }}>
+                                    arrow_forward
+                                </span>
+                            </div>
                         </div>
-                        <h3>{activity.title}</h3>
-                        <p>{activity.description}</p>
-                        <button className="start-btn">Start</button>
-                    </div>
-                ))}
+                    );
+                })}
             </div>
         </div>
     );

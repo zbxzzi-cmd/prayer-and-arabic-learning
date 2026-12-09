@@ -1,111 +1,231 @@
-import React from 'react';
-import './SectionSelector.css';
-import RewardHeader from '../RewardHeader/RewardHeader';
+import React, { useState, useEffect } from 'react';
 import phrasesData from '../../data/phrases.json';
-import BentoStats from '../Dashboard/BentoStats';
+import { ProgressionManager } from '../../services/ProgressionManager';
+import ProgressService from '../../services/ProgressService';
+import PrayerModeService, { PRAYER_MODES } from '../../services/PrayerModeService';
+import AuthService from '../../services/AuthService';
 
-const SectionSelector = ({ onSelectSection, onOpenTeacherMode }) => {
-    // Map icons to section IDs
-    const iconMap = {
-        'takbir': 'front_hand',
-        'fatiha': 'auto_stories',
-        'ikhlas': 'flare',
-        'ruku': 'keyboard_arrow_down',
-        'sujood': 'person_celebrate',
-        'default': 'auto_stories'
+const SECTION_ICONS = {
+    takbir:   'front_hand',
+    fatiha:   'auto_stories',
+    ikhlas:   'flare',
+    ruku:     'keyboard_arrow_down',
+    sujood:   'person_celebrate',
+    tasbihat: 'format_quote',
+};
+
+const allSectionIds = phrasesData.sections.map(s => s.id);
+
+const SectionSelector = ({ onSelectSection, onOpenTeacherMode, onOpenFollowAlong }) => {
+    const { hasanat, streak } = ProgressionManager.getState();
+    const overall = ProgressService.getOverallProgress(allSectionIds);
+    const [prayerMode, setPrayerMode] = useState(() => PrayerModeService.getMode());
+    const [isSuperAdmin, setIsSuperAdmin] = useState(() => AuthService.isSuperAdmin());
+
+    // Re-render when progress, mode, or auth updates
+    const [, setTick] = useState(0);
+    useEffect(() => {
+        const handler = () => {
+            setTick(t => t + 1);
+            setPrayerMode(PrayerModeService.getMode());
+            setIsSuperAdmin(AuthService.isSuperAdmin());
+        };
+        window.addEventListener('progress-update', handler);
+        window.addEventListener('prayer-mode-change', handler);
+        window.addEventListener('auth-state-change', handler);
+        return () => {
+            window.removeEventListener('progress-update', handler);
+            window.removeEventListener('prayer-mode-change', handler);
+            window.removeEventListener('auth-state-change', handler);
+        };
+    }, []);
+
+    const handleModeSwitch = (mode) => {
+        PrayerModeService.setMode(mode);
+        setPrayerMode(mode);
     };
 
+    // Find the first non-complete section as the "current" one
+    const currentSectionIndex = phrasesData.sections.findIndex(
+        s => !ProgressService.isSectionComplete(s.id)
+    );
+    const currentSection = currentSectionIndex >= 0
+        ? phrasesData.sections[currentSectionIndex]
+        : phrasesData.sections[phrasesData.sections.length - 1];
+    const currentProgress = ProgressService.getSectionProgress(currentSection.id);
+
     return (
-        <div className="journey-dashboard">
-            {/* 1. Reward/Banner Header */}
-            <RewardHeader />
+        <div className="dashboard">
 
-            {/* 2. Bento Stats Grid */}
-            <BentoStats />
+            {/* ── Bento top grid ──────────────────────────────────────────── */}
+            <section className="bento-grid">
 
-            {/* 3. Call to Action: Follow-Along Prayer */}
-            <section className="cta-section group">
-                <div className="cta-glow-bg"></div>
-                <button className="cta-button" onClick={() => onSelectSection(phrasesData.sections[0])}>
+                {/* Current module card */}
+                <div className="bento-module-card">
+                    <div className="bento-module-glow" />
+                    <div className="bento-module-inner">
+                        <div className="bento-module-text">
+                            <span className="module-badge">Ongoing Journey</span>
+                            <h2 className="module-title">{currentSection.title}</h2>
+                            <p className="module-desc">
+                                {currentSection.description || `Learn the correct pronunciation and meanings of ${currentSection.title}.`}
+                            </p>
+                            <div className="progress-row">
+                                <div className="progress-track">
+                                    <div className="progress-fill" style={{ width: `${currentProgress.percentage}%` }} />
+                                </div>
+                                <span className="progress-label">{currentProgress.percentage}%</span>
+                            </div>
+                        </div>
+
+                        {/* Circular halo progress */}
+                        <div className="halo-wrap">
+                            <svg className="halo-svg" viewBox="0 0 128 128">
+                                <circle className="halo-bg"       cx="64" cy="64" r="56" />
+                                <circle className="halo-progress" cx="64" cy="64" r="56"
+                                    strokeDasharray="351.85"
+                                    strokeDashoffset={351.85 - (351.85 * (currentProgress.completed.length / currentProgress.total))}
+                                />
+                            </svg>
+                            <div className="halo-label">
+                                <span className="halo-count">{currentProgress.completed.length}/{currentProgress.total}</span>
+                                <span className="halo-unit">Activities</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Daily streak card */}
+                <div className="bento-streak-card">
+                    <span className="streak-eyebrow">Daily Devotion</span>
+                    <div className="streak-icon-wrap">
+                        <span className="material-symbols-outlined fill-icon streak-icon">
+                            local_fire_department
+                        </span>
+                    </div>
+                    <div>
+                        <h3 className="streak-count">{streak || 0}</h3>
+                        <p className="streak-label">Day Streak</p>
+                    </div>
+                    <p className="streak-note">
+                        You're in the top 5% of students this week. Keep up the consistency!
+                    </p>
+                </div>
+            </section>
+
+            {/* ── Follow-Along Prayer CTA ──────────────────────────────────── */}
+            <section className="cta-section">
+                <button
+                    className="cta-btn"
+                    onClick={() => onOpenFollowAlong?.()}
+                >
                     <div className="cta-inner">
-                        <div className="cta-content-left">
-                            <div className="cta-icon">
-                                <span className="material-symbols-outlined fill-icon">mosque</span>
+                        <div className="cta-left">
+                            <div className="cta-icon-box">
+                                <span className="material-symbols-outlined fill-icon" style={{ fontSize: '3rem', color: 'var(--color-on-secondary-container)' }}>
+                                    play_circle
+                                </span>
                             </div>
                             <div className="cta-text">
-                                <h3>Follow-Along Prayer</h3>
-                                <p>Start a guided session with real-time cues for postures and recitations.</p>
+                                <h3 className="cta-title">Follow-Along Prayer</h3>
+                                <p className="cta-desc">
+                                    Start a guided session with real-time cues for postures, recitations, and intentions.
+                                </p>
                             </div>
                         </div>
                         <div className="cta-badge">
-                            ENTER SANCTUARY
-                            <span className="material-symbols-outlined">arrow_forward</span>
+                            Enter Prayer Sanctuary
+                            <span className="material-symbols-outlined" style={{ fontSize: '1.1rem' }}>sensor_door</span>
                         </div>
                     </div>
                 </button>
             </section>
 
-            {/* 4. Journey Map Visualization */}
-            <section className="journey-map-section">
-                <div className="map-header">
+            {/* ── Journey Map ──────────────────────────────────────────────── */}
+            <section className="journey-section">
+                <div className="journey-header">
                     <div>
-                        <h3 className="font-headline font-extrabold text-primary mb-2">The Journey Map</h3>
-                        <p className="text-on-surface-variant mt-2">The path from preparation to presence.</p>
+                        <h2 className="journey-title">The Journey Map</h2>
+                        <p className="journey-subtitle">The path from preparation to presence.</p>
+                        <div className="journey-mode-selector">
+                            <span className="mode-selector-label">Curriculum:</span>
+                            <div className="mode-pills-row">
+                                <button
+                                    className={`journey-mode-pill ${prayerMode === PRAYER_MODES.SIMPLE ? 'active' : ''}`}
+                                    onClick={() => handleModeSwitch(PRAYER_MODES.SIMPLE)}
+                                    title="Teaches absolute minimum required acts (Wajib-only, e.g. Subhanallah 3x, no optional salawat)"
+                                >
+                                    <span className="material-symbols-outlined">bolt</span>
+                                    <span>Simple (Wajib Only)</span>
+                                </button>
+                                <button
+                                    className={`journey-mode-pill ${prayerMode === PRAYER_MODES.FULL ? 'active' : ''}`}
+                                    onClick={() => handleModeSwitch(PRAYER_MODES.FULL)}
+                                    title="Teaches the complete recommended prayer with all Mustahab acts"
+                                >
+                                    <span className="material-symbols-outlined">auto_awesome</span>
+                                    <span>Full (Recommended)</span>
+                                </button>
+                            </div>
+                        </div>
                     </div>
                     <button className="view-all-btn">
                         <span>View All Chapters</span>
-                        <span className="material-symbols-outlined">open_in_full</span>
+                        <span className="material-symbols-outlined" style={{ fontSize: '1rem' }}>open_in_full</span>
                     </button>
                 </div>
-                
-                <div className="map-container">
-                    {/* SVG Path Background */}
-                    <div className="path-svg-wrapper">
+
+                <div className="journey-map-wrap">
+                    {/* Decorative S-curve path */}
+                    <div className="path-bg" aria-hidden="true">
                         <svg viewBox="0 0 400 1200" fill="none" preserveAspectRatio="xMidYMin meet">
-                            <path 
-                                d="M200 0C200 150 50 150 50 300C50 450 350 450 350 600C350 750 200 750 200 900" 
-                                stroke="var(--color-primary)" 
-                                strokeWidth="4" 
+                            <path
+                                d="M200 0C200 150 50 150 50 300C50 450 350 450 350 600C350 750 200 750 200 900"
+                                style={{ stroke: 'var(--color-outline)' }}
+                                strokeWidth="4"
                                 strokeDasharray="12 12"
-                                opacity="0.1"
+                                opacity="0.40"
                             />
                         </svg>
                     </div>
 
-                    <div className="nodes-wrapper">
+                    <div className="nodes-col">
                         {phrasesData.sections.map((section, index) => {
-                            // Calculate alignment for winding path
-                            const alignments = ['center', 'right-shifted', 'center', 'left-shifted'];
-                            const alignClass = alignments[index % 4];
-                            
-                            const isCompleted = index < 2;
-                            const isCurrent = index === 2;
-                            const isLocked = index > 2;
+                            const isCompleted = ProgressService.isSectionComplete(section.id);
+                            const isCurrent  = index === currentSectionIndex;
+                            const isLocked   = !isSuperAdmin && !isCompleted && index > currentSectionIndex;
+                            const sectionProgress = ProgressService.getSectionProgress(section.id);
+
+                            /* Winding path offsets: center → right → center → left */
+                            const offsetClass = ['', 'node-right', '', 'node-left'][index % 4] || '';
 
                             return (
                                 <div
                                     key={section.id}
-                                    className={`journey-node ${alignClass} ${isLocked ? 'locked' : ''} ${isCurrent ? 'current' : ''}`}
+                                    className={`journey-node ${offsetClass} ${isCurrent ? 'node-current' : ''} ${isLocked ? 'node-locked' : ''}`}
                                     onClick={() => !isLocked && onSelectSection(section)}
+                                    style={{ cursor: isLocked ? 'not-allowed' : 'pointer' }}
                                 >
-                                    <div className="node-icon-wrapper">
-                                        <div className="node-circle">
-                                            <span className="material-symbols-outlined fill-icon">
-                                                {isLocked ? 'lock' : (iconMap[section.id] || iconMap.default)}
+                                    <div className="node-circle-wrap">
+                                        <div className={`node-circle ${isCurrent ? 'circle-current' : ''} ${isCompleted ? 'circle-done' : ''} ${isLocked ? 'circle-locked' : ''}`}>
+                                            <span className={`material-symbols-outlined ${isCompleted || isCurrent ? 'fill-icon' : ''}`} style={{ fontSize: isCurrent ? '2.5rem' : '2rem' }}>
+                                                {isLocked ? 'lock' : (SECTION_ICONS[section.id] || 'auto_stories')}
                                             </span>
                                         </div>
-                                        {isCurrent && <div className="current-badge">Current</div>}
+                                        {isCurrent && <span className="current-badge">Current</span>}
                                     </div>
-                                    
+
                                     <div className="node-info">
-                                        <h4>{section.title}</h4>
+                                        <h4 className="node-title">{section.title}</h4>
                                         {isCompleted && (
-                                            <div className="status-mastered">
-                                                <span className="material-symbols-outlined fill-icon">check_circle</span>
+                                            <div className="node-mastered">
+                                                <span className="material-symbols-outlined fill-icon" style={{ fontSize: '0.875rem' }}>check_circle</span>
                                                 <span>Mastered</span>
                                             </div>
                                         )}
-                                        {isCurrent && <p>8 of 12 Lessons complete</p>}
+                                        {isCurrent && (
+                                            <p className="node-progress">{sectionProgress.completed.length} of {sectionProgress.total} Activities complete</p>
+                                        )}
                                     </div>
                                 </div>
                             );
@@ -114,377 +234,620 @@ const SectionSelector = ({ onSelectSection, onOpenTeacherMode }) => {
                 </div>
             </section>
 
-            {/* Floating Teacher Mode Button */}
-            <button 
-                className="floating-teacher-btn"
-                onClick={onOpenTeacherMode}
-                title="Teacher Settings"
-            >
-                <span className="material-symbols-outlined">settings_accessibility</span>
-            </button>
+            {/* Teacher mode floating button (Superadmin only) */}
+            {isSuperAdmin && (
+                <button
+                    className="fab-teacher"
+                    onClick={onOpenTeacherMode}
+                    title="Teacher Settings"
+                    aria-label="Open teacher settings"
+                >
+                    <span className="material-symbols-outlined fill-icon">settings_voice</span>
+                </button>
+            )}
 
             <style>{`
-                .journey-dashboard {
-                    width: 100%;
-                    max-width: 1000px;
+                /* ── Dashboard shell ─────────────────────────── */
+                .dashboard {
+                    max-width: 960px;
                     margin: 0 auto;
-                }
-
-                /* === Premium CTA Section === */
-                .cta-section {
-                    margin-bottom: 64px;
-                    position: relative;
-                }
-
-                .cta-glow-bg {
-                    position: absolute;
-                    inset: -4px;
-                    background: linear-gradient(to right, rgba(140, 174, 150, 0.4), rgba(232, 180, 144, 0.4));
-                    border-radius: 2.5rem;
-                    filter: blur(8px);
-                    opacity: 0;
-                    transition: opacity 1s, transition 0.2s;
-                }
-
-                .cta-section:hover .cta-glow-bg {
-                    opacity: 1;
-                    transition: opacity 0.2s;
-                }
-
-                .cta-button {
-                    position: relative;
-                    width: 100%;
-                    padding: 4px;
-                    background: linear-gradient(135deg, var(--color-primary), var(--color-primary-container), var(--color-secondary));
-                    border-radius: 2rem;
-                    transition: transform 0.2s;
-                    box-shadow: var(--shadow-premium);
-                    border: none;
-                    cursor: pointer;
-                    text-align: left;
-                }
-
-                .cta-button:active {
-                    transform: scale(0.99);
-                }
-
-                .cta-inner {
-                    background: var(--color-primary); /* Changed to Sage Green primary */
-                    padding: 32px;
-                    border-radius: 1.8rem;
                     display: flex;
                     flex-direction: column;
-                    align-items: center;
-                    justify-content: space-between;
+                    gap: 48px;
+                    padding-bottom: 48px;
+                }
+
+                /* ── Bento grid ──────────────────────────────── */
+                .bento-grid {
+                    display: grid;
+                    grid-template-columns: 1fr;
                     gap: 24px;
-                    color: white;
-                    position: relative;
-                    overflow: hidden;
-                    box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.1); /* Subtle inner shadow for depth */
                 }
 
                 @media (min-width: 768px) {
+                    .bento-grid {
+                        grid-template-columns: 1fr auto;
+                    }
+                }
+
+                /* Module card */
+                .bento-module-card {
+                    position: relative;
+                    background: var(--color-surface-container-lowest);
+                    border-radius: 1.5rem;
+                    padding: 32px;
+                    box-shadow: var(--shadow-card);
+                    overflow: hidden;
+                }
+
+                .bento-module-glow {
+                    position: absolute;
+                    top: -80px;
+                    right: -80px;
+                    width: 256px;
+                    height: 256px;
+                    background: color-mix(in srgb, var(--color-primary) 6%, transparent);
+                    border-radius: 50%;
+                    filter: blur(48px);
+                    pointer-events: none;
+                }
+
+                .bento-module-inner {
+                    position: relative;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 24px;
+                }
+
+                @media (min-width: 640px) {
+                    .bento-module-inner {
+                        flex-direction: row;
+                        align-items: center;
+                        justify-content: space-between;
+                    }
+                }
+
+                .bento-module-text {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 12px;
+                }
+
+                .module-badge {
+                    display: inline-block;
+                    padding: 4px 14px;
+                    border-radius: 999px;
+                    background: color-mix(in srgb, var(--color-secondary-container) 30%, transparent);
+                    color: var(--color-secondary);
+                    font-family: var(--font-headline);
+                    font-size: 0.7rem;
+                    font-weight: 700;
+                    letter-spacing: 0.12em;
+                    text-transform: uppercase;
+                }
+
+                .module-title {
+                    font-family: var(--font-headline);
+                    font-size: 1.875rem;
+                    font-weight: 800;
+                    color: var(--color-primary);
+                    line-height: 1.2;
+                }
+
+                .module-desc {
+                    font-size: 0.9375rem;
+                    color: var(--color-on-surface-variant);
+                    max-width: 28rem;
+                    line-height: 1.6;
+                }
+
+                .progress-row {
+                    display: flex;
+                    align-items: center;
+                    gap: 12px;
+                }
+
+                .progress-track {
+                    flex: 1;
+                    height: 10px;
+                    background: var(--color-surface-container-high);
+                    border-radius: 999px;
+                    overflow: hidden;
+                }
+
+                .progress-fill {
+                    height: 100%;
+                    background: linear-gradient(to right, var(--color-primary), var(--color-primary-container));
+                    border-radius: 999px;
+                    box-shadow: 0 0 12px color-mix(in srgb, var(--color-primary) 30%, transparent);
+                }
+
+                .progress-label {
+                    font-family: var(--font-headline);
+                    font-weight: 700;
+                    color: var(--color-primary);
+                    font-size: 0.9rem;
+                }
+
+                /* Halo */
+                .halo-wrap {
+                    position: relative;
+                    width: 128px;
+                    height: 128px;
+                    flex-shrink: 0;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                }
+
+                .halo-svg {
+                    width: 100%;
+                    height: 100%;
+                    transform: rotate(-90deg);
+                    overflow: visible;
+                }
+
+                .halo-bg {
+                    fill: transparent;
+                    stroke: var(--color-surface-container-high);
+                    stroke-width: 8;
+                }
+
+                .halo-progress {
+                    fill: transparent;
+                    stroke: var(--color-secondary-container);
+                    stroke-width: 8;
+                    stroke-linecap: round;
+                    filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-secondary-container) 40%, transparent));
+                }
+
+                .halo-label {
+                    position: absolute;
+                    inset: 0;
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 2px;
+                }
+
+                .halo-count {
+                    font-family: var(--font-headline);
+                    font-size: 1.25rem;
+                    font-weight: 800;
+                    color: var(--color-primary);
+                    line-height: 1;
+                }
+
+                .halo-unit {
+                    font-size: 0.6rem;
+                    text-transform: uppercase;
+                    letter-spacing: 0.08em;
+                    color: var(--color-on-surface-variant);
+                    font-weight: 600;
+                }
+
+                /* Streak card */
+                .bento-streak-card {
+                    background: var(--color-surface-container-low);
+                    border-radius: 1.5rem;
+                    padding: 32px 24px;
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    text-align: center;
+                    gap: 12px;
+                    min-width: 180px;
+                }
+
+                .streak-eyebrow {
+                    font-size: 0.65rem;
+                    font-weight: 700;
+                    letter-spacing: 0.2em;
+                    text-transform: uppercase;
+                    color: var(--color-on-surface-variant);
+                    opacity: 0.6;
+                }
+
+                .streak-icon-wrap {
+                    position: relative;
+                }
+
+                .streak-icon {
+                    font-size: 5rem !important;
+                    color: var(--color-secondary-container);
+                    filter: drop-shadow(0 4px 12px color-mix(in srgb, var(--color-secondary-container) 40%, transparent));
+                }
+
+                .streak-count {
+                    font-family: var(--font-headline);
+                    font-size: 3rem;
+                    font-weight: 900;
+                    color: var(--color-primary);
+                    line-height: 1;
+                }
+
+                .streak-label {
+                    font-family: var(--font-headline);
+                    font-weight: 700;
+                    color: var(--color-primary);
+                    font-size: 0.9rem;
+                }
+
+                .streak-note {
+                    font-size: 0.8125rem;
+                    color: var(--color-on-surface-variant);
+                    line-height: 1.5;
+                }
+
+                /* ── CTA button ──────────────────────────────── */
+                .cta-section { width: 100%; }
+
+                .cta-btn {
+                    width: 100%;
+                    padding: 4px;
+                    background: linear-gradient(135deg, var(--color-primary), var(--color-primary-container), var(--color-secondary-container));
+                    border: none;
+                    border-radius: 2rem;
+                    cursor: pointer;
+                    box-shadow: 0 16px 40px color-mix(in srgb, var(--color-primary) 30%, transparent);
+                    transition: var(--transition-journey);
+                }
+
+                .cta-btn:hover  { transform: scale(1.01); }
+                .cta-btn:active { transform: scale(0.98); }
+
+                .cta-inner {
+                    background: var(--color-primary);
+                    backdrop-filter: blur(8px);
+                    padding: 32px;
+                    border-radius: 1.75rem;
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    gap: 24px;
+                    text-align: left;
+                }
+
+                @media (min-width: 640px) {
                     .cta-inner {
                         flex-direction: row;
+                        justify-content: space-between;
                     }
+                }
+
+                .cta-left {
+                    display: flex;
+                    align-items: center;
+                    gap: 24px;
+                    flex: 1;
+                }
+
+                .cta-icon-box {
+                    width: 80px;
+                    height: 80px;
+                    background: var(--color-secondary-container);
+                    border-radius: 20px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    flex-shrink: 0;
+                    box-shadow: 0 0 28px color-mix(in srgb, var(--color-secondary-container) 50%, transparent);
+                }
+
+                .cta-title {
+                    font-family: var(--font-headline);
+                    font-size: 1.75rem;
+                    font-weight: 800;
+                    color: #ffffff;
+                    margin-bottom: 6px;
+                    line-height: 1.2;
+                }
+
+                .cta-desc {
+                    color: rgba(255,255,255,0.70);
+                    font-size: 0.9375rem;
+                    max-width: 28rem;
+                    line-height: 1.5;
+                }
+
+                .cta-badge {
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    padding: 14px 28px;
+                    background: var(--color-secondary-fixed);
+                    color: var(--color-on-secondary-fixed);
+                    border-radius: 14px;
+                    font-family: var(--font-headline);
+                    font-size: 0.8125rem;
+                    font-weight: 800;
+                    letter-spacing: 0.1em;
+                    text-transform: uppercase;
+                    white-space: nowrap;
+                    transition: var(--transition-journey);
+                }
+
+                .cta-btn:hover .cta-badge {
+                    background: #ffffff;
+                }
+
+                /* ── Journey map ─────────────────────────────── */
+                .journey-section { display: flex; flex-direction: column; gap: 40px; }
+
+                .journey-header {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: flex-end;
+                }
+
+                .journey-title {
+                    font-family: var(--font-headline);
+                    font-size: 2.25rem;
+                    font-weight: 900;
+                    color: var(--color-primary);
+                    letter-spacing: -0.02em;
+                }
+
+                .journey-subtitle {
+                    margin-top: 6px;
+                    color: var(--color-on-surface-variant);
+                    font-size: 0.9375rem;
+                }
+
+                .journey-mode-selector {
+                    display: flex;
+                    align-items: center;
+                    gap: 12px;
+                    margin-top: 14px;
+                    flex-wrap: wrap;
+                }
+
+                .mode-selector-label {
+                    font-size: 0.75rem;
+                    font-weight: 800;
+                    text-transform: uppercase;
+                    letter-spacing: 0.08em;
+                    color: var(--color-on-surface-variant);
+                }
+
+                .mode-pills-row {
+                    display: inline-flex;
+                    align-items: center;
+                    background: var(--color-surface-container-low, #fcfaf6);
+                    border: 1.5px solid color-mix(in srgb, var(--color-outline-variant, #ccc) 30%, transparent);
+                    border-radius: 999px;
+                    padding: 3px;
+                    gap: 4px;
+                }
+
+                .journey-mode-pill {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 6px;
+                    padding: 6px 14px;
+                    border-radius: 999px;
+                    border: none;
+                    background: transparent;
+                    color: var(--color-on-surface-variant);
+                    font-family: var(--font-headline);
+                    font-weight: 700;
+                    font-size: 0.8125rem;
+                    cursor: pointer;
+                    transition: var(--transition-journey);
+                }
+
+                .journey-mode-pill .material-symbols-outlined {
+                    font-size: 1rem;
+                }
+
+                .journey-mode-pill:hover {
+                    color: var(--color-primary);
+                }
+
+                .journey-mode-pill.active {
+                    background: var(--color-primary);
+                    color: var(--color-on-primary, #ffffff);
+                    box-shadow: 0 2px 10px color-mix(in srgb, var(--color-primary) 30%, transparent);
                 }
 
                 .view-all-btn {
                     display: flex;
                     align-items: center;
-                    gap: 8px;
-                    color: var(--color-secondary);
-                    font-weight: 800;
-                    background: transparent !important;
-                    border: none !important;
-                    box-shadow: none !important;
-                    outline: none;
-                    cursor: pointer;
-                    padding: 8px 16px;
-                    border-radius: 8px;
-                    transition: background-color 0.2s;
-                }
-
-                .view-all-btn:hover {
-                    background: rgba(232, 180, 144, 0.1) !important;
-                }
-
-                .view-all-btn:hover span:first-child {
-                    text-decoration: none;
-                }
-
-                .view-all-btn .material-symbols-outlined {
-                    font-size: 1.25rem;
-                }
-
-                .cta-content-left {
-                    display: flex;
-                    align-items: center;
-                    gap: 24px;
-                    flex: 1;
-                    position: relative;
-                    z-index: 10;
-                }
-
-                .cta-icon {
-                    width: 80px;
-                    height: 80px;
-                    background: var(--color-secondary);
-                    border-radius: 20px;
-                    display: flex;
-                    flex-shrink: 0;
-                    align-items: center;
-                    justify-content: center;
-                    box-shadow: 0 0 30px rgba(232, 180, 144, 0.3);
-                }
-
-                .cta-icon .material-symbols-outlined {
-                    font-size: 3rem;
-                    color: var(--color-on-surface); /* Dark icon on Terracotta */
-                }
-
-                .cta-text h3 {
-                    color: white;
-                    font-size: 1.875rem;
-                    line-height: 1.2;
-                    margin-bottom: 4px;
+                    gap: 6px;
+                    color: var(--color-primary);
                     font-family: var(--font-headline);
-                }
-
-                .cta-text p {
-                    color: rgba(255, 255, 255, 0.8);
-                    font-weight: 500;
-                    font-size: 1rem;
-                }
-
-                .cta-badge {
-                    background: var(--color-secondary-container);
-                    color: var(--color-secondary);
-                    padding: 12px 24px;
-                    border-radius: 99px;
                     font-weight: 800;
-                    text-transform: uppercase;
                     font-size: 0.875rem;
-                    letter-spacing: 0.1em;
-                    display: flex;
-                    align-items: center;
-                    gap: 12px;
-                    white-space: nowrap;
-                    position: relative;
-                    z-index: 10;
+                    background: transparent;
+                    border: none;
+                    cursor: pointer;
+                    padding: 8px 12px;
+                    border-radius: 10px;
                     transition: var(--transition-journey);
                 }
 
-                .cta-button:hover .cta-badge {
-                    background: var(--color-secondary);
-                    color: white;
+                .view-all-btn:hover {
+                    background: color-mix(in srgb, var(--color-primary) 8%, transparent);
                 }
 
-                .cta-badge .material-symbols-outlined {
-                    font-size: 1.25rem;
-                }
-
-                /* === Journey Map Section === */
-                .journey-map-section {
+                .journey-map-wrap {
                     position: relative;
-                    padding-bottom: 80px;
+                    padding: 40px 16px;
+                    min-height: 600px;
                 }
 
-                .map-header {
-                    margin-bottom: 48px;
-                    display: flex;
-                    justify-content: space-between;
-                    align-items: flex-end; /* Align bottom to match text baselines */
-                }
-
-                .map-header h3 {
-                    font-size: 2.25rem;
-                    color: var(--color-primary);
-                    margin-bottom: 8px;
-                }
-
-                .map-header p {
-                    color: var(--color-on-surface-variant);
-                    font-size: 1rem;
-                    margin: 0;
-                }
-
-                .section-header {
-                    margin-bottom: 48px;
-                    text-align: center;
-                }
-
-                .section-header h2 {
-                    font-size: 2.5rem;
-                }
-
-                .map-container {
-                    position: relative;
-                    min-height: 800px;
-                }
-
-                .path-svg-wrapper {
+                .path-bg {
                     position: absolute;
-                    top: 0;
-                    left: 0;
-                    width: 100%;
-                    height: 100%;
+                    inset: 0;
                     display: flex;
                     justify-content: center;
                     pointer-events: none;
+                    overflow: hidden;
                 }
 
-                .nodes-wrapper {
+                .path-bg svg {
+                    width: 100%;
+                    max-width: 400px;
+                    height: 100%;
+                }
+
+                .nodes-col {
                     position: relative;
                     z-index: 10;
                     display: flex;
                     flex-direction: column;
-                    gap: 80px;
                     align-items: center;
+                    gap: 72px;
                 }
 
+                /* Node */
                 .journey-node {
                     display: flex;
                     flex-direction: column;
                     align-items: center;
-                    cursor: pointer;
+                    gap: 12px;
                     transition: var(--transition-journey);
                 }
 
-                .journey-node:hover:not(.locked) {
-                    transform: scale(1.1);
+                .journey-node:hover:not(.node-locked) {
+                    transform: scale(1.08);
                 }
 
-                .journey-node.right-shifted { transform: translateX(100px); }
-                .journey-node.left-shifted { transform: translateX(-100px); }
+                .node-right { transform: translateX(80px); }
+                .node-left  { transform: translateX(-80px); }
+                .node-right:hover:not(.node-locked) { transform: translateX(80px) scale(1.08); }
+                .node-left:hover:not(.node-locked)  { transform: translateX(-80px) scale(1.08); }
 
-                .node-icon-wrapper {
+                @media (max-width: 480px) {
+                    .node-right, .node-left { transform: translateX(0); }
+                    .node-right:hover:not(.node-locked), .node-left:hover:not(.node-locked) { transform: scale(1.08); }
+                }
+
+                .node-circle-wrap {
                     position: relative;
-                    margin-bottom: 16px;
                 }
 
                 .node-circle {
-                    width: 100px;
-                    height: 100px;
-                    background: var(--color-surface);
-                    color: var(--color-primary);
+                    width: 96px;
+                    height: 96px;
                     border-radius: 50%;
                     display: flex;
                     align-items: center;
                     justify-content: center;
-                    box-shadow: var(--shadow-premium);
-                    border: 4px solid var(--color-primary);
+                    background: color-mix(in srgb, var(--color-secondary-container, #E5C04A) 18%, var(--color-surface-container-lowest, #ffffff));
+                    color: var(--color-secondary, #8C6400);
+                    border: none;
+                    box-shadow:
+                        0 0 22px color-mix(in srgb, var(--color-secondary-container, #E5C04A) 45%, transparent),
+                        0 8px 20px color-mix(in srgb, var(--color-secondary-container, #E5C04A) 22%, transparent);
+                    outline: 8px solid color-mix(in srgb, var(--color-secondary-container, #E5C04A) 14%, transparent);
                     transition: var(--transition-journey);
                 }
 
-                .journey-node.locked .node-circle {
-                    background: var(--color-surface-container);
-                    color: var(--color-on-surface-variant);
-                    border-color: var(--color-surface-variant);
-                    opacity: 0.6;
-                }
-
-                .journey-node:hover:not(.locked) .node-circle {
+                .circle-done {
                     background: var(--color-primary);
-                    color: white;
-                    transform: scale(1.1) rotate(5deg);
-                    box-shadow: var(--shadow-glow);
+                    color: var(--color-on-primary);
+                    border: none;
+                    box-shadow: 0 8px 24px color-mix(in srgb, var(--color-primary) 25%, transparent);
+                    outline: 8px solid color-mix(in srgb, var(--color-primary) 8%, transparent);
                 }
 
-                .journey-node:nth-child(3) .node-circle {
-                    border-color: var(--color-secondary);
-                    color: var(--color-secondary);
+                .circle-current {
                     width: 120px;
                     height: 120px;
-                    box-shadow: 0 0 30px rgba(232, 180, 144, 0.3);
+                    background: var(--color-primary-container);
+                    color: var(--color-on-primary);
+                    border: none;
+                    box-shadow: 0 12px 32px color-mix(in srgb, var(--color-primary) 30%, transparent);
+                    outline: 10px solid color-mix(in srgb, var(--color-primary) 12%, transparent);
                 }
 
-                .journey-node:nth-child(3):hover .node-circle {
-                    background: var(--color-secondary);
-                    color: white;
+                .circle-locked {
+                    background: var(--color-surface-container-high);
+                    color: var(--color-on-surface-variant);
+                    border: none;
+                    box-shadow: none;
+                    outline: none;
+                    opacity: 0.45;
                 }
 
-                .node-circle .material-symbols-outlined {
-                    font-size: 3rem;
+                .journey-node:hover:not(.node-locked) .node-circle:not(.circle-current) {
+                    background: var(--color-primary);
+                    color: var(--color-on-primary);
                 }
 
                 .current-badge {
                     position: absolute;
-                    bottom: -8px;
-                    right: -8px;
+                    bottom: -6px;
+                    right: -6px;
                     background: var(--color-primary);
-                    color: white;
-                    padding: 4px 12px;
-                    border-radius: 20px;
-                    font-size: 10px;
+                    color: var(--color-on-primary);
+                    font-size: 0.625rem;
                     font-weight: 800;
+                    letter-spacing: 0.08em;
                     text-transform: uppercase;
+                    padding: 3px 10px;
+                    border-radius: 999px;
                 }
 
-                .node-info h4 {
-                    font-size: 1.125rem;
-                    margin-bottom: 2px;
-                }
+                .node-info { text-align: center; }
 
-                .node-info p {
-                    font-size: 0.75rem;
+                .node-title {
+                    font-family: var(--font-headline);
+                    font-size: 1.0625rem;
                     font-weight: 700;
-                    text-transform: uppercase;
-                    color: var(--color-secondary);
-                    letter-spacing: 0.5px;
+                    color: var(--color-primary);
                 }
 
-                .status-mastered {
+                .node-locked .node-title {
+                    color: var(--color-on-surface-variant);
+                }
+
+                .node-mastered {
                     display: flex;
                     align-items: center;
                     justify-content: center;
                     gap: 4px;
-                    color: var(--color-secondary);
+                    color: var(--color-primary);
                     margin-top: 4px;
-                }
-
-                .status-mastered span:last-child {
                     font-size: 0.625rem;
-                    text-transform: uppercase;
                     font-weight: 900;
                     letter-spacing: 0.1em;
+                    text-transform: uppercase;
                 }
 
-                .status-mastered .material-symbols-outlined {
-                    font-size: 0.875rem;
+                .node-progress {
+                    margin-top: 4px;
+                    font-size: 0.75rem;
+                    font-weight: 600;
+                    color: var(--color-on-surface-variant);
                 }
 
-                .floating-teacher-btn {
+                /* ── FAB: teacher mode ─────────────────────── */
+                .fab-teacher {
                     position: fixed;
-                    bottom: 100px;
-                    right: 40px;
-                    width: 64px;
-                    height: 64px;
+                    bottom: 112px;
+                    right: 32px;
+                    width: 56px;
+                    height: 56px;
                     background: var(--color-primary);
-                    color: white;
+                    color: var(--color-on-primary);
+                    border: none;
                     border-radius: 50%;
                     display: flex;
                     align-items: center;
                     justify-content: center;
-                    box-shadow: 0 10px 30px rgba(0, 51, 37, 0.3);
+                    cursor: pointer;
+                    box-shadow: 0 8px 24px color-mix(in srgb, var(--color-primary) 35%, transparent);
                     z-index: 90;
+                    transition: var(--transition-journey);
                 }
 
+                .fab-teacher:active { transform: scale(0.90); }
+
                 @media (max-width: 768px) {
-                    .journey-node.right-shifted, .journey-node.left-shifted {
-                        transform: translateX(0);
-                    }
-                    .cta-inner {
-                        flex-direction: column;
-                        text-align: center;
-                    }
-                    .cta-badge {
-                        margin-left: 0;
-                    }
-                    .floating-teacher-btn {
-                        bottom: 100px;
-                        right: 20px;
-                    }
+                    .fab-teacher { bottom: 96px; right: 20px; }
                 }
             `}</style>
         </div>

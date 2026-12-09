@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coach Mode Layouts — Device Preview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Manrope:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,300,0,0" rel="stylesheet" />
+  <style>
+    /* ── HOST PAGE ─────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Manrope', system-ui, sans-serif;
+      background: #0a0d0c;
+      color: #f2f0ed;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Outer chrome */
+    .host-bar {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      background: #060908;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      padding: 0 24px;
+      position: sticky; top: 0; z-index: 200;
+      flex-wrap: wrap;
+    }
+    .host-label {
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.15em;
+      text-transform: uppercase; color: rgba(255,255,255,0.3);
+      padding: 18px 16px 18px 0;
+      border-right: 1px solid rgba(255,255,255,0.06);
+      margin-right: 16px;
+      white-space: nowrap;
+    }
+    .variant-tabs { display: flex; gap: 4px; flex: 1; }
+    .vtab {
+      padding: 18px 20px;
+      background: transparent; border: none;
+      border-bottom: 3px solid transparent;
+      color: rgba(255,255,255,0.38);
+      font-family: 'Manrope', system-ui, sans-serif;
+      font-weight: 700; font-size: 0.8rem;
+      cursor: pointer; transition: all 0.2s; white-space: nowrap;
+      margin-bottom: -1px;
+    }
+    .vtab:hover { color: rgba(255,255,255,0.65); }
+    .vtab.active { color: #E5C04A; border-bottom-color: #E5C04A; }
+
+    .device-tabs {
+      display: flex; gap: 4px;
+      border-left: 1px solid rgba(255,255,255,0.06);
+      padding-left: 16px; margin-left: 8px;
+    }
+    .dtab {
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      padding: 10px 14px;
+      background: transparent; border: none;
+      color: rgba(255,255,255,0.35);
+      font-family: 'Manrope', system-ui, sans-serif;
+      font-size: 0.62rem; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer; transition: all 0.2s; border-radius: 8px;
+    }
+    .dtab:hover { background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.65); }
+    .dtab.active { background: rgba(229,192,74,0.1); color: #E5C04A; }
+    .dtab .material-symbols-outlined { font-size: 20px; }
+
+    /* Device frame wrapper */
+    .stage {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 40px 24px 60px;
+      min-height: calc(100vh - 57px);
+      transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    .device-frame {
+      position: relative;
+      transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+      flex-shrink: 0;
+    }
+
+    /* Desktop — no frame, just a max-width container */
+    .device-frame.desktop {
+      width: 100%; max-width: 1100px;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.7);
+    }
+
+    /* iPad frame */
+    .device-frame.ipad {
+      width: 768px;
+      background: #1a1a1a;
+      border-radius: 36px;
+      padding: 20px 18px;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.8), 0 0 0 2px rgba(255,255,255,0.07);
+    }
+    .device-frame.ipad .device-screen {
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    /* Phone frame */
+    .device-frame.phone {
+      width: 390px;
+      background: #1a1a1a;
+      border-radius: 48px;
+      padding: 14px 10px;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.8), 0 0 0 2px rgba(255,255,255,0.07);
+    }
+    .device-frame.phone .device-screen {
+      border-radius: 38px;
+      overflow: hidden;
+    }
+    .device-frame.phone .notch {
+      width: 100px; height: 10px;
+      background: #1a1a1a;
+      border-radius: 999px;
+      margin: 0 auto 8px;
+      position: relative; z-index: 10;
+    }
+
+    /* The actual preview content lives in .device-screen */
+    .device-screen { width: 100%; overflow-y: auto; }
+    .device-frame.desktop .device-screen { max-height: 85vh; }
+    .device-frame.ipad .device-screen { max-height: 80vh; }
+    .device-frame.phone .device-screen { max-height: 78vh; }
+
+    .variant-panel { display: none; }
+    .variant-panel.active { display: block; }
+
+
+    /* ══════════════════════════════════════════════════
+       SHARED DESIGN TOKENS (inside previews)
+    ══════════════════════════════════════════════════ */
+    .preview {
+      --pr:   #0B7A5C;
+      --prl:  #1A9E78;
+      --g:    #E5C04A;
+      --gl:   #FAEAA0;
+      --gd:   #8C6400;
+      --bg:   #FBF7EF;
+      --s0:   #FFFFFF;
+      --s1:   #F5F2E8;
+      --s2:   #EFEDE8;
+      --s3:   #EAEAD8;
+      --txt:  #1b1c1a;
+      --mut:  #3f4946;
+      --out:  #707976;
+      --outl: #bfc9c5;
+      --inv:  #1e2825;
+      --invt: #f2f0ed;
+      --font-h: 'Manrope', system-ui;
+      --font-b: 'Inter', system-ui;
+      --font-a: 'Amiri', serif;
+      font-family: var(--font-b);
+      background: var(--bg);
+      color: var(--txt);
+    }
+
+    /* ── Shared utility ── */
+    .preview h1, .preview h2, .preview h3, .preview h4 {
+      font-family: var(--font-h);
+    }
+    .preview .arabic { font-family: var(--font-a); direction: rtl; }
+    .lbl {
+      font-family: var(--font-h);
+      font-size: 0.62rem; font-weight: 700;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--out);
+    }
+    .pill-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 12px; border-radius: 999px;
+      font-family: var(--font-h); font-size: 0.65rem; font-weight: 700;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      background: color-mix(in srgb, var(--pr) 10%, transparent);
+      color: var(--pr);
+    }
+    .primary-cta {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 13px 26px;
+      background: linear-gradient(135deg, var(--pr), var(--prl));
+      color: white; border: none; border-radius: 12px;
+      font-family: var(--font-h); font-weight: 800; font-size: 0.88rem;
+      cursor: pointer; box-shadow: 0 8px 24px rgba(11,122,92,0.3);
+      transition: all 0.2s; white-space: nowrap;
+    }
+    .primary-cta:hover { transform: translateY(-1px); box-shadow: 0 12px 32px rgba(11,122,92,0.45); }
+    .ghost-cta {
+      background: none; border: none;
+      font-family: var(--font-h); font-weight: 700; font-size: 0.875rem;
+      color: var(--out); cursor: pointer; padding: 8px;
+    }
+    .ghost-cta:hover { color: var(--pr); }
+
+
+    /* ══════════════════════════════════════════════════
+       VARIANT E-ORIGINAL — "Coach Sidebar" (FIXED)
+       Dark left sidebar: checklist + ring + tip
+       Light right: Arabic card + image + action tiles
+    ══════════════════════════════════════════════════ */
+
+    /* DESKTOP */
+    .eo-wrap {
+      display: flex;
+      min-height: 600px;
+    }
+
+    /* Sidebar */
+    .eo-sidebar {
+      width: 260px; flex-shrink: 0;
+      background: var(--inv);
+      padding: 32px 24px;
+      display: flex; flex-direction: column; gap: 28px;
+    }
+    .eo-mod-label {
+      font-family: var(--font-h); font-size: 0.6rem; font-weight: 700;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--g); opacity: 0.6; margin-bottom: 4px;
+    }
+    .eo-mod-title {
+      font-family: var(--font-h); font-size: 1rem; font-weight: 800;
+      color: var(--invt); line-height: 1.3;
+    }
+
+    /* Checklist */
+    .eo-checklist { display: flex; flex-direction: column; gap: 4px; }
+    .eo-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 12px; border-radius: 10px;
+      transition: background 0.2s;
+    }
+    .eo-item.active { background: rgba(229,192,74,0.10); }
+    .eo-item.locked { opacity: 0.35; }
+    .eo-dot {
+      width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-h); font-size: 0.65rem; font-weight: 900;
+    }
+    .eo-item.active .eo-dot { background: var(--g); color: #2C1F00; }
+    .eo-item.locked .eo-dot { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.3); }
+    .eo-item-name {
+      font-family: var(--font-h); font-size: 0.78rem; font-weight: 600;
+      color: rgba(255,255,255,0.6);
+    }
+    .eo-item.active .eo-item-name { color: var(--g); }
+
+    /* Progress ring */
+    .eo-ring-block {
+      background: rgba(255,255,255,0.04); border-radius: 14px;
+      padding: 20px; display: flex; align-items: center; gap: 16px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .eo-ring { position: relative; width: 64px; height: 64px; flex-shrink: 0; }
+    .eo-ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+    .eo-ring-pct {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-h); font-size: 0.9rem; font-weight: 900;
+      color: var(--g);
+    }
+    .eo-ring-info { flex: 1; }
+    .eo-ring-title { font-family: var(--font-h); font-size: 0.72rem; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 3px; }
+    .eo-ring-sub { font-family: var(--font-h); font-size: 0.65rem; color: rgba(255,255,255,0.3); }
+
+    /* Tip card */
+    .eo-tip {
+      background: var(--pr); border-radius: 14px;
+      padding: 18px; display: flex; flex-direction: column; gap: 7px;
+    }
+    .eo-tip-icon { font-size: 1.1rem; }
+    .eo-tip-title { font-family: var(--font-h); font-size: 0.8rem; font-weight: 800; color: white; }
+    .eo-tip-text { font-size: 0.75rem; color: rgba(255,255,255,0.72); line-height: 1.6; }
+
+    /* Main content area */
+    .eo-main {
+      flex: 1; padding: 36px 40px;
+      display: flex; flex-direction: column; gap: 24px;
+      background: var(--bg); min-width: 0;
+    }
+    .eo-breadcrumb {
+      display: flex; align-items: center; gap: 5px;
+      font-family: var(--font-h); font-size: 0.7rem; font-weight: 600; color: var(--out);
+    }
+    .eo-breadcrumb .active { color: var(--pr); }
+    .eo-card {
+      background: var(--s0); border-radius: 20px;
+      padding: 32px; box-shadow: 0 6px 24px rgba(11,122,92,0.06);
+      border: 1px solid rgba(11,122,92,0.07);
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .eo-arabic {
+      font-family: var(--font-a); font-size: clamp(2.2rem, 4vw, 3.5rem);
+      color: var(--pr); direction: rtl; text-align: right;
+      line-height: 1.9;
+      background: color-mix(in srgb, var(--pr) 5%, transparent);
+      border-radius: 12px; padding: 14px 20px;
+    }
+    .eo-translit {
+      font-family: var(--font-h); font-size: 1.2rem; font-weight: 700;
+      font-style: italic; color: var(--txt); opacity: 0.8;
+    }
+    .eo-rule { width: 36px; height: 3px; background: var(--g); border-radius: 999px; }
+    .eo-translation { font-size: 0.95rem; color: var(--mut); line-height: 1.7; }
+    .eo-meaning-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 16px; background: var(--s2);
+      color: var(--pr); border: none; border-radius: 9px;
+      font-family: var(--font-h); font-weight: 700; font-size: 0.78rem;
+      cursor: pointer; align-self: flex-start; transition: all 0.2s;
+    }
+    .eo-meaning-btn:hover { background: var(--s3); }
+
+    /* Bottom action row */
+    .eo-action-row { display: grid; grid-template-columns: 160px 1fr 1fr; gap: 14px; align-items: start; }
+    .eo-image-box {
+      aspect-ratio: 1; background: var(--s1); border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3.5rem; border: 1px solid var(--outl);
+    }
+    .eo-tile {
+      border-radius: 14px; padding: 18px 20px;
+      display: flex; flex-direction: column; gap: 10px;
+      border: 1px solid transparent;
+    }
+    .eo-tile.listen { background: rgba(11,122,92,0.06); border-color: rgba(11,122,92,0.14); }
+    .eo-tile.record { background: rgba(140,100,0,0.05); border-color: rgba(229,192,74,0.2); }
+    .eo-tile-btn {
+      width: 44px; height: 44px; border-radius: 50%; border: none;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      font-size: 1.1rem; transition: all 0.2s;
+    }
+    .listen .eo-tile-btn { background: var(--pr); color: white; box-shadow: 0 5px 16px rgba(11,122,92,0.35); }
+    .listen .eo-tile-btn:hover { transform: scale(1.08); }
+    .record .eo-tile-btn { background: var(--s3); color: var(--out); cursor: not-allowed; }
+    .eo-tile-count { font-family: var(--font-h); font-size: 0.8rem; font-weight: 700; color: var(--mut); }
+    .eo-tile-lock { font-size: 0.75rem; color: var(--out); display: flex; align-items: center; gap: 4px; }
+
+    .eo-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-top: 4px;
+    }
+
+    /* MOBILE adaptation — sidebar becomes top strip */
+    .eo-mobile-top {
+      display: none;
+      background: var(--inv);
+      padding: 16px 20px;
+      flex-direction: column; gap: 12px;
+    }
+    .eo-mobile-header { display: flex; align-items: center; justify-content: space-between; }
+    .eo-mobile-title { font-family: var(--font-h); font-size: 0.9rem; font-weight: 800; color: var(--invt); }
+    .eo-mobile-ring {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.07); border-radius: 999px;
+      padding: 5px 12px 5px 5px;
+    }
+    .eo-mobile-ring-sm {
+      position: relative; width: 28px; height: 28px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .eo-mobile-ring-sm svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+    .eo-mobile-ring-pct {
+      font-family: var(--font-h); font-size: 0.55rem; font-weight: 900;
+      color: var(--g); position: relative; z-index: 1;
+    }
+    .eo-mobile-ring-label { font-family: var(--font-h); font-size: 0.7rem; font-weight: 700; color: rgba(255,255,255,0.5); }
+    .eo-mobile-steps { display: flex; gap: 6px; align-items: center; }
+    .eo-mobile-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.15); }
+    .eo-mobile-dot.active { background: var(--g); }
+
+    /* TABLET adaptation */
+    .eo-ipad .eo-sidebar { width: 220px; }
+    .eo-ipad .eo-action-row { grid-template-columns: 120px 1fr 1fr; }
+
+    /* PHONE adaptation */
+    .eo-phone .eo-wrap { flex-direction: column; }
+    .eo-phone .eo-sidebar { display: none; }
+    .eo-phone .eo-mobile-top { display: flex; }
+    .eo-phone .eo-main { padding: 20px; gap: 16px; }
+    .eo-phone .eo-action-row { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .eo-phone .eo-image-box { display: none; }
+    .eo-phone .eo-arabic { font-size: 2rem; }
+    .eo-phone .primary-cta { padding: 12px 20px; font-size: 0.82rem; }
+    .eo-phone .eo-footer { flex-wrap: wrap; gap: 10px; }
+
+
+    /* ══════════════════════════════════════════════════
+       VARIANT EA — "Warmer Sidebar"
+       Same structure but sidebar is warm cream/dark-gold
+       instead of deep charcoal
+    ══════════════════════════════════════════════════ */
+    .ea-wrap { display: flex; min-height: 600px; }
+    .ea-sidebar {
+      width: 260px; flex-shrink: 0;
+      background: #1c1400;
+      padding: 32px 24px;
+      display: flex; flex-direction: column; gap: 28px;
+    }
+    .ea-mod-label {
+      font-family: var(--font-h); font-size: 0.6rem; font-weight: 700;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--g); opacity: 0.65; margin-bottom: 4px;
+    }
+    .ea-mod-title {
+      font-family: var(--font-h); font-size: 1rem; font-weight: 800;
+      color: var(--gl); line-height: 1.3;
+    }
+    .ea-checklist { display: flex; flex-direction: column; gap: 4px; }
+    .ea-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 12px; border-radius: 10px; transition: background 0.2s;
+    }
+    .ea-item.active { background: rgba(229,192,74,0.12); }
+    .ea-item.locked { opacity: 0.3; }
+    .ea-dot {
+      width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-h); font-size: 0.65rem; font-weight: 900;
+    }
+    .ea-item.active .ea-dot { background: var(--g); color: #2C1F00; }
+    .ea-item.locked .ea-dot { background: rgba(229,192,74,0.08); color: rgba(229,192,74,0.25); }
+    .ea-item-name { font-family: var(--font-h); font-size: 0.78rem; font-weight: 600; color: rgba(229,192,74,0.5); }
+    .ea-item.active .ea-item-name { color: var(--g); }
+    .ea-ring-block {
+      background: rgba(229,192,74,0.05); border-radius: 14px;
+      padding: 20px; display: flex; align-items: center; gap: 16px;
+      border: 1px solid rgba(229,192,74,0.1);
+    }
+    .ea-ring { position: relative; width: 64px; height: 64px; flex-shrink: 0; }
+    .ea-ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+    .ea-ring-pct {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-h); font-size: 0.9rem; font-weight: 900; color: var(--g);
+    }
+    .ea-ring-title { font-family: var(--font-h); font-size: 0.72rem; font-weight: 700; color: rgba(229,192,74,0.45); margin-bottom: 3px; }
+    .ea-ring-sub { font-family: var(--font-h); font-size: 0.65rem; color: rgba(229,192,74,0.3); }
+    .ea-tip { background: rgba(229,192,74,0.08); border: 1px solid rgba(229,192,74,0.15); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 7px; }
+    .ea-tip-title { font-family: var(--font-h); font-size: 0.8rem; font-weight: 800; color: var(--g); }
+    .ea-tip-text { font-size: 0.75rem; color: rgba(229,192,74,0.55); line-height: 1.6; }
+
+    .ea-main {
+      flex: 1; padding: 36px 40px;
+      display: flex; flex-direction: column; gap: 24px;
+      background: var(--bg); min-width: 0;
+    }
+    .ea-card {
+      background: var(--s0); border-radius: 20px;
+      padding: 32px; box-shadow: 0 6px 24px rgba(11,122,92,0.06);
+      border: 1px solid rgba(11,122,92,0.07);
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .ea-arabic {
+      font-family: var(--font-a); font-size: clamp(2.2rem, 4vw, 3.5rem);
+      color: var(--pr); direction: rtl; text-align: right; line-height: 1.9;
+      background: color-mix(in srgb, var(--g) 6%, transparent);
+      border-radius: 12px; padding: 14px 20px;
+    }
+    .ea-translit { font-family: var(--font-h); font-size: 1.2rem; font-weight: 700; font-style: italic; color: var(--txt); opacity: 0.8; }
+    .ea-rule { width: 36px; height: 3px; background: var(--g); border-radius: 999px; }
+    .ea-translation { font-size: 0.95rem; color: var(--mut); line-height: 1.7; }
+    .ea-meaning-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; background: var(--s2); color: var(--gd); border: none; border-radius: 9px; font-family: var(--font-h); font-weight: 700; font-size: 0.78rem; cursor: pointer; align-self: flex-start; }
+    .ea-action-row { display: grid; grid-template-columns: 160px 1fr 1fr; gap: 14px; align-items: start; }
+    .ea-image-box { aspect-ratio: 1; background: var(--s1); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 3.5rem; border: 1px solid var(--outl); }
+    .ea-tile { border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; border: 1px solid transparent; }
+    .ea-tile.listen { background: rgba(11,122,92,0.06); border-color: rgba(11,122,92,0.14); }
+    .ea-tile.record { background: rgba(140,100,0,0.05); border-color: rgba(229,192,74,0.2); }
+    .ea-tile-btn { width: 44px; height: 44px; border-radius: 50%; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.1rem; }
+    .ea-tile.listen .ea-tile-btn { background: var(--pr); color: white; box-shadow: 0 5px 16px rgba(11,122,92,0.35); }
+    .ea-tile.record .ea-tile-btn { background: var(--s3); color: var(--out); cursor: not-allowed; }
+    .ea-tile-count { font-family: var(--font-h); font-size: 0.8rem; font-weight: 700; color: var(--mut); }
+    .ea-tile-lock { font-size: 0.75rem; color: var(--out); }
+    .ea-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 4px; }
+
+    /* PHONE */
+    .ea-mobile-top { display: none; background: #1c1400; padding: 16px 20px; flex-direction: column; gap: 12px; }
+    .ea-mobile-header { display: flex; align-items: center; justify-content: space-between; }
+    .ea-mobile-title { font-family: var(--font-h); font-size: 0.9rem; font-weight: 800; color: var(--gl); }
+    .ea-mobile-steps { display: flex; gap: 6px; }
+    .ea-mobile-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(229,192,74,0.15); }
+    .ea-mobile-dot.active { background: var(--g); }
+    .phone-variant .ea-wrap { flex-direction: column; }
+    .phone-variant .ea-sidebar { display: none; }
+    .phone-variant .ea-mobile-top { display: flex; }
+    .phone-variant .ea-main { padding: 20px; gap: 16px; }
+    .phone-variant .ea-action-row { grid-template-columns: 1fr 1fr; }
+    .phone-variant .ea-image-box { display: none; }
+    .phone-variant .ea-arabic { font-size: 2rem; }
+    .ipad-variant .ea-sidebar { width: 220px; }
+    .ipad-variant .ea-action-row { grid-template-columns: 120px 1fr 1fr; }
+
+
+    /* ══════════════════════════════════════════════════
+       VARIANT EB — "Collapsible / Narrow Sidebar"
+       Sidebar is very narrow (icon + number only),
+       expands on hover. Content gets maximum space.
+    ══════════════════════════════════════════════════ */
+    .eb-wrap { display: flex; min-height: 600px; }
+    .eb-sidebar {
+      width: 68px;
+      background: var(--inv);
+      padding: 24px 0;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      transition: width 0.35s cubic-bezier(0.4,0,0.2,1);
+      overflow: hidden; flex-shrink: 0;
+      position: relative;
+    }
+    .eb-sidebar:hover { width: 200px; }
+    .eb-top-icon {
+      font-size: 1.1rem; color: var(--g); opacity: 0.5;
+      padding: 0 0 16px; margin-bottom: 8px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      width: 100%; text-align: center;
+    }
+    .eb-item {
+      display: flex; align-items: center; gap: 10px;
+      width: 100%; padding: 10px 22px;
+      border-radius: 0; transition: background 0.2s;
+      cursor: pointer;
+    }
+    .eb-item.active { background: rgba(229,192,74,0.1); }
+    .eb-item.locked { opacity: 0.3; }
+    .eb-num {
+      width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-h); font-size: 0.68rem; font-weight: 900;
+    }
+    .eb-item.active .eb-num { background: var(--g); color: #2C1F00; }
+    .eb-item.locked .eb-num { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.25); }
+    .eb-item-label {
+      font-family: var(--font-h); font-size: 0.75rem; font-weight: 600;
+      color: rgba(255,255,255,0.5); white-space: nowrap; opacity: 0;
+      transition: opacity 0.25s;
+    }
+    .eb-item.active .eb-item-label { color: var(--g); }
+    .eb-sidebar:hover .eb-item-label { opacity: 1; }
+
+    /* Progress at bottom of sidebar */
+    .eb-sidebar-foot {
+      margin-top: auto; padding: 0 0 8px;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    .eb-ring-sm { position: relative; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; }
+    .eb-ring-sm svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+    .eb-ring-pct-sm { font-family: var(--font-h); font-size: 0.6rem; font-weight: 900; color: var(--g); position: relative; z-index: 1; }
+    .eb-ring-label { font-family: var(--font-h); font-size: 0.55rem; font-weight: 700; color: rgba(255,255,255,0.25); text-align: center; opacity: 0; transition: opacity 0.25s; white-space: nowrap; }
+    .eb-sidebar:hover .eb-ring-label { opacity: 1; }
+
+    .eb-main { flex: 1; padding: 36px 40px; display: flex; flex-direction: column; gap: 24px; background: var(--bg); min-width: 0; }
+    .eb-card { background: var(--s0); border-radius: 20px; padding: 32px; box-shadow: 0 6px 24px rgba(11,122,92,0.06); border: 1px solid rgba(11,122,92,0.07); display: flex; flex-direction: column; gap: 16px; }
+    .eb-arabic { font-family: var(--font-a); font-size: clamp(2.2rem, 4vw, 3.5rem); color: var(--pr); direction: rtl; text-align: right; line-height: 1.9; background: color-mix(in srgb, var(--pr) 5%, transparent); border-radius: 12px; padding: 14px 20px; }
+    .eb-translit { font-family: var(--font-h); font-size: 1.2rem; font-weight: 700; font-style: italic; color: var(--txt); opacity: 0.8; }
+    .eb-rule { width: 36px; height: 3px; background: var(--g); border-radius: 999px; }
+    .eb-translation { font-size: 0.95rem; color: var(--mut); line-height: 1.7; }
+    .eb-meaning-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; background: var(--s2); color: var(--pr); border: none; border-radius: 9px; font-family: var(--font-h); font-weight: 700; font-size: 0.78rem; cursor: pointer; align-self: flex-start; }
+    .eb-action-row { display: grid; grid-template-columns: 160px 1fr 1fr; gap: 14px; align-items: start; }
+    .eb-image-box { aspect-ratio: 1; background: var(--s1); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 3.5rem; border: 1px solid var(--outl); }
+    .eb-tile { border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; border: 1px solid transparent; }
+    .eb-tile.listen { background: rgba(11,122,92,0.06); border-color: rgba(11,122,92,0.14); }
+    .eb-tile.record { background: rgba(140,100,0,0.05); border-color: rgba(229,192,74,0.2); }
+    .eb-tile-btn { width: 44px; height: 44px; border-radius: 50%; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.1rem; }
+    .eb-tile.listen .eb-tile-btn { background: var(--pr); color: white; box-shadow: 0 5px 16px rgba(11,122,92,0.35); }
+    .eb-tile.record .eb-tile-btn { background: var(--s3); color: var(--out); cursor: not-allowed; }
+    .eb-tile-count { font-family: var(--font-h); font-size: 0.8rem; font-weight: 700; color: var(--mut); }
+    .eb-tile-lock { font-size: 0.75rem; color: var(--out); }
+    .eb-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 4px; }
+
+    /* Phone */
+    .phone-variant .eb-wrap { flex-direction: column; }
+    .phone-variant .eb-sidebar { display: none; }
+    .phone-variant .eb-main { padding: 20px; }
+    .phone-variant .eb-action-row { grid-template-columns: 1fr 1fr; }
+    .phone-variant .eb-image-box { display: none; }
+    .phone-variant .eb-arabic { font-size: 2rem; }
+    .phone-variant .eb-mobile-top { display: flex; }
+    .eb-mobile-top { display: none; background: var(--inv); padding: 14px 20px; flex-direction: column; gap: 10px; }
+    .eb-mobile-header { display: flex; align-items: center; justify-content: space-between; }
+    .eb-mobile-title { font-family: var(--font-h); font-size: 0.88rem; font-weight: 800; color: var(--invt); }
+    .eb-mobile-prog { display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.06); border-radius: 999px; padding: 4px 10px 4px 4px; }
+    .eb-mobile-dotrow { display: flex; gap: 6px; }
+    .eb-mobile-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.15); }
+    .eb-mobile-dot.active { background: var(--g); }
+    /* ipad */
+    .ipad-variant .eb-sidebar:hover { width: 180px; }
+  </style>
+</head>
+<body>
+
+  <div class="host-bar">
+    <div class="host-label">Variant</div>
+    <div class="variant-tabs">
+      <button class="vtab active" onclick="showVariant('eo', this)">E-Original (fixed ✓)</button>
+      <button class="vtab" onclick="showVariant('ea', this)">EA — Gold sidebar</button>
+      <button class="vtab" onclick="showVariant('eb', this)">EB — Icon sidebar (hover to expand)</button>
+    </div>
+    <div class="device-tabs">
+      <button class="dtab active" onclick="setDevice('desktop', this)">
+        <span class="material-symbols-outlined">desktop_windows</span>
+        Desktop
+      </button>
+      <button class="dtab" onclick="setDevice('ipad', this)">
+        <span class="material-symbols-outlined">tablet</span>
+        iPad
+      </button>
+      <button class="dtab" onclick="setDevice('phone', this)">
+        <span class="material-symbols-outlined">smartphone</span>
+        Phone
+      </button>
+    </div>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="device-frame desktop" id="device-frame">
+      <div class="device-screen" id="device-screen">
+
+        <!-- ═══ VARIANT E-ORIGINAL ═══ -->
+        <div class="variant-panel active preview" id="vp-eo">
+          <div class="eo-wrap">
+            <!-- Mobile-only top strip -->
+            <div class="eo-mobile-top">
+              <div class="eo-mobile-header">
+                <span class="eo-mobile-title">Takbiratul Ihram</span>
+                <div class="eo-mobile-ring">
+                  <div class="eo-mobile-ring-sm">
+                    <svg viewBox="0 0 28 28" width="28" height="28">
+                      <circle cx="14" cy="14" r="10" fill="none" stroke="rgba(229,192,74,0.15)" stroke-width="3"/>
+                      <circle cx="14" cy="14" r="10" fill="none" stroke="#E5C04A" stroke-width="3" stroke-linecap="round" stroke-dasharray="62.8" stroke-dashoffset="50"/>
+                    </svg>
+                    <span class="eo-mobile-ring-pct">20%</span>
+                  </div>
+                  <span class="eo-mobile-ring-label">Step 1 of 5</span>
+                </div>
+              </div>
+              <div class="eo-mobile-steps">
+                <div class="eo-mobile-dot active"></div>
+                <div class="eo-mobile-dot"></div>
+                <div class="eo-mobile-dot"></div>
+                <div class="eo-mobile-dot"></div>
+                <div class="eo-mobile-dot"></div>
+              </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="eo-sidebar">
+              <div>
+                <div class="eo-mod-label">Module 01</div>
+                <div class="eo-mod-title">Takbiratul Ihram</div>
+              </div>
+              <div class="eo-checklist">
+                <div class="eo-item active"><div class="eo-dot">1</div><span class="eo-item-name">Allahu Akbar</span></div>
+                <div class="eo-item locked"><div class="eo-dot">2</div><span class="eo-item-name">Subhanaka</span></div>
+                <div class="eo-item locked"><div class="eo-dot">3</div><span class="eo-item-name">A'udhu Billah</span></div>
+                <div class="eo-item locked"><div class="eo-dot">4</div><span class="eo-item-name">Bismillah</span></div>
+                <div class="eo-item locked"><div class="eo-dot">5</div><span class="eo-item-name">Al-Fatiha</span></div>
+              </div>
+              <div class="eo-ring-block">
+                <div class="eo-ring">
+                  <svg viewBox="0 0 64 64" width="64" height="64">
+                    <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="5"/>
+                    <circle cx="32" cy="32" r="26" fill="none" stroke="#E5C04A" stroke-width="5" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="130"/>
+                  </svg>
+                  <span class="eo-ring-pct">20%</span>
+                </div>
+                <div class="eo-ring-info">
+                  <div class="eo-ring-title">Progress</div>
+                  <div class="eo-ring-sub">Step 1 of 5</div>
+                </div>
+              </div>
+              <div class="eo-tip">
+                <div class="eo-tip-icon">💡</div>
+                <div class="eo-tip-title">Did you know?</div>
+                <div class="eo-tip-text">Takbiratul Ihram is a Rukn (pillar) of Salat. Intentionally omitting it renders the prayer void.</div>
+              </div>
+            </div>
+
+            <!-- Main -->
+            <div class="eo-main">
+              <div class="eo-breadcrumb">
+                <span>Journey</span>
+                <span class="material-symbols-outlined" style="font-size:13px">chevron_right</span>
+                <span class="active">Takbiratul Ihram</span>
+                <span class="material-symbols-outlined" style="font-size:13px">chevron_right</span>
+                <span class="active">Step 1</span>
+              </div>
+              <div class="eo-card">
+                <span class="pill-badge">Step 1 — Opening Takbeer</span>
+                <div class="eo-arabic">اللَّهُ أَكْبَرُ</div>
+                <div class="eo-translit">Allahu Akbar</div>
+                <div class="eo-rule"></div>
+                <div class="eo-translation">"God is the Greatest" — the declaration that marks the formal beginning of Salat and your entry into the Divine presence.</div>
+                <button class="eo-meaning-btn">
+                  <span class="material-symbols-outlined" style="font-size:14px">auto_awesome</span>
+                  Deep Meaning
+                </button>
+              </div>
+              <div class="eo-action-row">
+                <div class="eo-image-box">🤲</div>
+                <div class="eo-tile listen">
+                  <span class="lbl">Listen</span>
+                  <button class="eo-tile-btn"><span class="material-symbols-outlined">volume_up</span></button>
+                  <span class="eo-tile-count">0 of 3 listens</span>
+                </div>
+                <div class="eo-tile record">
+                  <span class="lbl">Record</span>
+                  <div class="eo-tile-btn"><span class="material-symbols-outlined">mic_off</span></div>
+                  <span class="eo-tile-lock">🔒 Listen 3× to unlock</span>
+                </div>
+              </div>
+              <div class="eo-footer">
+                <button class="ghost-cta">Save for later</button>
+                <button class="primary-cta">Complete &amp; Next Step <span class="material-symbols-outlined" style="font-size:17px">arrow_forward</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══ VARIANT EA ═══ -->
+        <div class="variant-panel preview" id="vp-ea">
+          <div class="ea-wrap">
+            <div class="ea-mobile-top">
+              <div class="ea-mobile-header">
+                <span class="ea-mobile-title">Takbiratul Ihram</span>
+              </div>
+              <div class="ea-mobile-steps">
+                <div class="ea-mobile-dot active"></div>
+                <div class="ea-mobile-dot"></div>
+                <div class="ea-mobile-dot"></div>
+                <div class="ea-mobile-dot"></div>
+                <div class="ea-mobile-dot"></div>
+              </div>
+            </div>
+            <div class="ea-sidebar">
+              <div>
+                <div class="ea-mod-label">Module 01</div>
+                <div class="ea-mod-title">Takbiratul Ihram</div>
+              </div>
+              <div class="ea-checklist">
+                <div class="ea-item active"><div class="ea-dot">1</div><span class="ea-item-name">Allahu Akbar</span></div>
+                <div class="ea-item locked"><div class="ea-dot">2</div><span class="ea-item-name">Subhanaka</span></div>
+                <div class="ea-item locked"><div class="ea-dot">3</div><span class="ea-item-name">A'udhu Billah</span></div>
+                <div class="ea-item locked"><div class="ea-dot">4</div><span class="ea-item-name">Bismillah</span></div>
+                <div class="ea-item locked"><div class="ea-dot">5</div><span class="ea-item-name">Al-Fatiha</span></div>
+              </div>
+              <div class="ea-ring-block">
+                <div class="ea-ring">
+                  <svg viewBox="0 0 64 64" width="64" height="64">
+                    <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(229,192,74,0.08)" stroke-width="5"/>
+                    <circle cx="32" cy="32" r="26" fill="none" stroke="#E5C04A" stroke-width="5" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="130"/>
+                  </svg>
+                  <span class="ea-ring-pct">20%</span>
+                </div>
+                <div>
+                  <div class="ea-ring-title">Progress</div>
+                  <div class="ea-ring-sub">Step 1 of 5</div>
+                </div>
+              </div>
+              <div class="ea-tip">
+                <div class="eo-tip-icon">💡</div>
+                <div class="ea-tip-title">Did you know?</div>
+                <div class="ea-tip-text">Takbiratul Ihram is a Rukn (pillar) of Salat. Intentionally omitting it renders the prayer void.</div>
+              </div>
+            </div>
+            <div class="ea-main">
+              <div class="eo-breadcrumb">
+                <span>Journey</span>
+                <span class="material-symbols-outlined" style="font-size:13px">chevron_right</span>
+                <span class="active">Takbiratul Ihram</span>
+              </div>
+              <div class="ea-card">
+                <span class="pill-badge">Step 1 — Opening Takbeer</span>
+                <div class="ea-arabic">اللَّهُ أَكْبَرُ</div>
+                <div class="ea-translit">Allahu Akbar</div>
+                <div class="ea-rule"></div>
+                <div class="ea-translation">"God is the Greatest" — the declaration that marks the formal beginning of Salat and your entry into the Divine presence.</div>
+                <button class="ea-meaning-btn">
+                  <span class="material-symbols-outlined" style="font-size:14px">auto_awesome</span>
+                  Deep Meaning
+                </button>
+              </div>
+              <div class="ea-action-row">
+                <div class="ea-image-box">🤲</div>
+                <div class="ea-tile listen">
+                  <span class="lbl">Listen</span>
+                  <button class="ea-tile-btn"><span class="material-symbols-outlined">volume_up</span></button>
+                  <span class="ea-tile-count">0 of 3 listens</span>
+                </div>
+                <div class="ea-tile record">
+                  <span class="lbl">Record</span>
+                  <div class="ea-tile-btn"><span class="material-symbols-outlined">mic_off</span></div>
+                  <span class="ea-tile-lock">🔒 Listen 3× to unlock</span>
+                </div>
+              </div>
+              <div class="ea-footer">
+                <button class="ghost-cta">Save for later</button>
+                <button class="primary-cta">Complete &amp; Next Step <span class="material-symbols-outlined" style="font-size:17px">arrow_forward</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══ VARIANT EB ═══ -->
+        <div class="variant-panel preview" id="vp-eb">
+          <div class="eb-wrap">
+            <div class="eb-mobile-top">
+              <div class="eb-mobile-header">
+                <span class="eb-mobile-title">Takbiratul Ihram</span>
+                <div class="eb-mobile-prog">
+                  <div style="width:20px;height:20px;border-radius:50%;background:rgba(229,192,74,0.15);display:flex;align-items:center;justify-content:center;font-size:0.55rem;font-weight:900;color:#E5C04A;font-family:'Manrope',sans-serif;">1</div>
+                  <span style="font-family:'Manrope',sans-serif;font-size:0.68rem;font-weight:700;color:rgba(255,255,255,0.4);">of 5</span>
+                </div>
+              </div>
+              <div class="eb-mobile-dotrow">
+                <div class="eb-mobile-dot active"></div>
+                <div class="eb-mobile-dot"></div>
+                <div class="eb-mobile-dot"></div>
+                <div class="eb-mobile-dot"></div>
+                <div class="eb-mobile-dot"></div>
+              </div>
+            </div>
+            <div class="eb-sidebar">
+              <div class="eb-top-icon">☽</div>
+              <div class="eb-item active"><div class="eb-num">1</div><span class="eb-item-label">Allahu Akbar</span></div>
+              <div class="eb-item locked"><div class="eb-num">2</div><span class="eb-item-label">Subhanaka</span></div>
+              <div class="eb-item locked"><div class="eb-num">3</div><span class="eb-item-label">A'udhu Billah</span></div>
+              <div class="eb-item locked"><div class="eb-num">4</div><span class="eb-item-label">Bismillah</span></div>
+              <div class="eb-item locked"><div class="eb-num">5</div><span class="eb-item-label">Al-Fatiha</span></div>
+              <div class="eb-sidebar-foot">
+                <div class="eb-ring-sm">
+                  <svg viewBox="0 0 40 40" width="40" height="40">
+                    <circle cx="20" cy="20" r="15" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="4"/>
+                    <circle cx="20" cy="20" r="15" fill="none" stroke="#E5C04A" stroke-width="4" stroke-linecap="round" stroke-dasharray="94.2" stroke-dashoffset="75"/>
+                  </svg>
+                  <span class="eb-ring-pct-sm">20%</span>
+                </div>
+                <span class="eb-ring-label">Module Progress</span>
+              </div>
+            </div>
+            <div class="eb-main">
+              <div class="eo-breadcrumb">
+                <span>Journey</span>
+                <span class="material-symbols-outlined" style="font-size:13px">chevron_right</span>
+                <span class="active">Takbiratul Ihram</span>
+              </div>
+              <div class="eb-card">
+                <span class="pill-badge">Step 1 — Opening Takbeer</span>
+                <div class="eb-arabic">اللَّهُ أَكْبَرُ</div>
+                <div class="eb-translit">Allahu Akbar</div>
+                <div class="eb-rule"></div>
+                <div class="eb-translation">"God is the Greatest" — the declaration that marks the formal beginning of Salat and your entry into the Divine presence.</div>
+                <button class="eb-meaning-btn">
+                  <span class="material-symbols-outlined" style="font-size:14px">auto_awesome</span>
+                  Deep Meaning
+                </button>
+              </div>
+              <div class="eb-action-row">
+                <div class="eb-image-box">🤲</div>
+                <div class="eb-tile listen">
+                  <span class="lbl">Listen</span>
+                  <button class="eb-tile-btn"><span class="material-symbols-outlined">volume_up</span></button>
+                  <span class="eb-tile-count">0 of 3 listens</span>
+                </div>
+                <div class="eb-tile record">
+                  <span class="lbl">Record</span>
+                  <div class="eb-tile-btn"><span class="material-symbols-outlined">mic_off</span></div>
+                  <span class="eb-tile-lock">🔒 Listen 3× to unlock</span>
+                </div>
+              </div>
+              <div class="eb-footer">
+                <button class="ghost-cta">Save for later</button>
+                <button class="primary-cta">Complete &amp; Next Step <span class="material-symbols-outlined" style="font-size:17px">arrow_forward</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /device-screen -->
+    </div><!-- /device-frame -->
+  </div><!-- /stage -->
+
+  <script>
+    let currentVariant = 'eo';
+    let currentDevice = 'desktop';
+
+    function showVariant(id, btn) {
+      document.querySelectorAll('.variant-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.vtab').forEach(b => b.classList.remove('active'));
+      document.getElementById('vp-' + id).classList.add('active');
+      btn.classList.add('active');
+      currentVariant = id;
+      applyDeviceClass();
+    }
+
+    function setDevice(dev, btn) {
+      document.querySelectorAll('.dtab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentDevice = dev;
+      applyDeviceClass();
+    }
+
+    function applyDeviceClass() {
+      const frame = document.getElementById('device-frame');
+      const screen = document.getElementById('device-screen');
+
+      // Remove all device classes
+      frame.classList.remove('desktop', 'ipad', 'phone');
+      frame.classList.add(currentDevice);
+
+      // Remove notch if present
+      const notch = frame.querySelector('.notch');
+      if (notch) notch.remove();
+
+      // Add notch for phone
+      if (currentDevice === 'phone') {
+        const n = document.createElement('div');
+        n.className = 'notch';
+        frame.insertBefore(n, screen);
+      }
+
+      // Apply device-specific variant classes
+      document.querySelectorAll('.preview').forEach(p => {
+        p.classList.remove('phone-variant', 'ipad-variant');
+        if (currentDevice === 'phone') p.classList.add('phone-variant');
+        if (currentDevice === 'ipad') p.classList.add('ipad-variant');
+      });
+    }
+  </script>
+</body>
+</html>

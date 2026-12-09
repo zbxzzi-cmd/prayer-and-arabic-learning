@@ -1,4 +1,21 @@
-const STORAGE_KEY = 'prayer_app_progress';
+import ProgressService from './ProgressService.js';
+
+const BASE_STORAGE_KEY = 'prayer_app_progress';
+
+/**
+ * Get user-scoped storage key for gamification state (hasanat, streak, avatars).
+ * Uses the same user ID as ProgressService for consistency.
+ */
+function getStorageKey() {
+    try {
+        const raw = localStorage.getItem('salat_auth_user');
+        if (raw) {
+            const user = JSON.parse(raw);
+            if (user && user.id) return `${BASE_STORAGE_KEY}_${user.id}`;
+        }
+    } catch { /* ignore */ }
+    return BASE_STORAGE_KEY;
+}
 
 const DEFAULT_STATE = {
     hasanat: 0,
@@ -11,7 +28,7 @@ const DEFAULT_STATE = {
 export const ProgressionManager = {
     getState: () => {
         try {
-            const stored = localStorage.getItem(STORAGE_KEY);
+            const stored = localStorage.getItem(getStorageKey());
             return stored ? JSON.parse(stored) : DEFAULT_STATE;
         } catch {
             return DEFAULT_STATE;
@@ -19,27 +36,55 @@ export const ProgressionManager = {
     },
 
     saveState: (state) => {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        localStorage.setItem(getStorageKey(), JSON.stringify(state));
         // Trigger event for UI updates
         window.dispatchEvent(new Event('progress-update'));
     },
 
-    addHasanat: (amount) => {
+    /**
+     * Award Hasanat points from any activity.
+     * @param {number} amount - points to award
+     * @param {string} [source] - optional label for what triggered the award (e.g. 'learn', 'match')
+     * @returns {number} new total
+     */
+    addHasanat: (amount, source = '') => {
         const state = ProgressionManager.getState();
         state.hasanat += amount;
 
-        // Check for unlocks
+        // Check for avatar unlocks
         if (state.hasanat >= 100 && !state.unlockedAvatars.includes('green_hijab')) {
             state.unlockedAvatars.push('green_hijab');
-            alert("Masha'Allah! You unlocked a new Avatar!");
+            // Fire event instead of alert() — will be consumed by ToastNotification in Phase 5
+            window.dispatchEvent(new CustomEvent('toast-notification', {
+                detail: { message: "Masha'Allah! You unlocked a new Avatar! 🧕", type: 'achievement' }
+            }));
         }
         if (state.hasanat >= 300 && !state.unlockedAvatars.includes('floral_hijab')) {
             state.unlockedAvatars.push('floral_hijab');
-            alert("Takbir! You unlocked the Floral Avatar!");
+            window.dispatchEvent(new CustomEvent('toast-notification', {
+                detail: { message: "Takbir! You unlocked the Floral Avatar! 🌸", type: 'achievement' }
+            }));
         }
 
         ProgressionManager.saveState(state);
+
+        if (source) {
+            console.log(`[ProgressionManager] +${amount} Hasanat from: ${source}`);
+        }
+
         return state.hasanat;
+    },
+
+    /**
+     * Award Hasanat and mark an activity complete in one call.
+     * Convenience method combining gamification + progress tracking.
+     * @param {number} amount
+     * @param {string} sectionId
+     * @param {string} activityType
+     */
+    completeActivity: (amount, sectionId, activityType) => {
+        ProgressionManager.addHasanat(amount, activityType);
+        ProgressService.markActivityComplete(sectionId, activityType);
     },
 
     checkStreak: () => {
@@ -70,5 +115,8 @@ export const ProgressionManager = {
             state.currentAvatar = avatarId;
             ProgressionManager.saveState(state);
         }
-    }
+    },
+
+    // Re-export ProgressService for convenience
+    progress: ProgressService,
 };

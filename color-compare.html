@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Full Color + Font Comparison</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;900&family=Inter:wght@400;500;600&family=Noto+Naskh+Arabic:wght@400;700&family=Amiri:wght@400;700&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,300,0..1,0&display=swap" rel="stylesheet"/>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Inter', sans-serif; background: #E8E4DE; padding: 32px 20px; }
+
+.page-title { font-family: 'Manrope', sans-serif; font-size: 1.75rem; font-weight: 900; color: #1b1c1a; margin-bottom: 6px; }
+.page-sub   { color: #666; font-size: 0.9rem; margin-bottom: 12px; }
+.tip        { display: inline-block; background: #fff3cd; border: 1px solid #ffc107; padding: 8px 16px; border-radius: 8px; font-size: 0.8rem; color: #856404; margin-bottom: 40px; }
+
+.section-title {
+    font-family: 'Manrope', sans-serif;
+    font-size: 0.65rem; font-weight: 800; letter-spacing: 0.25em;
+    text-transform: uppercase; color: #666;
+    margin-bottom: 20px; margin-top: 56px;
+    padding-bottom: 8px; border-bottom: 1px solid #ccc;
+}
+
+.schemes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 28px;
+}
+
+/* ── Mini App Preview Card ── */
+.scheme-card { border-radius: 20px; overflow: hidden; box-shadow: 0 8px 32px rgba(0,0,0,0.18); }
+
+.scheme-tag {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 20px;
+}
+.scheme-num  { font-family: 'Manrope',sans-serif; font-size: 0.6rem; font-weight: 900; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.65; }
+.scheme-name { font-family: 'Manrope',sans-serif; font-size: 1rem; font-weight: 900; }
+
+.scheme-body { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+
+/* Nav strip preview */
+.mini-nav {
+    border-radius: 10px; padding: 10px 14px;
+    display: flex; align-items: center; justify-content: space-between;
+    backdrop-filter: blur(8px);
+}
+.mini-nav-brand { font-family: 'Manrope',sans-serif; font-size: 0.8rem; font-weight: 900; }
+.mini-nav-icons { display: flex; gap: 6px; }
+.mini-nav-dot   { width: 8px; height: 8px; border-radius: 50%; opacity: 0.5; }
+
+/* Module card preview */
+.mini-module {
+    border-radius: 12px; padding: 16px;
+}
+.mini-badge  { font-size: 0.55rem; font-weight: 900; letter-spacing: 0.15em; text-transform: uppercase; opacity: 0.7; margin-bottom: 6px; }
+.mini-h2     { font-family: 'Manrope',sans-serif; font-size: 1.1rem; font-weight: 900; margin-bottom: 6px; }
+.mini-prog   { height: 6px; border-radius: 999px; overflow: hidden; margin-top: 8px; }
+.mini-prog-fill { height: 100%; border-radius: 999px; width: 65%; }
+
+/* Arabic card */
+.mini-arabic-card {
+    border-radius: 12px; padding: 14px 16px;
+    text-align: right;
+}
+.mini-arabic-eyebrow { font-size: 0.55rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; text-align: left; margin-bottom: 6px; opacity: 0.55; }
+
+/* Buttons row */
+.mini-btns { display: flex; gap: 8px; }
+.mini-btn  { flex: 1; padding: 9px 10px; border-radius: 8px; border: none; font-family: 'Manrope',sans-serif; font-size: 0.72rem; font-weight: 800; cursor: default; text-align: center; }
+
+/* Color swatches */
+.swatch-strip { display: flex; gap: 4px; margin-top: 4px; }
+.sw { flex: 1; height: 22px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 0.5rem; font-weight: 700; color: rgba(255,255,255,0.85); letter-spacing: 0.03em; }
+.sw.light { color: rgba(0,0,0,0.5); }
+
+/* Font preview section */
+.font-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; }
+.font-card { background: white; border-radius: 16px; padding: 24px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+.font-label { font-size: 0.6rem; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: #888; margin-bottom: 14px; }
+.font-arabic-lg { font-size: 2.5rem; direction: rtl; line-height: 2.2; margin-bottom: 4px; }
+.font-arabic-sm { font-size: 1.25rem; direction: rtl; line-height: 2; color: #777; }
+.font-note  { font-size: 0.78rem; color: #888; line-height: 1.5; margin-top: 12px; }
+
+
+/* ═══════════════════════════════════════════════════════
+   SCHEME 1 — VIBRANT EMERALD + ANTIQUE GOLD
+   Primary #1B6B4A  |  Gold #B8860B  |  BG #FBF7EF
+═══════════════════════════════════════════════════════ */
+.s1 .scheme-tag  { background: linear-gradient(135deg,#1B6B4A,#2A8F64); color: #fff; }
+.s1 .scheme-body { background: #FBF7EF; }
+.s1 .mini-nav    { background: rgba(251,247,239,0.85); }
+.s1 .mini-nav-brand { color: #1B6B4A; }
+.s1 .mini-nav-dot   { background: #1B6B4A; }
+.s1 .mini-module { background: #fff; }
+.s1 .mini-h2     { color: #1B6B4A; }
+.s1 .mini-badge  { color: #B8860B; }
+.s1 .mini-prog   { background: #E8E4DC; }
+.s1 .mini-prog-fill { background: linear-gradient(to right,#1B6B4A,#2A8F64); }
+.s1 .mini-arabic-card { background: #F0EDE2; }
+.s1 .mini-arabic-card .mini-arabic-eyebrow { color: #1B6B4A; }
+.s1 .s1-arabic   { font-family:'Amiri',serif; color:#1B6B4A; }
+.s1 .mini-btn.p  { background: #1B6B4A; color:#fff; }
+.s1 .mini-btn.s  { background: #E5C04A; color:#3d2c00; }
+.s1 .sw1 { background:#1B6B4A; } .s1 .sw2 { background:#2A8F64; }
+.s1 .sw3 { background:#B8860B; } .s1 .sw4 { background:#E5C04A; color:#3d2c00!important; }
+.s1 .sw5 { background:#FBF7EF; color:#888!important; }
+
+/* ═══════════════════════════════════════════════════════
+   SCHEME 2 — FOREST SAGE + WARM AMBER
+   Primary #2E7D55  |  Gold #C9902A  |  BG #F7F3EA
+═══════════════════════════════════════════════════════ */
+.s2 .scheme-tag  { background: linear-gradient(135deg,#2E7D55,#3D9E70); color:#fff; }
+.s2 .scheme-body { background: #F7F3EA; }
+.s2 .mini-nav    { background: rgba(247,243,234,0.85); }
+.s2 .mini-nav-brand { color:#2E7D55; }
+.s2 .mini-nav-dot   { background:#2E7D55; }
+.s2 .mini-module { background:#fff; }
+.s2 .mini-h2     { color:#2E7D55; }
+.s2 .mini-badge  { color:#C9902A; }
+.s2 .mini-prog   { background:#E5E0D5; }
+.s2 .mini-prog-fill { background:linear-gradient(to right,#2E7D55,#3D9E70); }
+.s2 .mini-arabic-card { background:#EAE4D5; }
+.s2 .mini-arabic-card .mini-arabic-eyebrow { color:#2E7D55; }
+.s2 .s2-arabic   { font-family:'Amiri',serif; color:#2E7D55; }
+.s2 .mini-btn.p  { background:#2E7D55; color:#fff; }
+.s2 .mini-btn.s  { background:#F2C84B; color:#3d2c00; }
+.s2 .sw1 { background:#2E7D55; } .s2 .sw2 { background:#3D9E70; }
+.s2 .sw3 { background:#C9902A; } .s2 .sw4 { background:#F2C84B; color:#3d2c00!important; }
+.s2 .sw5 { background:#F7F3EA; color:#888!important; }
+
+/* ═══════════════════════════════════════════════════════
+   SCHEME 3 — TEAL-GREEN + SATIN GOLD
+   Primary #0B7A5C  |  Gold #D4A830  |  BG #F5F1E8
+═══════════════════════════════════════════════════════ */
+.s3 .scheme-tag  { background:linear-gradient(135deg,#0B7A5C,#1A9E78); color:#fff; }
+.s3 .scheme-body { background:#F5F1E8; }
+.s3 .mini-nav    { background:rgba(245,241,232,0.85); }
+.s3 .mini-nav-brand { color:#0B7A5C; }
+.s3 .mini-nav-dot   { background:#0B7A5C; }
+.s3 .mini-module { background:#fff; }
+.s3 .mini-h2     { color:#0B7A5C; }
+.s3 .mini-badge  { color:#D4A830; }
+.s3 .mini-prog   { background:#E0DCD0; }
+.s3 .mini-prog-fill { background:linear-gradient(to right,#0B7A5C,#1A9E78); }
+.s3 .mini-arabic-card { background:#E5DFD0; }
+.s3 .mini-arabic-card .mini-arabic-eyebrow { color:#0B7A5C; }
+.s3 .s3-arabic   { font-family:'Amiri',serif; color:#0B7A5C; }
+.s3 .mini-btn.p  { background:#0B7A5C; color:#fff; }
+.s3 .mini-btn.s  { background:#F5D060; color:#3d2c00; }
+.s3 .sw1 { background:#0B7A5C; } .s3 .sw2 { background:#1A9E78; }
+.s3 .sw3 { background:#D4A830; } .s3 .sw4 { background:#F5D060; color:#3d2c00!important; }
+.s3 .sw5 { background:#F5F1E8; color:#888!important; }
+
+/* ═══════════════════════════════════════════════════════
+   SCHEME 4 — DEEP NAVY + GOLD  (Ottoman/Mishkat)
+   Primary #1B3A5C  |  Gold #D4A830  |  BG #F8F5EF
+═══════════════════════════════════════════════════════ */
+.s4 .scheme-tag  { background:linear-gradient(135deg,#1B3A5C,#2A5280); color:#fff; }
+.s4 .scheme-body { background:#F8F5EF; }
+.s4 .mini-nav    { background:rgba(248,245,239,0.88); }
+.s4 .mini-nav-brand { color:#1B3A5C; }
+.s4 .mini-nav-dot   { background:#1B3A5C; }
+.s4 .mini-module { background:#fff; }
+.s4 .mini-h2     { color:#1B3A5C; }
+.s4 .mini-badge  { color:#D4A830; }
+.s4 .mini-prog   { background:#E5E0D8; }
+.s4 .mini-prog-fill { background:linear-gradient(to right,#1B3A5C,#2A5280); }
+.s4 .mini-arabic-card { background:#EDE8DC; }
+.s4 .mini-arabic-card .mini-arabic-eyebrow { color:#1B3A5C; }
+.s4 .s4-arabic   { font-family:'Amiri',serif; color:#1B3A5C; }
+.s4 .mini-btn.p  { background:#1B3A5C; color:#fff; }
+.s4 .mini-btn.s  { background:#D4A830; color:#fff; }
+.s4 .sw1 { background:#1B3A5C; } .s4 .sw2 { background:#2A5280; }
+.s4 .sw3 { background:#D4A830; } .s4 .sw4 { background:#F5D060; color:#3d2c00!important; }
+.s4 .sw5 { background:#F8F5EF; color:#888!important; }
+
+/* ═══════════════════════════════════════════════════════
+   SCHEME 5 — ROYAL PURPLE + GOLD  (Sufi/Spiritual)
+   Primary #4A2C6E  |  Gold #D4A830  |  BG #FAF7F2
+═══════════════════════════════════════════════════════ */
+.s5 .scheme-tag  { background:linear-gradient(135deg,#4A2C6E,#6B3FA0); color:#fff; }
+.s5 .scheme-body { background:#FAF7F2; }
+.s5 .mini-nav    { background:rgba(250,247,242,0.88); }
+.s5 .mini-nav-brand { color:#4A2C6E; }
+.s5 .mini-nav-dot   { background:#4A2C6E; }
+.s5 .mini-module { background:#fff; }
+.s5 .mini-h2     { color:#4A2C6E; }
+.s5 .mini-badge  { color:#D4A830; }
+.s5 .mini-prog   { background:#E8E0F0; }
+.s5 .mini-prog-fill { background:linear-gradient(to right,#4A2C6E,#6B3FA0); }
+.s5 .mini-arabic-card { background:#F0EAFA; }
+.s5 .mini-arabic-card .mini-arabic-eyebrow { color:#4A2C6E; }
+.s5 .s5-arabic   { font-family:'Amiri',serif; color:#4A2C6E; }
+.s5 .mini-btn.p  { background:#4A2C6E; color:#fff; }
+.s5 .mini-btn.s  { background:#D4A830; color:#fff; }
+.s5 .sw1 { background:#4A2C6E; } .s5 .sw2 { background:#6B3FA0; }
+.s5 .sw3 { background:#D4A830; } .s5 .sw4 { background:#F5D060; color:#3d2c00!important; }
+.s5 .sw5 { background:#FAF7F2; color:#888!important; }
+
+/* ═══════════════════════════════════════════════════════
+   SCHEME 6 — MOROCCAN TEAL + CORAL  (bold, warm)
+   Primary #0D6E6E  |  Accent #E05C4B  |  BG #FFF8F2
+═══════════════════════════════════════════════════════ */
+.s6 .scheme-tag  { background:linear-gradient(135deg,#0D6E6E,#1A9090); color:#fff; }
+.s6 .scheme-body { background:#FFF8F2; }
+.s6 .mini-nav    { background:rgba(255,248,242,0.88); }
+.s6 .mini-nav-brand { color:#0D6E6E; }
+.s6 .mini-nav-dot   { background:#0D6E6E; }
+.s6 .mini-module { background:#fff; }
+.s6 .mini-h2     { color:#0D6E6E; }
+.s6 .mini-badge  { color:#E05C4B; }
+.s6 .mini-prog   { background:#E0E8E8; }
+.s6 .mini-prog-fill { background:linear-gradient(to right,#0D6E6E,#1A9090); }
+.s6 .mini-arabic-card { background:#FFF0E8; }
+.s6 .mini-arabic-card .mini-arabic-eyebrow { color:#0D6E6E; }
+.s6 .s6-arabic   { font-family:'Amiri',serif; color:#0D6E6E; }
+.s6 .mini-btn.p  { background:#0D6E6E; color:#fff; }
+.s6 .mini-btn.s  { background:#E05C4B; color:#fff; }
+.s6 .sw1 { background:#0D6E6E; } .s6 .sw2 { background:#1A9090; }
+.s6 .sw3 { background:#E05C4B; } .s6 .sw4 { background:#F9A99D; }
+.s6 .sw5 { background:#FFF8F2; color:#888!important; }
+
+/* ═══════════════════════════════════════════════════════
+   SCHEME 7 — SLATE BLUE + AMBER (trustworthy, Duolingo-ish)
+   Primary #2C4B7E  |  Accent #E8980A  |  BG #F5F2EC
+═══════════════════════════════════════════════════════ */
+.s7 .scheme-tag  { background:linear-gradient(135deg,#2C4B7E,#3A65A8); color:#fff; }
+.s7 .scheme-body { background:#F5F2EC; }
+.s7 .mini-nav    { background:rgba(245,242,236,0.88); }
+.s7 .mini-nav-brand { color:#2C4B7E; }
+.s7 .mini-nav-dot   { background:#2C4B7E; }
+.s7 .mini-module { background:#fff; }
+.s7 .mini-h2     { color:#2C4B7E; }
+.s7 .mini-badge  { color:#E8980A; }
+.s7 .mini-prog   { background:#DDD8CE; }
+.s7 .mini-prog-fill { background:linear-gradient(to right,#2C4B7E,#3A65A8); }
+.s7 .mini-arabic-card { background:#EAE6DC; }
+.s7 .mini-arabic-card .mini-arabic-eyebrow { color:#2C4B7E; }
+.s7 .s7-arabic   { font-family:'Amiri',serif; color:#2C4B7E; }
+.s7 .mini-btn.p  { background:#2C4B7E; color:#fff; }
+.s7 .mini-btn.s  { background:#E8980A; color:#fff; }
+.s7 .sw1 { background:#2C4B7E; } .s7 .sw2 { background:#3A65A8; }
+.s7 .sw3 { background:#E8980A; } .s7 .sw4 { background:#F5C842; color:#3d2c00!important; }
+.s7 .sw5 { background:#F5F2EC; color:#888!important; }
+
+/* ═══════════════════════════════════════════════════════
+   SCHEME 8 — WARM TERRACOTTA + SAGE  (Andalusian)
+   Primary #7A3B2E  |  Accent #5B8C5A  |  BG #FAF5EE
+═══════════════════════════════════════════════════════ */
+.s8 .scheme-tag  { background:linear-gradient(135deg,#7A3B2E,#A0503F); color:#fff; }
+.s8 .scheme-body { background:#FAF5EE; }
+.s8 .mini-nav    { background:rgba(250,245,238,0.88); }
+.s8 .mini-nav-brand { color:#7A3B2E; }
+.s8 .mini-nav-dot   { background:#7A3B2E; }
+.s8 .mini-module { background:#fff; }
+.s8 .mini-h2     { color:#7A3B2E; }
+.s8 .mini-badge  { color:#5B8C5A; }
+.s8 .mini-prog   { background:#E8E0D5; }
+.s8 .mini-prog-fill { background:linear-gradient(to right,#7A3B2E,#A0503F); }
+.s8 .mini-arabic-card { background:#F0E8DC; }
+.s8 .mini-arabic-card .mini-arabic-eyebrow { color:#7A3B2E; }
+.s8 .s8-arabic   { font-family:'Amiri',serif; color:#7A3B2E; }
+.s8 .mini-btn.p  { background:#7A3B2E; color:#fff; }
+.s8 .mini-btn.s  { background:#5B8C5A; color:#fff; }
+.s8 .sw1 { background:#7A3B2E; } .s8 .sw2 { background:#A0503F; }
+.s8 .sw3 { background:#5B8C5A; } .s8 .sw4 { background:#A8CFA8; color:#2d5c2d!important; }
+.s8 .sw5 { background:#FAF5EE; color:#888!important; }
+
+/* ═══════════════════════════════════════════════════════
+   SCHEME 9 — MIDNIGHT + MINT (Quran.com / modern Islamic)
+   Primary #1A2F5A  |  Accent #3DAA7A  |  BG #F0F8FF
+═══════════════════════════════════════════════════════ */
+.s9 .scheme-tag  { background:linear-gradient(135deg,#1A2F5A,#243F7A); color:#fff; }
+.s9 .scheme-body { background:#F0F8FF; }
+.s9 .mini-nav    { background:rgba(240,248,255,0.88); }
+.s9 .mini-nav-brand { color:#1A2F5A; }
+.s9 .mini-nav-dot   { background:#1A2F5A; }
+.s9 .mini-module { background:#fff; }
+.s9 .mini-h2     { color:#1A2F5A; }
+.s9 .mini-badge  { color:#3DAA7A; }
+.s9 .mini-prog   { background:#D8E5F0; }
+.s9 .mini-prog-fill { background:linear-gradient(to right,#1A2F5A,#3DAA7A); }
+.s9 .mini-arabic-card { background:#E0EEF8; }
+.s9 .mini-arabic-card .mini-arabic-eyebrow { color:#1A2F5A; }
+.s9 .s9-arabic   { font-family:'Amiri',serif; color:#1A2F5A; }
+.s9 .mini-btn.p  { background:#1A2F5A; color:#fff; }
+.s9 .mini-btn.s  { background:#3DAA7A; color:#fff; }
+.s9 .sw1 { background:#1A2F5A; } .s9 .sw2 { background:#243F7A; }
+.s9 .sw3 { background:#3DAA7A; } .s9 .sw4 { background:#A0D8C0; color:#1a4a35!important; }
+.s9 .sw5 { background:#F0F8FF; color:#888!important; }
+
+</style>
+</head>
+<body>
+
+<h1 class="page-title">Color Scheme + Font Comparison</h1>
+<p class="page-sub">9 complete color schemes rendered as mini app previews. Fonts shown below.</p>
+<p class="tip">💡 Tip: Zoom in (Ctrl + scroll) to see the Arabic text details better.</p>
+
+<p class="section-title">The 3 Green + Gold variants (your original options)</p>
+<div class="schemes-grid">
+
+  <!-- SCHEME 1 -->
+  <div class="scheme-card s1">
+    <div class="scheme-tag">
+      <span class="scheme-num">Option 1</span>
+      <span class="scheme-name">Vibrant Emerald</span>
+    </div>
+    <div class="scheme-body">
+      <div class="mini-nav">
+        <span class="mini-nav-brand">Salat Journey</span>
+        <div class="mini-nav-icons"><div class="mini-nav-dot"></div><div class="mini-nav-dot"></div></div>
+      </div>
+      <div class="mini-module">
+        <div class="mini-badge">Ongoing Journey</div>
+        <div class="mini-h2">Surah Al-Fatiha</div>
+        <div class="mini-prog"><div class="mini-prog-fill"></div></div>
+      </div>
+      <div class="mini-arabic-card">
+        <div class="mini-arabic-eyebrow">Arabic text</div>
+        <div class="s1-arabic" style="font-size:1.6rem;direction:rtl;line-height:2">اَلْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ</div>
+      </div>
+      <div class="mini-btns">
+        <button class="mini-btn p">Listen</button>
+        <button class="mini-btn s">Deep Meaning</button>
+      </div>
+      <div class="swatch-strip">
+        <div class="sw sw1">#1B6B4A</div><div class="sw sw2">#2A8F64</div>
+        <div class="sw sw3">#B8860B</div><div class="sw sw4 light">#E5C04A</div>
+        <div class="sw sw5 light">#FBF7EF</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCHEME 2 -->
+  <div class="scheme-card s2">
+    <div class="scheme-tag">
+      <span class="scheme-num">Option 2</span>
+      <span class="scheme-name">Forest Sage</span>
+    </div>
+    <div class="scheme-body">
+      <div class="mini-nav">
+        <span class="mini-nav-brand">Salat Journey</span>
+        <div class="mini-nav-icons"><div class="mini-nav-dot"></div><div class="mini-nav-dot"></div></div>
+      </div>
+      <div class="mini-module">
+        <div class="mini-badge">Ongoing Journey</div>
+        <div class="mini-h2">Surah Al-Fatiha</div>
+        <div class="mini-prog"><div class="mini-prog-fill"></div></div>
+      </div>
+      <div class="mini-arabic-card">
+        <div class="mini-arabic-eyebrow">Arabic text</div>
+        <div class="s2-arabic" style="font-size:1.6rem;direction:rtl;line-height:2">اَلْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ</div>
+      </div>
+      <div class="mini-btns">
+        <button class="mini-btn p">Listen</button>
+        <button class="mini-btn s">Deep Meaning</button>
+      </div>
+      <div class="swatch-strip">
+        <div class="sw sw1">#2E7D55</div><div class="sw sw2">#3D9E70</div>
+        <div class="sw sw3">#C9902A</div><div class="sw sw4 light">#F2C84B</div>
+        <div class="sw sw5 light">#F7F3EA</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCHEME 3 -->
+  <div class="scheme-card s3">
+    <div class="scheme-tag">
+      <span class="scheme-num">Option 3</span>
+      <span class="scheme-name">Teal-Green</span>
+    </div>
+    <div class="scheme-body">
+      <div class="mini-nav">
+        <span class="mini-nav-brand">Salat Journey</span>
+        <div class="mini-nav-icons"><div class="mini-nav-dot"></div><div class="mini-nav-dot"></div></div>
+      </div>
+      <div class="mini-module">
+        <div class="mini-badge">Ongoing Journey</div>
+        <div class="mini-h2">Surah Al-Fatiha</div>
+        <div class="mini-prog"><div class="mini-prog-fill"></div></div>
+      </div>
+      <div class="mini-arabic-card">
+        <div class="mini-arabic-eyebrow">Arabic text</div>
+        <div class="s3-arabic" style="font-size:1.6rem;direction:rtl;line-height:2">اَلْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ</div>
+      </div>
+      <div class="mini-btns">
+        <button class="mini-btn p">Listen</button>
+        <button class="mini-btn s">Deep Meaning</button>
+      </div>
+      <div class="swatch-strip">
+        <div class="sw sw1">#0B7A5C</div><div class="sw sw2">#1A9E78</div>
+        <div class="sw sw3">#D4A830</div><div class="sw sw4 light">#F5D060</div>
+        <div class="sw sw5 light">#F5F1E8</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<p class="section-title">6 completely different palettes — go outside green entirely</p>
+<div class="schemes-grid">
+
+  <!-- SCHEME 4 -->
+  <div class="scheme-card s4">
+    <div class="scheme-tag">
+      <span class="scheme-num">Option 4</span>
+      <span class="scheme-name">Deep Navy + Gold</span>
+    </div>
+    <div class="scheme-body">
+      <div class="mini-nav">
+        <span class="mini-nav-brand">Salat Journey</span>
+        <div class="mini-nav-icons"><div class="mini-nav-dot"></div><div class="mini-nav-dot"></div></div>
+      </div>
+      <div class="mini-module">
+        <div class="mini-badge">Ongoing Journey</div>
+        <div class="mini-h2">Surah Al-Fatiha</div>
+        <div class="mini-prog"><div class="mini-prog-fill"></div></div>
+      </div>
+      <div class="mini-arabic-card">
+        <div class="mini-arabic-eyebrow">Arabic text</div>
+        <div class="s4-arabic" style="font-size:1.6rem;direction:rtl;line-height:2">اَلْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ</div>
+      </div>
+      <div class="mini-btns">
+        <button class="mini-btn p">Listen</button>
+        <button class="mini-btn s">Deep Meaning</button>
+      </div>
+      <p style="font-size:0.7rem;color:#666;margin-top:2px">Ottoman/classical Islamic. Used by many major Islamic institutions.</p>
+      <div class="swatch-strip">
+        <div class="sw sw1">#1B3A5C</div><div class="sw sw2">#2A5280</div>
+        <div class="sw sw3">#D4A830</div><div class="sw sw4 light">#F5D060</div>
+        <div class="sw sw5 light">#F8F5EF</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCHEME 5 -->
+  <div class="scheme-card s5">
+    <div class="scheme-tag">
+      <span class="scheme-num">Option 5</span>
+      <span class="scheme-name">Royal Purple + Gold</span>
+    </div>
+    <div class="scheme-body">
+      <div class="mini-nav">
+        <span class="mini-nav-brand">Salat Journey</span>
+        <div class="mini-nav-icons"><div class="mini-nav-dot"></div><div class="mini-nav-dot"></div></div>
+      </div>
+      <div class="mini-module">
+        <div class="mini-badge">Ongoing Journey</div>
+        <div class="mini-h2">Surah Al-Fatiha</div>
+        <div class="mini-prog"><div class="mini-prog-fill"></div></div>
+      </div>
+      <div class="mini-arabic-card">
+        <div class="mini-arabic-eyebrow">Arabic text</div>
+        <div class="s5-arabic" style="font-size:1.6rem;direction:rtl;line-height:2">اَلْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ</div>
+      </div>
+      <div class="mini-btns">
+        <button class="mini-btn p">Listen</button>
+        <button class="mini-btn s">Deep Meaning</button>
+      </div>
+      <p style="font-size:0.7rem;color:#666;margin-top:2px">Sufi / spiritual aesthetic. Rich, unique, premium feel. Less common in Islamic apps = stands out.</p>
+      <div class="swatch-strip">
+        <div class="sw sw1">#4A2C6E</div><div class="sw sw2">#6B3FA0</div>
+        <div class="sw sw3">#D4A830</div><div class="sw sw4 light">#F5D060</div>
+        <div class="sw sw5 light">#FAF7F2</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCHEME 6 -->
+  <div class="scheme-card s6">
+    <div class="scheme-tag">
+      <span class="scheme-num">Option 6</span>
+      <span class="scheme-name">Moroccan Teal + Coral</span>
+    </div>
+    <div class="scheme-body">
+      <div class="mini-nav">
+        <span class="mini-nav-brand">Salat Journey</span>
+        <div class="mini-nav-icons"><div class="mini-nav-dot"></div><div class="mini-nav-dot"></div></div>
+      </div>
+      <div class="mini-module">
+        <div class="mini-badge">Ongoing Journey</div>
+        <div class="mini-h2">Surah Al-Fatiha</div>
+        <div class="mini-prog"><div class="mini-prog-fill"></div></div>
+      </div>
+      <div class="mini-arabic-card">
+        <div class="mini-arabic-eyebrow">Arabic text</div>
+        <div class="s6-arabic" style="font-size:1.6rem;direction:rtl;line-height:2">اَلْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ</div>
+      </div>
+      <div class="mini-btns">
+        <button class="mini-btn p">Listen</button>
+        <button class="mini-btn s">Deep Meaning</button>
+      </div>
+      <p style="font-size:0.7rem;color:#666;margin-top:2px">Moroccan / Andalusian warmth. Bold, welcoming, energetic. Coral accent is warm not cold.</p>
+      <div class="swatch-strip">
+        <div class="sw sw1">#0D6E6E</div><div class="sw sw2">#1A9090</div>
+        <div class="sw sw3">#E05C4B</div><div class="sw sw4">#F9A99D</div>
+        <div class="sw sw5 light">#FFF8F2</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCHEME 7 -->
+  <div class="scheme-card s7">
+    <div class="scheme-tag">
+      <span class="scheme-num">Option 7</span>
+      <span class="scheme-name">Slate Blue + Amber</span>
+    </div>
+    <div class="scheme-body">
+      <div class="mini-nav">
+        <span class="mini-nav-brand">Salat Journey</span>
+        <div class="mini-nav-icons"><div class="mini-nav-dot"></div><div class="mini-nav-dot"></div></div>
+      </div>
+      <div class="mini-module">
+        <div class="mini-badge">Ongoing Journey</div>
+        <div class="mini-h2">Surah Al-Fatiha</div>
+        <div class="mini-prog"><div class="mini-prog-fill"></div></div>
+      </div>
+      <div class="mini-arabic-card">
+        <div class="mini-arabic-eyebrow">Arabic text</div>
+        <div class="s7-arabic" style="font-size:1.6rem;direction:rtl;line-height:2">اَلْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ</div>
+      </div>
+      <div class="mini-btns">
+        <button class="mini-btn p">Listen</button>
+        <button class="mini-btn s">Deep Meaning</button>
+      </div>
+      <p style="font-size:0.7rem;color:#666;margin-top:2px">Duolingo / Khan Academy energy. Professional, trustworthy, great for learning apps. High contrast.</p>
+      <div class="swatch-strip">
+        <div class="sw sw1">#2C4B7E</div><div class="sw sw2">#3A65A8</div>
+        <div class="sw sw3">#E8980A</div><div class="sw sw4 light">#F5C842</div>
+        <div class="sw sw5 light">#F5F2EC</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCHEME 8 -->
+  <div class="scheme-card s8">
+    <div class="scheme-tag">
+      <span class="scheme-num">Option 8</span>
+      <span class="scheme-name">Terracotta + Sage</span>
+    </div>
+    <div class="scheme-body">
+      <div class="mini-nav">
+        <span class="mini-nav-brand">Salat Journey</span>
+        <div class="mini-nav-icons"><div class="mini-nav-dot"></div><div class="mini-nav-dot"></div></div>
+      </div>
+      <div class="mini-module">
+        <div class="mini-badge">Ongoing Journey</div>
+        <div class="mini-h2">Surah Al-Fatiha</div>
+        <div class="mini-prog"><div class="mini-prog-fill"></div></div>
+      </div>
+      <div class="mini-arabic-card">
+        <div class="mini-arabic-eyebrow">Arabic text</div>
+        <div class="s8-arabic" style="font-size:1.6rem;direction:rtl;line-height:2">اَلْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ</div>
+      </div>
+      <div class="mini-btns">
+        <button class="mini-btn p">Listen</button>
+        <button class="mini-btn s">Deep Meaning</button>
+      </div>
+      <p style="font-size:0.7rem;color:#666;margin-top:2px">Your original app vibe, elevated. Earthy, warm, grounded. Closest to your original sage + terracotta.</p>
+      <div class="swatch-strip">
+        <div class="sw sw1">#7A3B2E</div><div class="sw sw2">#A0503F</div>
+        <div class="sw sw3">#5B8C5A</div><div class="sw sw4 light">#A8CFA8</div>
+        <div class="sw sw5 light">#FAF5EE</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCHEME 9 -->
+  <div class="scheme-card s9">
+    <div class="scheme-tag">
+      <span class="scheme-num">Option 9</span>
+      <span class="scheme-name">Midnight + Mint</span>
+    </div>
+    <div class="scheme-body">
+      <div class="mini-nav">
+        <span class="mini-nav-brand">Salat Journey</span>
+        <div class="mini-nav-icons"><div class="mini-nav-dot"></div><div class="mini-nav-dot"></div></div>
+      </div>
+      <div class="mini-module">
+        <div class="mini-badge">Ongoing Journey</div>
+        <div class="mini-h2">Surah Al-Fatiha</div>
+        <div class="mini-prog"><div class="mini-prog-fill"></div></div>
+      </div>
+      <div class="mini-arabic-card">
+        <div class="mini-arabic-eyebrow">Arabic text</div>
+        <div class="s9-arabic" style="font-size:1.6rem;direction:rtl;line-height:2">اَلْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ</div>
+      </div>
+      <div class="mini-btns">
+        <button class="mini-btn p">Listen</button>
+        <button class="mini-btn s">Deep Meaning</button>
+      </div>
+      <p style="font-size:0.7rem;color:#666;margin-top:2px">Quran.com / modern Islamic digital look. Cool-toned, clean, academic. Popular with younger users.</p>
+      <div class="swatch-strip">
+        <div class="sw sw1">#1A2F5A</div><div class="sw sw2">#243F7A</div>
+        <div class="sw sw3">#3DAA7A</div><div class="sw sw4 light">#A0D8C0</div>
+        <div class="sw sw5 light">#F0F8FF</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- FONTS -->
+<p class="section-title">Arabic font options — same verse in all 3 fonts, large size</p>
+<div class="font-grid">
+  <div class="font-card">
+    <div class="font-label">Font 1 — Amiri (original app font)</div>
+    <div class="font-arabic-lg amiri-sample" style="font-family:'Amiri',serif;color:#1B6B4A">اَلْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ</div>
+    <div class="font-arabic-sm amiri-sample" style="font-family:'Amiri',serif;color:#888">الرَّحْمَٰنِ الرَّحِيمِ</div>
+    <p class="font-note">✅ Used in your original app. Classic Quran-printing Naskh. Formal, elegant, very readable. The font you know.</p>
+  </div>
+  <div class="font-card">
+    <div class="font-label">Font 2 — Noto Naskh Arabic (current)</div>
+    <div class="font-arabic-lg" style="font-family:'Noto Naskh Arabic',serif;color:#1B6B4A">اَلْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ</div>
+    <div class="font-arabic-sm" style="font-family:'Noto Naskh Arabic',serif;color:#888">الرَّحْمَٰنِ الرَّحِيمِ</div>
+    <p class="font-note">Modern, highly legible on screens. Clean and neutral. Google-style — doesn't have the traditional calligraphic warmth.</p>
+  </div>
+  <div class="font-card">
+    <div class="font-label">Font 3 — Scheherazade New (most ornate)</div>
+    <div class="font-arabic-lg" style="font-family:'Scheherazade New',serif;color:#1B6B4A">اَلْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ</div>
+    <div class="font-arabic-sm" style="font-family:'Scheherazade New',serif;color:#888">الرَّحْمَٰنِ الرَّحِيمِ</div>
+    <p class="font-note">Most calligraphic and ornate. Closest to hand-written Arabic calligraphy. Very traditional, slightly harder to read at small sizes.</p>
+  </div>
+</div>
+
+<div style="background:#fff;border-radius:16px;padding:20px 24px;margin-top:48px;border-left:4px solid #1B6B4A;">
+  <p style="font-family:'Manrope',sans-serif;font-weight:800;color:#1b1c1a;margin-bottom:8px">Quick reference — all 9 options</p>
+  <p style="font-size:0.85rem;color:#555;line-height:1.8">
+    <strong>Green family:</strong> 1 Vibrant Emerald · 2 Forest Sage · 3 Teal-Green<br>
+    <strong>Navy:</strong> 4 Deep Navy + Gold · 9 Midnight + Mint<br>
+    <strong>Bold/Different:</strong> 5 Royal Purple + Gold · 6 Moroccan Teal + Coral · 7 Slate Blue + Amber<br>
+    <strong>Earthy/Original feel:</strong> 8 Terracotta + Sage (closest to your original app)<br><br>
+    <strong>Fonts:</strong> 1 Amiri (original) · 2 Noto Naskh (current) · 3 Scheherazade New
+  </p>
+</div>
+
+</body>
+</html>

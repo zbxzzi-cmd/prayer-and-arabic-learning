@@ -9,11 +9,10 @@ const AccessibilityToggle = () => {
     });
 
     useEffect(() => {
-        // Apply class to body
         if (isAccessible) {
-            document.body.classList.add('accessible-mode');
+            document.documentElement.classList.add('accessible-mode');
         } else {
-            document.body.classList.remove('accessible-mode');
+            document.documentElement.classList.remove('accessible-mode');
         }
         localStorage.setItem('accessibilityMode', isAccessible);
     }, [isAccessible]);

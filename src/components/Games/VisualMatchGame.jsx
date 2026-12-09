@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { ProgressionManager } from '../../services/ProgressionManager';
+import ProgressService from '../../services/ProgressService';
+import PrayerModeService from '../../services/PrayerModeService';
 import './VisualMatchGame.css';
 
 const STAGES = {
@@ -8,7 +10,7 @@ const STAGES = {
     MATCH: 'match'
 };
 
-const VisualMatchGame = ({ section }) => {
+const VisualMatchGame = ({ section, onComplete }) => {
     const [currentStage, setCurrentStage] = useState(STAGES.STUDY);
     const [phrases, setPhrases] = useState([]);
 
@@ -28,9 +30,8 @@ const VisualMatchGame = ({ section }) => {
     const [matchedPairs, setMatchedPairs] = useState([]); // Array of phraseIds
     const [gameComplete, setGameComplete] = useState(false);
 
-    useEffect(() => {
-        // Filter phrases that have images
-        const visualPhrases = section.phrases.filter(p => p.image);
+    const initGame = () => {
+        const visualPhrases = PrayerModeService.getPhrasesForSection(section).filter(p => p.image);
         setPhrases(visualPhrases);
 
         // Prepare Match Items
@@ -53,8 +54,33 @@ const VisualMatchGame = ({ section }) => {
 
         setLeftItems(left);
         setRightItems(right);
+        setCurrentStage(STAGES.STUDY);
+        setStudyIndex(0);
+        setIsFlipped(false);
+        setRecallIndex(0);
+        setRecallRevealed(false);
+        setSelectedLeft(null);
+        setSelectedRight(null);
+        setMatchedPairs([]);
+        setGameComplete(false);
+    };
 
+    useEffect(() => {
+        initGame();
     }, [section]);
+
+    // Fallback if section has no phrases with visual images
+    if (!phrases || phrases.length === 0) {
+        return (
+            <div className="visual-match-game">
+                <div className="stage-container empty-visual-fallback">
+                    <div className="empty-visual-icon">🎨</div>
+                    <h3>Visual Anchors In Preparation</h3>
+                    <p>Visual illustrations for <strong>{section?.title || 'this section'}</strong> are being finalized. Try the Translation Match or Pronunciation Lab in the meantime!</p>
+                </div>
+            </div>
+        );
+    }
 
     // --- Stage 1: Study Logic ---
     const handleStudyNext = () => {
@@ -100,7 +126,9 @@ const VisualMatchGame = ({ section }) => {
 
                 if (newMatched.length === phrases.length) {
                     setGameComplete(true);
-                    ProgressionManager.addHasanat(100);
+                    ProgressionManager.addHasanat(100, 'visual_match');
+                    ProgressService.markActivityComplete(section.id, 'visual');
+                    if (onComplete) onComplete('visual');
                 }
             } else {
                 // Mismatch - Wait and reset
@@ -128,7 +156,7 @@ const VisualMatchGame = ({ section }) => {
                 <div className={`visual-flashcard ${isFlipped ? 'flipped' : ''}`} onClick={() => setIsFlipped(!isFlipped)}>
                     <div className="visual-flashcard-inner">
                         <div className="visual-flashcard-front">
-                            <img src={phrase.image} alt="Visual Anchor" />
+                            <img src={phrase.image} alt={phrase.visual_description || "Visual Anchor"} />
                             <span className="tap-hint">Tap to Flip</span>
                         </div>
                         <div className="visual-flashcard-back">
@@ -162,7 +190,7 @@ const VisualMatchGame = ({ section }) => {
                 </header>
 
                 <div className="recall-card">
-                    <img src={phrase.image} alt="Recall Prompt" className="recall-image" />
+                    <img src={phrase.image} alt={phrase.visual_description || "Recall Prompt"} className="recall-image" />
 
                     {recallRevealed ? (
                         <div className="recall-reveal">
@@ -201,7 +229,8 @@ const VisualMatchGame = ({ section }) => {
                     <div className="victory-card">
                         <h3>Run Complete! 🎉</h3>
                         <p>You've mastered the visual meanings!</p>
-                        <button onClick={() => window.location.reload()}>Restart Journey</button>
+                        <div className="hasanat-reward">+100 Hasanat 💚</div>
+                        <button className="reset-btn" onClick={initGame}>Play Again</button>
                     </div>
                 ) : (
                     <div className="two-column-grid">

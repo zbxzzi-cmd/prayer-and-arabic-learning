@@ -1,0 +1,140 @@
+{
+  "guides": [
+    {
+      "id": "wudu",
+      "title": "Wudu (Ablution) Guide",
+      "titleAr": "وُضُوء",
+      "description": "Step-by-step method of ritual purification before prayer according to Shia Ithna Ashari fiqh.",
+      "steps": [
+        {
+          "step": 1,
+          "title": "Niyyah (Intention)",
+          "arabic": "قُرْبَةً إِلَى اللَّهِ تَعَالَى",
+          "transliteration": "Qurbatan ilallahi Ta'ala",
+          "translation": "Seeking closeness to Allah, the Most High",
+          "instruction": "Form the sincere mental intention in your heart to perform Wudu for the pleasure of Allah."
+        },
+        {
+          "step": 2,
+          "title": "Washing the Face",
+          "arabic": "غَسْلُ الْوَجْهِ",
+          "transliteration": "Ghaslul Wajh",
+          "translation": "Washing the face",
+          "instruction": "Pour water from the top of the forehead (hairline) and wipe downwards to the chin, covering the area between thumb and middle finger. Always wipe downwards."
+        },
+        {
+          "step": 3,
+          "title": "Washing the Right Arm",
+          "arabic": "غَسْلُ الْيَدِ الْيُمْنَىٰ",
+          "transliteration": "Ghaslul Yadin Yumla",
+          "translation": "Washing the right arm",
+          "instruction": "Pour water onto the right arm from slightly above the elbow, wiping downwards to the fingertips. It must flow downwards."
+        },
+        {
+          "step": 4,
+          "title": "Washing the Left Arm",
+          "arabic": "غَسْلُ الْيَدِ الْيُسْرَىٰ",
+          "transliteration": "Ghaslul Yadin Yusra",
+          "translation": "Washing the left arm",
+          "instruction": "Pour water onto the left arm from slightly above the elbow, wiping downwards to the fingertips with the right hand. No new water may be taken after this."
+        },
+        {
+          "step": 5,
+          "title": "Masah of the Head",
+          "arabic": "مَسْحُ الرَّأْسِ",
+          "transliteration": "Mashur Ra's",
+          "translation": "Wiping the head",
+          "instruction": "With the wet right hand, wipe the front quadrant of the head (from crown towards hairline) using the existing moisture on your fingers."
+        },
+        {
+          "step": 6,
+          "title": "Masah of the Right Foot",
+          "arabic": "مَسْحُ الرِّجْلِ الْيُمْنَىٰ",
+          "transliteration": "Mashur Rijlil Yumla",
+          "translation": "Wiping the right foot",
+          "instruction": "Using the remaining moisture on the right hand, wipe the top surface of the right foot from the tips of the toes up to the ankle joint."
+        },
+        {
+          "step": 7,
+          "title": "Masah of the Left Foot",
+          "arabic": "مَسْحُ الرِّجْلِ الْيُسْرَىٰ",
+          "transliteration": "Mashur Rijlil Yusra",
+          "translation": "Wiping the left foot",
+          "instruction": "Using the remaining moisture on the left hand, wipe the top surface of the left foot from the tips of the toes up to the ankle joint."
+        }
+      ]
+    },
+    {
+      "id": "salat_postures",
+      "title": "Salat Postures & Flow",
+      "titleAr": "أَفْعَالُ الصَّلَاةِ",
+      "description": "The fundamental physical movements and recitations that constitute each unit (Rak'ah) of prayer.",
+      "steps": [
+        {
+          "step": 1,
+          "title": "Takbiratul Ihram (Opening)",
+          "arabic": "اَللَّهُ أَكْبَر",
+          "transliteration": "Allahu Akbar",
+          "translation": "Allah is Greater than anything imaginable",
+          "instruction": "Stand upright facing Qiblah. Raise both hands level with your ears and pronounce Takbir to enter the sacred state of prayer."
+        },
+        {
+          "step": 2,
+          "title": "Qiyam (Standing & Recitation)",
+          "arabic": "قِيَام",
+          "transliteration": "Qiyam",
+          "translation": "Standing upright with tranquility",
+          "instruction": "Remain standing calmly with hands resting naturally at sides (Sadl). Recite Surah Al-Fatiha followed by a complete Surah (such as Al-Ikhlas)."
+        },
+        {
+          "step": 3,
+          "title": "Rukoo (Bowing)",
+          "arabic": "سُبْحَانَ رَبِّيَ الْعَظِيمِ وَبِحَمْدِهِ",
+          "transliteration": "Subhana Rabbiyal Adheemi wa bihamdih",
+          "translation": "Glory be to my Lord, the Great, and praise be to Him",
+          "instruction": "Bow forward until your hands rest on your knees, keeping back straight. Recite the Tasbeeh with stillness."
+        },
+        {
+          "step": 4,
+          "title": "Qawmah (Standing after Bowing)",
+          "arabic": "سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ",
+          "transliteration": "Sami Allahu liman hamidah",
+          "translation": "Allah hears whoever praises Him",
+          "instruction": "Rise back to complete upright posture before descending to prostration."
+        },
+        {
+          "step": 5,
+          "title": "Sujood (Prostration)",
+          "arabic": "سُبْحَانَ رَبِّيَ الْأَعْلَىٰ وَبِحَمْدِهِ",
+          "transliteration": "Subhana Rabbiyal A'la wa bihamdih",
+          "translation": "Glory be to my Lord, the Most High, and praise be to Him",
+          "instruction": "Place seven points on the floor (forehead on Turbah/clean earth, two palms, two knees, and tips of two big toes). Recite the Tasbeeh."
+        },
+        {
+          "step": 6,
+          "title": "Jalsa (Sitting between Sujood)",
+          "arabic": "أَسْتَغْفِرُ اللَّهَ رَبِّي وَأَتُوبُ إِلَيْهِ",
+          "transliteration": "Astaghfirullaha Rabbi wa atoobu ilayh",
+          "translation": "I seek forgiveness from Allah, my Lord, and I repent to Him",
+          "instruction": "Rise to sit upright calmly between the two prostrations before performing the second Sajdah."
+        }
+      ]
+    },
+    {
+      "id": "qunut",
+      "title": "Qunut (Supplication in Salat)",
+      "titleAr": "قُنُوت",
+      "description": "Recommended supplication made in the second Rak'ah after recitation and before bowing.",
+      "steps": [
+        {
+          "step": 1,
+          "title": "Raising the Hands",
+          "arabic": "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",
+          "transliteration": "Rabbana atina fid-dunya hasanatan wa fil-akhirati hasanatan wa qina 'adhaban-nar",
+          "translation": "Our Lord! Grant us good in this world and good in the Hereafter, and save us from the torment of the Fire.",
+          "instruction": "In the 2nd Rak'ah after finishing Surahs, raise palms facing upward in front of your chest and supplicate sincerely."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "users": [
+    {
+      "id": "usr_superadmin_dd81c1665525",
+      "name": "Super Admin",
+      "email": "zbazzi199@gmail.com",
+      "passwordHash": "0a280e1b92c34dea6b060c5f35185b92:9562f46cfd3e2f7697d673fc89386f9071d89a0f3f338d847bc96e46dcf6c6cd15aec91a0d0469f0bcac8c784a7cf3b74ef6b88026440742ca3ede9a1db03a2b",
+      "role": "superadmin",
+      "gender": "female",
+      "avatar": "female_student",
+      "reciterVoice": "sister",
+      "isVerified": true,
+      "onboardingCompleted": true,
+      "createdAt": "2026-12-09T15:51:00.000Z",
+      "level": "knows_wudu",
+      "learningGoal": "Step-by-Step Prayer Mastery"
+    }
+  ],
+  "sessions": [
+    {
+      "token": "tok_ecf46d7c36f853fa989c00aa2ef3de7aabfce374568fd9eb",
+      "userId": "usr_superadmin_dd81c1665525",
+      "createdAt": 1796832516603,
+      "expiresAt": 1799424516603
+    }
+  ]
+}

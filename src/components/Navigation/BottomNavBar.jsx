@@ -1,45 +1,58 @@
 import React from 'react';
 
-const BottomNavBar = ({ activeTab, onTabChange }) => {
-    const navItems = [
-        { id: 'journey', label: 'Home', icon: 'dashboard' },
-        { id: 'guides', label: 'Library', icon: 'menu_book' },
-        { id: 'lab', label: 'Learn', icon: 'play_circle' },
-        { id: 'games', label: 'Play', icon: 'sports_esports' },
-        { id: 'profile', label: 'Profile', icon: 'person' },
-    ];
+const NAV_ITEMS = [
+    { id: 'journey',  label: 'Home',    icon: 'dashboard' },
+    { id: 'guides',   label: 'Library', icon: 'menu_book' },
+    { id: 'lab',      label: 'Learn',   icon: 'play_circle' },
+    { id: 'games',    label: 'Play',    icon: 'sports_esports' },
+    { id: 'profile',  label: 'Profile', icon: 'person' },
+];
 
+const BottomNavBar = ({ activeTab, onTabChange }) => {
     return (
         <nav className="bottom-nav">
-            {navItems.map((item) => (
-                <button
-                    key={item.id}
-                    className={`bottom-nav-item ${activeTab === item.id ? 'active' : ''}`}
-                    onClick={() => onTabChange(item.id)}
-                >
-                    <div className="icon-wrapper">
-                        <span className="material-symbols-outlined">{item.icon}</span>
-                    </div>
-                    <span className="label">{item.label}</span>
-                </button>
-            ))}
+            {NAV_ITEMS.map((item) => {
+                const isActive = activeTab === item.id;
+                return (
+                    <button
+                        key={item.id}
+                        className={`bottom-nav-item ${isActive ? 'active' : ''}`}
+                        onClick={() => onTabChange(item.id)}
+                        aria-label={item.label}
+                    >
+                        <div className="bottom-nav-icon-wrap">
+                            <span
+                                className="material-symbols-outlined"
+                                style={isActive ? {
+                                    fontVariationSettings: "'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24"
+                                } : {}}
+                            >
+                                {item.icon}
+                            </span>
+                        </div>
+                        <span className="bottom-nav-label">{item.label}</span>
+                    </button>
+                );
+            })}
 
             <style>{`
                 .bottom-nav {
+                    /* Mobile only — hidden on desktop */
+                    display: none;
                     position: fixed;
                     bottom: 0;
                     left: 0;
                     right: 0;
-                    height: 80px;
-                    background: var(--glass-bg);
-                    backdrop-filter: blur(20px);
-                    display: flex;
                     justify-content: space-around;
                     align-items: center;
-                    padding: 0 16px 20px;
-                    z-index: 1000;
-                    border-top: 1px solid var(--color-surface-variant);
-                    display: none;
+                    padding: 12px 16px 28px; /* 28px covers iOS safe area */
+                    background: var(--glass-bg);
+                    backdrop-filter: var(--glass-blur);
+                    -webkit-backdrop-filter: var(--glass-blur);
+                    border-radius: 2.5rem 2.5rem 0 0;
+                    box-shadow: var(--shadow-nav-up);
+                    z-index: 200;
+                    /* No top border — Noor Essence "No-Line Rule" */
                 }
 
                 .bottom-nav-item {
@@ -47,34 +60,45 @@ const BottomNavBar = ({ activeTab, onTabChange }) => {
                     flex-direction: column;
                     align-items: center;
                     gap: 4px;
-                    color: var(--color-on-surface-variant);
-                    transition: var(--transition-journey);
                     flex: 1;
+                    background: transparent;
+                    border: none;
+                    cursor: pointer;
+                    color: rgba(27, 28, 26, 0.40);
+                    transition: var(--transition-journey);
+                    padding: 0;
                 }
 
-                .icon-wrapper {
+                .bottom-nav-item:active {
+                    transform: scale(0.90);
+                }
+
+                .bottom-nav-icon-wrap {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
                     padding: 8px 20px;
                     border-radius: 16px;
                     transition: var(--transition-journey);
                 }
 
-                .bottom-nav-item.active .icon-wrapper {
-                    background: var(--color-surface-container);
+                .bottom-nav-item.active {
                     color: var(--color-primary);
                 }
 
-                .bottom-nav-item.active .material-symbols-outlined {
-                    font-variation-settings: 'FILL' 1;
+                .bottom-nav-item.active .bottom-nav-icon-wrap {
+                    background: var(--color-surface-container-low);
                 }
 
-                .label {
+                .bottom-nav-label {
+                    font-family: var(--font-headline);
                     font-size: 10px;
-                    font-weight: 700;
+                    font-weight: 600;
                     text-transform: uppercase;
-                    letter-spacing: 0.5px;
+                    letter-spacing: 0.08em;
                 }
 
-                @media (max-width: 1024px) {
+                @media (max-width: 768px) {
                     .bottom-nav {
                         display: flex;
                     }

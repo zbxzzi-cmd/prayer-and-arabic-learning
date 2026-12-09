@@ -1,17 +1,32 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { AudioManager } from '../../services/AudioManager';
+import VoiceTransformationService, { VOICE_TYPES } from '../../services/VoiceTransformationService';
 import './AudioPlayer.css';
 
 const AudioPlayer = ({ src, initialSpeed = 1.0, phraseId, onEnded }) => {
     const audioRef = useRef(null);
     const [isPlaying, setIsPlaying] = useState(false);
     const [progress, setProgress] = useState(0);
-    const [speed, setSpeed] = useState(initialSpeed);
+    const [speed, setSpeed] = useState(String(initialSpeed));
     const [activeSrc, setActiveSrc] = useState(null);
     const [isCustom, setIsCustom] = useState(false);
     const [loading, setLoading] = useState(true);
+    const [studentVoice, setStudentVoice] = useState(() => VoiceTransformationService.getStudentVoice());
 
-    // 1. Load Audio Source (Prioritize Custom Blob)
+    // Listen to global voice change
+    useEffect(() => {
+        const handler = (e) => {
+            if (e.detail && e.detail.voice) {
+                setStudentVoice(e.detail.voice);
+            } else {
+                setStudentVoice(VoiceTransformationService.getStudentVoice());
+            }
+        };
+        window.addEventListener('reciter-voice-change', handler);
+        return () => window.removeEventListener('reciter-voice-change', handler);
+    }, []);
+
+    // 1. Load Audio Source (Prioritize Custom Voice Recording)
     useEffect(() => {
         let objectUrl = null;
         let isMounted = true;
@@ -19,15 +34,44 @@ const AudioPlayer = ({ src, initialSpeed = 1.0, phraseId, onEnded }) => {
         const loadAudio = async () => {
             setLoading(true);
             try {
-                if (phraseId && await AudioManager.hasRecording(phraseId)) {
-                    // Try to get custom recording
-                    const blob = await AudioManager.getRecording(phraseId);
-                    if (blob && isMounted) {
-                        objectUrl = URL.createObjectURL(blob);
-                        setActiveSrc(objectUrl);
-                        setIsCustom(true);
-                        setLoading(false);
-                        return;
+                if (phraseId) {
+                    const voiceKey = studentVoice === VOICE_TYPES.SISTER ? 'female' : 'male';
+                    const details = await AudioManager.getRecordingDetails(phraseId, voiceKey);
+
+                    if (details.exists && details.url) {
+                        // Check if on-the-fly client-side voice conversion is needed
+                        // (e.g. if student wants sister voice, but only male/original is saved on server)
+                        const teacherBase = VoiceTransformationService.getTeacherBaseGender();
+                        const needsTransformation = details.isFallback && (
+                            (studentVoice === VOICE_TYPES.SISTER && !details.availableVoices?.female && teacherBase === 'male') ||
+                            (studentVoice === VOICE_TYPES.BROTHER && !details.availableVoices?.male && teacherBase === 'female')
+                        );
+
+                        if (needsTransformation) {
+                            try {
+                                const rawBlob = await fetch(details.url).then(r => r.blob());
+                                const transformed = await VoiceTransformationService.transformVoice(rawBlob, {
+                                    targetVoice: studentVoice,
+                                    sourceGender: teacherBase
+                                });
+                                if (isMounted) {
+                                    objectUrl = transformed.url;
+                                    setActiveSrc(objectUrl);
+                                    setIsCustom(true);
+                                    setLoading(false);
+                                    return;
+                                }
+                            } catch (dspErr) {
+                                console.warn('[AudioPlayer] Client DSP transformation fallback to raw audio:', dspErr);
+                            }
+                        }
+
+                        if (isMounted) {
+                            setActiveSrc(details.url);
+                            setIsCustom(true);
+                            setLoading(false);
+                            return;
+                        }
                     }
                 }
             } catch (e) {
@@ -48,12 +92,12 @@ const AudioPlayer = ({ src, initialSpeed = 1.0, phraseId, onEnded }) => {
             isMounted = false;
             if (objectUrl) URL.revokeObjectURL(objectUrl);
         };
-    }, [src, phraseId]);
+    }, [src, phraseId, studentVoice]);
 
     // 2. Speed Control
     useEffect(() => {
         if (audioRef.current) {
-            audioRef.current.playbackRate = speed;
+            audioRef.current.playbackRate = parseFloat(speed);
         }
     }, [speed]);
 
@@ -111,17 +155,44 @@ const AudioPlayer = ({ src, initialSpeed = 1.0, phraseId, onEnded }) => {
             <div className="speed-controls">
                 <select
                     value={speed}
-                    onChange={(e) => setSpeed(parseFloat(e.target.value))}
+                    onChange={(e) => setSpeed(e.target.value)}
                     className="speed-select"
                 >
                     <option value="0.5">0.5x</option>
                     <option value="0.75">0.75x</option>
-                    <option value="1.0">1x</option>
+                    <option value="1">1x</option>
                     <option value="1.25">1.25x</option>
                 </select>
             </div>
 
-            {isCustom && <span title="Playing Teacher Audio" className="custom-indicator">🎤</span>}
+            {/* Reciter Voice Switcher (Brother / Sister) */}
+            <div className="player-voice-toggle">
+                <button
+                    type="button"
+                    className={`voice-choice-btn ${studentVoice === VOICE_TYPES.BROTHER ? 'active' : ''}`}
+                    onClick={() => VoiceTransformationService.setStudentVoice(VOICE_TYPES.BROTHER)}
+                    title="Brother's voice (Male)"
+                >
+                    🧔 Bro
+                </button>
+                <button
+                    type="button"
+                    className={`voice-choice-btn ${studentVoice === VOICE_TYPES.SISTER ? 'active' : ''}`}
+                    onClick={() => VoiceTransformationService.setStudentVoice(VOICE_TYPES.SISTER)}
+                    title="Sister's voice (Female)"
+                >
+                    🧕 Sis
+                </button>
+            </div>
+
+            {isCustom && (
+                <span
+                    title={`Playing Teacher Audio (${studentVoice === VOICE_TYPES.BROTHER ? "Brother's" : "Sister's"} Voice)`}
+                    className="custom-indicator"
+                >
+                    🎤
+                </span>
+            )}
         </div>
     );
 };

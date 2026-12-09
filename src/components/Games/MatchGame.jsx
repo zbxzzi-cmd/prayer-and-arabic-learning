@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { ProgressionManager } from '../../services/ProgressionManager';
+import ProgressService from '../../services/ProgressService';
+import PrayerModeService from '../../services/PrayerModeService';
 import './MatchGame.css';
 
-const MatchGame = ({ section }) => {
+const MatchGame = ({ section, onComplete }) => {
     const [items, setItems] = useState([]);
     const [selectedId, setSelectedId] = useState(null);
     const [matchedIds, setMatchedIds] = useState([]);
@@ -10,10 +12,9 @@ const MatchGame = ({ section }) => {
     const [gameComplete, setGameComplete] = useState(false);
     const [hasanatEarned, setHasanatEarned] = useState(0);
 
-    useEffect(() => {
-        // initialize game items: duplicate each phrase as an 'arabic' item and 'english' item
+    const initializeGame = () => {
         const gameItems = [];
-        section.phrases.forEach(phrase => {
+        PrayerModeService.getPhrasesForSection(section).forEach(phrase => {
             gameItems.push({
                 id: phrase.id + '-ar',
                 phraseId: phrase.id,
@@ -32,6 +33,15 @@ const MatchGame = ({ section }) => {
 
         // Shuffle
         setItems(gameItems.sort(() => Math.random() - 0.5));
+        setSelectedId(null);
+        setMatchedIds([]);
+        setAttempts(0);
+        setGameComplete(false);
+        setHasanatEarned(0);
+    };
+
+    useEffect(() => {
+        initializeGame();
     }, [section]);
 
     const handleCardClick = (item) => {
@@ -47,16 +57,18 @@ const MatchGame = ({ section }) => {
                 setMatchedIds(newMatched);
                 setSelectedId(null);
 
-                if (newMatched.length === section.phrases.length) {
+                if (newMatched.length === (section?.phrases || []).length) {
                     setGameComplete(true);
                     const earned = 50; // Points for finishing
                     setHasanatEarned(earned);
-                    ProgressionManager.addHasanat(earned);
+                    ProgressionManager.addHasanat(earned, 'match_game');
+                    ProgressService.markActivityComplete(section.id, 'match');
+                    if (onComplete) onComplete('match');
                 }
             } else {
                 // Mismatch
                 setAttempts(attempts + 1);
-                setSelectedId(null); // Reset immediately or show error state (simplified)
+                setSelectedId(null);
             }
         }
     };
@@ -78,11 +90,11 @@ const MatchGame = ({ section }) => {
                 <div className="victory-card">
                     <div className="trophy-icon">🏆</div>
                     <h3>Masha'Allah!</h3>
-                    <p>You matched all phrases in {attempts + section.phrases.length} moves.</p>
+                    <p>You matched all phrases in {attempts + (section?.phrases?.length || 0)} moves.</p>
                     <div className="hasanat-reward">
                         +{hasanatEarned} Hasanat 💚
                     </div>
-                    <button className="reset-btn" onClick={() => window.location.reload()}>Play Again</button>
+                    <button className="reset-btn" onClick={initializeGame}>Play Again</button>
                 </div>
             ) : (
                 <div className="game-grid">

@@ -1,40 +1,85 @@
 :root {
-  /* Original Sage & Terracotta Palette Restored */
-  --color-primary: #8CAE96;          /* Sage Green */
-  --color-primary-container: #6B8F76; /* Darker Sage */
-  --color-on-primary-container: #f0f4f1;
-  --color-secondary: #E8B490;        /* Terracotta */
-  --color-secondary-container: #f7e2d4;
-  --color-background: #FDFBF7;       /* Soft Beige */
-  --color-surface: #ffffff;
-  --color-surface-container: #F5F1E9;
-  --color-surface-variant: #E6E0D4;
-  --color-on-surface: #4A4036;       /* Dark Brown */
-  --color-on-surface-variant: #8C8070;
-  --color-outline: #D1C9BC;
+  /* ── Noor Essence — Deep Emerald + Gold ─────────────────────────────── */
 
-  /* Typography */
-  --font-headline: 'Manrope', 'Outfit', system-ui, sans-serif;
-  --font-body: 'Inter', system-ui, sans-serif;
-  --font-arabic: 'Noto Sans Arabic', 'Amiri', serif;
+  /* Primary (Vibrant Emerald — #0B7A5C, clearly green, not black) */
+  --color-primary:                   #0B7A5C;
+  --color-primary-container:         #1A9E78;
+  --color-on-primary:                #ffffff;
+  --color-on-primary-container:      #C8EEE1;
+  --color-primary-fixed:             #A8E8CE;
+  --color-primary-fixed-dim:         #6ECBA8;
+  --color-inverse-primary:           #6ECBA8;
 
-  /* Premium Effects (Adjusted for original colors) */
-  --shadow-premium: 0 12px 32px rgba(74, 64, 54, 0.08);
-  --shadow-glow: 0 0 30px rgba(140, 174, 150, 0.3);
-  --transition-journey: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-  
-  --sidebar-width: 280px;
-  --header-height: 80px;
-  --radius-xl: 1.5rem;
-  --radius-2xl: 2rem;
+  /* Secondary (Antique Gold — actual gold, not brown) */
+  --color-secondary:                 #8C6400;
+  --color-secondary-container:       #E5C04A;
+  --color-on-secondary:              #ffffff;
+  --color-on-secondary-container:    #2C1F00;
+  --color-secondary-fixed:           #FAEAA0;
+  --color-secondary-fixed-dim:       #E5C04A;
+  --color-on-secondary-fixed:        #2C1F00;
+
+  /* Surfaces */
+  --color-background:                #FBF7EF;
+  --color-surface:                   #FBF7EF;
+  --color-surface-bright:            #FBF7EF;
+  --color-surface-dim:               #D8D5CD;
+  --color-surface-container-lowest:  #FFFFFF;
+  --color-surface-container-low:     #F5F2E8;
+  --color-surface-container:         #EFEDE8;
+  --color-surface-container-high:    #EAEAD8;
+  --color-surface-container-highest: #E4E2D8;
+  --color-surface-variant:           #E0DDD5;
+  --color-surface-tint:              #0B7A5C;
+
+  /* On-surface */
+  --color-on-surface:                #1b1c1a;
+  --color-on-surface-variant:        #3f4946;
+  --color-on-background:             #1b1c1a;
+
+  /* Outlines */
+  --color-outline:                   #707976;
+  --color-outline-variant:           #bfc9c5;
+
+  /* Inverse */
+  --color-inverse-surface:           #30312e;
+  --color-inverse-on-surface:        #f2f0ed;
+
+  /* ── Typography ──────────────────────────────────────────────────────── */
+  --font-headline: 'Manrope', system-ui, sans-serif;
+  --font-body:     'Inter', system-ui, sans-serif;
+  --font-arabic:   'Amiri', serif;
+
+  /* ── Shadows — emerald-tinted ────────────────────────────────────────── */
+  --shadow-premium: 0 20px 40px rgba(11, 122, 92, 0.07);
+  --shadow-card:    0 12px 32px rgba(11, 122, 92, 0.05);
+  --shadow-glow:    0 0 30px rgba(11, 122, 92, 0.22);
+  --shadow-nav:     0 20px 40px rgba(11, 122, 92, 0.07);
+  --shadow-nav-up:  0 -10px 30px rgba(11, 122, 92, 0.09);
+
+  /* ── Glassmorphism ───────────────────────────────────────────────────── */
+  --glass-bg:   rgba(251, 247, 239, 0.80);
+  --glass-blur: blur(20px);
+
+  /* ── Motion ──────────────────────────────────────────────────────────── */
+  --transition-journey: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* ── Layout ──────────────────────────────────────────────────────────── */
+  --sidebar-width: 288px;  /* w-72 in Stitch */
+  --header-height: 80px;   /* h-20 */
+  --radius-xl:     1.5rem;
+  --radius-2xl:    2rem;
+  --radius-3xl:    2.5rem;
 }
 
-* {
+/* ── Reset ───────────────────────────────────────────────────────────────── */
+*, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
+/* ── Base ────────────────────────────────────────────────────────────────── */
 body {
   font-family: var(--font-body);
   background-color: var(--color-background);
@@ -50,12 +95,14 @@ h1, h2, h3, h4, .font-headline {
   color: var(--color-primary);
 }
 
+/* Arabic — Naskh, RTL, scaled up ~20% for visual weight parity with Latin */
 .arabic-script {
   font-family: var(--font-arabic);
   direction: rtl;
+  line-height: 2.2;
 }
 
-/* Layout Architecture */
+/* ── App shell ───────────────────────────────────────────────────────────── */
 .app-container {
   display: flex;
   min-height: 100vh;
@@ -66,43 +113,34 @@ h1, h2, h3, h4, .font-headline {
   flex: 1;
   display: flex;
   flex-direction: column;
-  min-width: 0; /* Critical for flex child overflow */
+  min-width: 0;
 }
 
+/* Desktop: offset for sticky top nav + left sidebar */
 .main-canvas {
   flex: 1;
   padding: 40px;
   margin-top: var(--header-height);
   margin-left: var(--sidebar-width);
-  transition: var(--transition-journey);
-  max-width: 100%; /* Ensure it never exceeds parent */
-  width: auto;     /* Let it be defined by margin and parent */
+  max-width: 100%;
 }
 
-@media (max-width: 1024px) {
+/* Mobile (<768px): no sidebar offset, bottom nav takes 80px + safe area */
+@media (max-width: 768px) {
   .main-canvas {
     margin-left: 0;
     padding: 24px;
-    padding-bottom: 120px; /* Space for Mobile Bottom Nav */
+    padding-bottom: 120px;
   }
 }
 
-/* Scrollbar Styling */
-::-webkit-scrollbar {
-  width: 8px;
-}
-::-webkit-scrollbar-track {
-  background: var(--color-background);
-}
-::-webkit-scrollbar-thumb {
-  background: var(--color-outline-variant);
-  border-radius: 10px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: var(--color-outline);
-}
+/* ── Scrollbar ───────────────────────────────────────────────────────────── */
+::-webkit-scrollbar       { width: 6px; }
+::-webkit-scrollbar-track { background: var(--color-background); }
+::-webkit-scrollbar-thumb { background: var(--color-outline-variant); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-outline); }
 
-/* Material Symbols Variants */
+/* ── Material Symbols ────────────────────────────────────────────────────── */
 .material-symbols-outlined {
   font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
   vertical-align: middle;
@@ -110,4 +148,18 @@ h1, h2, h3, h4, .font-headline {
 
 .fill-icon {
   font-variation-settings: 'FILL' 1, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+}
+
+/* ── Utility ─────────────────────────────────────────────────────────────── */
+.hide-scrollbar::-webkit-scrollbar { display: none; }
+.hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* ── Shaddah (doubled stressed letters in transliteration) ─────────────── */
+.shaddah-highlight {
+  font-weight: 900;
+  color: var(--color-secondary, #8C6400);
+  background: color-mix(in srgb, var(--color-secondary-container, #E5C04A) 26%, transparent);
+  border-bottom: 2px solid var(--color-secondary-container, #E5C04A);
+  padding: 0 3px;
+  border-radius: 5px;
 }

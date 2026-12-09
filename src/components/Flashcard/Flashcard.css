@@ -15,8 +15,8 @@
     text-align: center;
     transition: transform 0.6s;
     transform-style: preserve-3d;
-    box-shadow: var(--shadow-md);
-    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+    border-radius: 1.25rem;
 }
 
 .flashcard.flipped .flashcard-inner {
@@ -30,25 +30,24 @@
     height: 100%;
     -webkit-backface-visibility: hidden;
     backface-visibility: hidden;
-    border-radius: var(--radius-md);
+    border-radius: 1.25rem;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
     padding: 24px;
-    background-color: var(--color-surface);
-    border: 1px solid var(--color-border);
+    background-color: var(--color-surface-container-lowest);
+    border: 1.5px solid var(--color-outline-variant);
 }
 
 .flashcard-back {
     transform: rotateY(180deg);
-    background-color: #FAF8F5;
-    /* Slightly different shade */
+    background-color: var(--color-surface-container-low);
 }
 
 .transliteration-hint {
     margin-top: 16px;
-    color: var(--color-text-secondary);
+    color: var(--color-on-surface-variant);
     font-size: 0.9rem;
 }
 
@@ -62,6 +61,6 @@
 
 .translation-text {
     font-size: 1.25rem;
-    color: var(--color-text-main);
+    color: var(--color-on-surface);
     margin-top: 16px;
 }

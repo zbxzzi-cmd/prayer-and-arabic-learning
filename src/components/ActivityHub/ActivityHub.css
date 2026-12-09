@@ -1,97 +1,372 @@
-.hub-header {
-    text-align: center;
-    margin-bottom: 48px;
-    margin-top: 24px;
+/* ── ActivityHub — Noor Essence ────────────────────────────────────── */
+
+.activity-hub {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
 }
 
-.hub-label {
-    text-transform: uppercase;
-    font-size: 0.8rem;
-    letter-spacing: 1.5px;
-    color: var(--color-text-secondary);
+/* ── Back button ─────────────────────────────────────────────────────── */
+.hub-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: transparent;
+    border: none;
+    border-radius: 12px;
+    color: var(--color-primary);
+    font-family: var(--font-headline);
     font-weight: 700;
-    display: block;
-    margin-bottom: 8px;
+    font-size: 0.9375rem;
+    cursor: pointer;
+    margin-bottom: 32px;
+    transition: var(--transition-journey);
+    align-self: flex-start;
 }
 
-.hub-header h1 {
-    font-size: 2.25rem;
-    margin-bottom: 8px;
+.hub-back:hover {
+    background: var(--color-surface-container-low);
+    transform: translateX(-4px);
 }
 
-.hub-header p {
-    color: var(--color-text-secondary);
-    font-size: 1.1rem;
+/* ── Header ──────────────────────────────────────────────────────────── */
+.hub-header {
+    margin-bottom: 48px;
 }
 
+.hub-header-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+
+.hub-eyebrow {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-primary);
+    margin-bottom: 0;
+}
+
+.hub-mode-toggle-pill {
+    display: inline-flex;
+    background: var(--color-surface-container);
+    padding: 3px;
+    border-radius: 999px;
+    gap: 3px;
+    border: 1px solid color-mix(in srgb, var(--color-outline-variant) 25%, transparent);
+}
+
+.hub-mode-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: none;
+    background: transparent;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-family: var(--font-headline);
+    font-weight: 700;
+    font-size: 0.75rem;
+    color: var(--color-on-surface-variant);
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hub-mode-btn:hover {
+    color: var(--color-on-surface);
+}
+
+.hub-mode-btn.active {
+    background: var(--color-primary);
+    color: #ffffff;
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--color-primary) 30%, transparent);
+}
+
+.hub-title {
+    font-family: var(--font-headline);
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 900;
+    color: var(--color-primary);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin-bottom: 14px;
+}
+
+.hub-desc {
+    color: var(--color-on-surface-variant);
+    font-size: 1.0625rem;
+    max-width: 36rem;
+    line-height: 1.65;
+}
+
+/* ── Activities Grid ─────────────────────────────────────────────────── */
 .activities-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 32px;
-    max-width: 1000px;
-    margin: 0 auto;
+    grid-template-columns: 1fr;
+    gap: 20px;
 }
 
+@media (min-width: 600px) {
+    .activities-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (min-width: 960px) {
+    .activities-grid {
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    }
+}
+
+/* ── Activity Card ───────────────────────────────────────────────────── */
 .activity-card {
-    background: var(--color-surface);
-    padding: 32px;
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-sm);
-    text-align: center;
+    background: var(--color-surface-container-lowest);
+    border-radius: 1.5rem;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
     cursor: pointer;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-    border-top: 4px solid transparent;
-    /* Set inline */
+    box-shadow: var(--shadow-card);
+    transition: var(--transition-journey);
     position: relative;
-    border: 1px solid var(--color-border);
-    border-top-width: 6px;
-    /* thicker top border */
+    overflow: hidden;
+}
+
+.activity-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent 60%, color-mix(in srgb, var(--color-primary) 3%, transparent) 100%);
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
 }
 
 .activity-card:hover {
-    transform: translateY(-6px);
-    box-shadow: var(--shadow-md);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 48px color-mix(in srgb, var(--color-primary) 18%, transparent);
 }
 
-.activity-icon-wrapper {
+.activity-card:hover::before {
+    opacity: 1;
+}
+
+.activity-card:active {
+    transform: translateY(-2px) scale(0.99);
+}
+
+/* Featured (first) card */
+.activity-card--featured {
+    background: linear-gradient(135deg, var(--color-primary), var(--color-primary-container));
+    box-shadow: 0 16px 40px color-mix(in srgb, var(--color-primary) 38%, transparent);
+    color: var(--color-on-primary);
+}
+
+.activity-card--featured::before {
+    background: linear-gradient(135deg, rgba(255,255,255,0) 50%, rgba(255,255,255,0.06) 100%);
+}
+
+.activity-card--featured:hover {
+    box-shadow: 0 24px 56px color-mix(in srgb, var(--color-primary) 48%, transparent);
+}
+
+/* ── Icon box ───────────────────────────────────────────────────────── */
+.activity-icon-box {
     width: 64px;
     height: 64px;
-    border-radius: 50%;
+    border-radius: 18px;
+    background: var(--color-surface-container);
     display: flex;
     align-items: center;
     justify-content: center;
-    margin: 0 auto 24px;
-    color: white;
-    font-size: 1.5rem;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    flex-shrink: 0;
+    transition: var(--transition-journey);
 }
 
-.activity-card h3 {
-    font-size: 1.25rem;
-    margin-bottom: 8px;
-    color: var(--color-text-main);
+.activity-emoji {
+    font-size: 1.625rem;
+    line-height: 1;
+    user-select: none;
+    display: inline-block;
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-.activity-card p {
-    color: var(--color-text-secondary);
-    font-size: 0.95rem;
-    margin-bottom: 24px;
-    line-height: 1.5;
+/* per-card hovers below */
+
+.icon-box--featured {
+    background: rgba(255, 255, 255, 0.15);
 }
 
-.start-btn {
-    background: transparent;
-    border: 2px solid var(--color-border);
-    padding: 8px 24px;
-    border-radius: 20px;
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: var(--color-text-secondary);
-    transition: all 0.2s;
+.icon-box--featured .material-symbols-outlined {
+    color: var(--color-secondary-fixed) !important;
 }
 
-.activity-card:hover .start-btn {
-    background: var(--color-text-main);
-    border-color: var(--color-text-main);
-    color: white;
+.activity-card--featured:hover .icon-box--featured {
+    background: rgba(255, 255, 255, 0.25);
 }
+
+/* ── Card body ──────────────────────────────────────────────────────── */
+.activity-card-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.activity-title {
+    font-family: var(--font-headline);
+    font-size: 1.1875rem;
+    font-weight: 800;
+    color: var(--color-primary);
+    margin: 0;
+}
+
+.activity-card--featured .activity-title {
+    color: var(--color-on-primary);
+}
+
+.activity-desc {
+    font-size: 1rem;
+    color: var(--color-on-surface-variant);
+    line-height: 1.6;
+    margin: 0;
+}
+
+.activity-card--featured .activity-desc {
+    color: rgba(255, 255, 255, 0.75);
+}
+
+/* ── Card footer ────────────────────────────────────────────────────── */
+.activity-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 12px;
+    border-top: 1px solid color-mix(in srgb, var(--color-outline-variant) 30%, transparent);
+}
+
+.activity-card--featured .activity-card-footer {
+    border-top-color: rgba(255, 255, 255, 0.15);
+}
+
+.start-label {
+    font-family: var(--font-headline);
+    font-size: 0.8125rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-primary);
+}
+
+.activity-card--featured .start-label {
+    color: var(--color-secondary-fixed);
+}
+
+.activity-card-footer .material-symbols-outlined {
+    color: var(--color-primary);
+    transition: transform 0.3s;
+}
+
+.activity-card--featured .activity-card-footer .material-symbols-outlined {
+    color: var(--color-secondary-fixed);
+}
+
+.activity-card:hover .activity-card-footer .material-symbols-outlined {
+    transform: translateX(4px);
+}
+
+/* Flashcards card — slightly more compact */
+.activity-card--flashcards {
+    padding: 22px;
+}
+
+/* ── Per-card hover effects — gradient border on all non-featured cards ── */
+
+.activity-card--flashcards,
+.activity-card--match_game,
+.activity-card--visual_match,
+.activity-card--guided_repetition {
+    border: 2px solid transparent;
+}
+
+.activity-card--flashcards:hover,
+.activity-card--match_game:hover,
+.activity-card--visual_match:hover,
+.activity-card--guided_repetition:hover {
+    background:
+        linear-gradient(var(--color-surface-container-lowest), var(--color-surface-container-lowest)) padding-box,
+        linear-gradient(135deg, var(--color-primary), var(--color-primary-container), var(--color-secondary-container)) border-box;
+    box-shadow: 0 20px 56px color-mix(in srgb, var(--color-primary) 30%, transparent);
+}
+
+/* ── Progress Bar & Completion Chip ── */
+.hub-progress-summary {
+    margin-top: 18px;
+    max-width: 28rem;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.hub-progress-track {
+    width: 100%;
+    height: 8px;
+    background: var(--color-surface-container-high);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.hub-progress-fill {
+    height: 100%;
+    background: linear-gradient(to right, var(--color-primary), var(--color-secondary-container));
+    border-radius: 999px;
+    transition: width 0.4s ease;
+}
+
+.hub-progress-text {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--color-primary);
+}
+
+.activity-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.activity-status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+    color: var(--color-primary);
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.activity-card--featured .activity-status-chip {
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+}
+
+.activity-card--completed {
+    border-color: color-mix(in srgb, var(--color-primary) 30%, transparent);
+}
+

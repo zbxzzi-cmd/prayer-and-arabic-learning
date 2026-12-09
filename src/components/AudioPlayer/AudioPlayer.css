@@ -1,93 +1,120 @@
+/* ── AudioPlayer — Noor Essence ────────────────────────────────────── */
+
 .audio-player {
     display: flex;
     align-items: center;
     gap: 12px;
-    background: #F5F7FA;
-    /* Neutral grey, not green pill */
-    border-radius: 12px;
+    background: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface));
+    border-radius: 14px;
     padding: 12px 16px;
-    border: 1px solid #E1E8ED;
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--color-primary) 8%, transparent);
     width: 100%;
+    min-width: 0;
 }
 
 .play-btn {
-    background: var(--color-primary);
-    color: white;
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
     border: none;
-    font-size: 1.1rem;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font-size: 1.125rem;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    transition: transform 0.1s;
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--color-primary) 25%, transparent);
+    transition: var(--transition-journey);
 }
 
-.play-btn:active {
-    transform: scale(0.95);
-}
-
-.play-btn:disabled {
-    background: #CCC;
-    cursor: not-allowed;
-}
+.play-btn:hover    { background: var(--color-primary-container); }
+.play-btn:active   { transform: scale(0.92); }
+.play-btn:disabled { background: var(--color-surface-container-high); color: var(--color-on-surface-variant); box-shadow: none; cursor: not-allowed; }
 
 .progress-bar-container {
-    flex-grow: 1;
+    flex: 1;
     height: 6px;
-    background: #DDD;
-    border-radius: 3px;
+    background: var(--color-surface-container-high);
+    border-radius: 999px;
     overflow: hidden;
-    position: relative;
+    min-width: 0;
 }
 
 .progress-bar {
     height: 100%;
-    background: var(--color-accent);
+    background: linear-gradient(to right, var(--color-primary), var(--color-primary-container));
+    border-radius: 999px;
     transition: width 0.1s linear;
 }
 
-.speed-controls {
-    margin-left: 8px;
-}
+.speed-controls { flex-shrink: 0; }
 
 .speed-select {
-    padding: 4px 8px;
-    border-radius: 6px;
-    border: 1px solid #CCC;
-    font-size: 0.85rem;
-    color: #555;
-    background: white;
+    padding: 5px 8px;
+    border-radius: 8px;
+    border: 1px solid color-mix(in srgb, var(--color-outline-variant) 60%, transparent);
+    font-size: 0.8rem;
+    font-family: var(--font-body);
+    font-weight: 600;
+    color: var(--color-on-surface);
+    background: var(--color-surface-container-low);
     cursor: pointer;
+    outline: none;
 }
 
-/* Custom Audio Indicator */
+.speed-select:focus {
+    border-color: var(--color-primary);
+}
+
+/* Reciter Voice Toggle */
+.player-voice-toggle {
+    display: inline-flex;
+    align-items: center;
+    background: var(--color-surface-container-high, #E5E7EB);
+    padding: 2px;
+    border-radius: 999px;
+    gap: 2px;
+    flex-shrink: 0;
+}
+
+.voice-choice-btn {
+    border: none;
+    background: transparent;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--color-on-surface-variant, #4B5563);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.voice-choice-btn:hover {
+    color: var(--color-on-surface, #111827);
+}
+
+.voice-choice-btn.active {
+    background: var(--color-primary, #047857);
+    color: #FFFFFF;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}
+
+/* Teacher recording active state */
 .audio-player.custom-active {
-    border-color: #81C784;
-    /* Subtle green border for custom audio */
-    background: #F1F8E9;
+    background: color-mix(in srgb, var(--color-primary) 14%, var(--color-surface));
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--color-primary) 12%, transparent);
 }
 
 .custom-indicator {
-    font-size: 1rem;
-    margin-left: 8px;
-    color: #4CAF50;
-    animation: pulse 2s infinite;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+    animation: fade-pulse 2s infinite;
 }
 
-@keyframes pulse {
-    0% {
-        opacity: 0.6;
-    }
-
-    50% {
-        opacity: 1;
-    }
-
-    100% {
-        opacity: 0.6;
-    }
+@keyframes fade-pulse {
+    0%, 100% { opacity: 0.5; }
+    50%       { opacity: 1; }
 }

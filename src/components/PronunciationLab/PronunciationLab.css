@@ -5,7 +5,170 @@
     padding-bottom: 80px;
 }
 
-/* Header */
+/* Selectors */
+.lab-selectors-row {
+    display: flex;
+    gap: 16px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+}
+
+.selector-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+    min-width: 200px;
+}
+
+.selector-group label {
+    font-family: var(--font-headline);
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-on-surface-variant);
+}
+
+.lab-dropdown {
+    padding: 10px 16px;
+    border-radius: 12px;
+    border: 1.5px solid color-mix(in srgb, var(--color-outline-variant, #ccc) 40%, transparent);
+    background: var(--color-surface-container-lowest, #ffffff);
+    color: var(--color-on-surface);
+    font-family: var(--font-headline);
+    font-weight: 600;
+    font-size: 0.9375rem;
+    cursor: pointer;
+    outline: none;
+    transition: var(--transition-journey);
+}
+
+.lab-dropdown:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 20%, transparent);
+}
+
+.section-tag {
+    padding: 4px 12px;
+    background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+    color: var(--color-primary);
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 700;
+}
+
+.transliteration-lab {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--color-on-surface);
+    margin: 8px 0 4px;
+}
+
+.translation-lab {
+    font-size: 1rem;
+    color: var(--color-on-surface-variant);
+    font-style: italic;
+    margin-bottom: 16px;
+}
+
+.player-audio-widget {
+    margin-top: 12px;
+}
+
+.record-widget-wrap {
+    display: flex;
+    justify-content: center;
+    padding-top: 16px;
+}
+
+/* Breakdown Grid */
+.breakdown-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 16px 0;
+}
+
+.breakdown-item {
+    background: color-mix(in srgb, var(--color-surface-container-high, #eee) 40%, transparent);
+    border-radius: 12px;
+    padding: 10px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.breakdown-label {
+    font-size: 0.6875rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-on-surface-variant);
+}
+
+.breakdown-val {
+    font-family: var(--font-headline);
+    font-weight: 800;
+    font-size: 1.125rem;
+    color: var(--color-primary);
+}
+
+.advice-note {
+    font-size: 0.875rem;
+    color: var(--color-secondary);
+    font-style: italic;
+    margin-top: 4px;
+}
+
+.video-link-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+    color: var(--color-primary);
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    text-decoration: none;
+    margin-top: 8px;
+    transition: var(--transition-journey);
+}
+
+.video-link-pill:hover {
+    background: var(--color-primary);
+    color: #ffffff;
+}
+
+.ai-feedback-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 40px 24px;
+    gap: 14px;
+}
+
+.placeholder-icon {
+    font-size: 3.5rem;
+    color: var(--color-primary);
+    opacity: 0.7;
+}
+
+.threshold-tag {
+    font-family: var(--font-headline);
+    font-size: 0.8125rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-secondary);
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-secondary-container, #E5A93B) 20%, transparent);
+}
+
 .lab-header {
     margin-bottom: 48px;
 }
@@ -457,4 +620,188 @@
     font-size: 0.875rem;
     color: rgba(255, 255, 255, 0.8);
     line-height: 1.6;
+}
+
+/* ── AI Model Download Progress & Status ── */
+.model-progress-pill {
+    margin-top: 12px;
+    padding: 10px 16px;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--color-secondary-container, #E5C04A) 14%, var(--color-surface-container-lowest, #fff));
+    border: 1px solid color-mix(in srgb, var(--color-secondary-container, #E5C04A) 45%, transparent);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.model-progress-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-headline);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--color-primary);
+}
+
+.model-progress-row .material-symbols-outlined {
+    font-size: 1.1rem;
+}
+
+.model-progress-track {
+    height: 6px;
+    width: 100%;
+    border-radius: 999px;
+    background: var(--color-surface-container-high, #eaeaea);
+    overflow: hidden;
+}
+
+.model-progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(to right, var(--color-primary), var(--color-secondary-container, #E5C04A));
+    transition: width 0.25s ease;
+}
+
+.model-status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-family: var(--font-headline);
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.model-status-chip .material-symbols-outlined {
+    font-size: 0.95rem;
+}
+
+.model-status-chip.ready {
+    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+    color: var(--color-primary);
+}
+
+.model-status-chip.fallback {
+    background: color-mix(in srgb, var(--color-secondary-container, #E5C04A) 18%, transparent);
+    color: var(--color-secondary, #8C6400);
+}
+
+/* ── Pronunciation Key Audio Buttons in Feedback Cards ── */
+.key-audio-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.key-tip-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--color-primary) 35%, transparent);
+    background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+    color: var(--color-primary);
+    font-family: var(--font-headline);
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: var(--transition-journey);
+}
+
+.key-tip-btn .material-symbols-outlined {
+    font-size: 1rem;
+}
+
+.key-tip-btn.playing {
+    background: var(--color-secondary-container, #E5C04A);
+    color: var(--color-on-secondary-container, #2C1F00);
+    border-color: var(--color-secondary, #8C6400);
+}
+
+/* ── Teacher Custom _expl Tip Player ── */
+.teacher-expl-player {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--color-secondary-container, #E5C04A) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-secondary-container, #E5C04A) 40%, transparent);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.teacher-expl-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-headline);
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--color-primary);
+}
+
+.teacher-expl-label .material-symbols-outlined {
+    font-size: 1rem;
+}
+
+.teacher-expl-audio {
+    width: 100%;
+    height: 36px;
+}
+
+/* ── Superadmin Calibration Debug Card ── */
+.superadmin-calibration-box {
+    background: var(--color-surface-container-low, #f5f2e8);
+    border: 1px dashed color-mix(in srgb, var(--color-primary) 40%, transparent);
+    border-radius: 16px;
+    padding: 14px 16px;
+    font-size: 0.8rem;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.calibration-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--color-primary);
+    font-family: var(--font-headline);
+}
+
+.calibration-header .material-symbols-outlined {
+    font-size: 1rem;
+}
+
+.calibration-engine-tag {
+    margin-left: auto;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+    color: var(--color-primary);
+    font-size: 0.72rem;
+    font-weight: 800;
+}
+
+.calibration-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    color: var(--color-on-surface-variant);
+}
+
+.cal-label {
+    font-weight: 700;
+    color: var(--color-on-surface);
+}
+
+.cal-arabic {
+    font-family: var(--font-arabic);
+    font-size: 1.05rem;
+    color: var(--color-primary);
 }

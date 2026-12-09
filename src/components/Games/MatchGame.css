@@ -11,17 +11,17 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: var(--color-surface);
+    background: var(--color-surface-container-lowest);
     padding: 1.5rem;
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-sm);
+    border-radius: 1.25rem;
+    box-shadow: var(--shadow-card);
 }
 
 .game-stats {
     display: flex;
     gap: 2rem;
     font-size: 1.1rem;
-    color: var(--color-text-secondary);
+    color: var(--color-on-surface-variant);
 }
 
 .stat-value {
@@ -37,9 +37,9 @@
 }
 
 .game-card {
-    background: var(--color-surface);
-    border: 2px solid var(--color-border);
-    border-radius: var(--radius-md);
+    background: var(--color-surface-container-lowest);
+    border: 2px solid var(--color-outline-variant);
+    border-radius: 1.25rem;
     min-height: 160px;
     display: flex;
     align-items: center;
@@ -54,40 +54,39 @@
 
 .game-card:hover {
     transform: translateY(-4px);
-    box-shadow: var(--shadow-md);
+    box-shadow: var(--shadow-card);
     border-color: var(--color-primary);
 }
 
 .game-card.selected {
     border-color: var(--color-primary);
-    background: #F0F4F8;
-    /* Light Purple tint */
+    background: var(--color-surface-container-low);
     transform: scale(1.02);
-    box-shadow: var(--shadow-md);
+    box-shadow: var(--shadow-card);
 }
 
 .game-card.matched {
-    border-color: #4CAF50;
-    background: #E8F5E9;
-    opacity: 0.8;
+    border-color: var(--color-primary);
+    background: var(--color-surface-container);
+    opacity: 0.75;
     pointer-events: none;
 }
 
 .game-card.mismatch {
-    border-color: var(--color-accent);
-    background: #FFF5F5;
+    border-color: #c0392b;
+    background: #fff5f5;
     animation: shake 0.5s cubic-bezier(.36, .07, .19, .97) both;
 }
 
 .game-card.arabic {
-    font-family: var(--font-family-arabic);
+    font-family: var(--font-arabic);
     font-size: 1.8rem;
-    color: var(--color-text-main);
+    color: var(--color-on-surface);
 }
 
 .game-card.english {
     font-size: 1.1rem;
-    color: var(--color-text-secondary);
+    color: var(--color-on-surface-variant);
     line-height: 1.5;
 }
 
@@ -105,36 +104,19 @@
     max-width: 100%;
     max-height: 100px;
     object-fit: contain;
-    border-radius: var(--radius-sm);
+    border-radius: 0.75rem;
 }
 
 .visual-label {
     font-size: 0.9rem;
-    color: var(--color-text-secondary);
+    color: var(--color-on-surface-variant);
 }
 
 @keyframes shake {
-
-    10%,
-    90% {
-        transform: translate3d(-1px, 0, 0);
-    }
-
-    20%,
-    80% {
-        transform: translate3d(2px, 0, 0);
-    }
-
-    30%,
-    50%,
-    70% {
-        transform: translate3d(-4px, 0, 0);
-    }
-
-    40%,
-    60% {
-        transform: translate3d(4px, 0, 0);
-    }
+    10%, 90% { transform: translate3d(-1px, 0, 0); }
+    20%, 80% { transform: translate3d(2px, 0, 0); }
+    30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+    40%, 60% { transform: translate3d(4px, 0, 0); }
 }
 
 @media (max-width: 600px) {

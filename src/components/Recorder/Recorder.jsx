@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { AudioManager } from '../../services/AudioManager';
 import { AudioAnalysisService } from '../../services/AudioAnalysisService';
+import VoiceTransformationService from '../../services/VoiceTransformationService';
 import './Recorder.css';
 
 const Recorder = ({ phrase, onAnalysisComplete }) => {
@@ -9,6 +10,8 @@ const Recorder = ({ phrase, onAnalysisComplete }) => {
     const [analysisStatus, setAnalysisStatus] = useState('idle');
     const mediaRecorderRef = useRef(null);
     const audioChunksRef = useRef([]);
+    const recognitionRef = useRef(null);
+    const liveTranscriptRef = useRef('');
 
     const startRecording = async () => {
         try {
@@ -16,17 +19,51 @@ const Recorder = ({ phrase, onAnalysisComplete }) => {
             const mediaRecorder = new MediaRecorder(stream);
             mediaRecorderRef.current = mediaRecorder;
             audioChunksRef.current = [];
+            liveTranscriptRef.current = '';
+
+            // Optional Web Speech API parallel listener (only used as fallback if Wav2Vec2 Worker fails)
+            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (SpeechRec) {
+                try {
+                    const rec = new SpeechRec();
+                    rec.lang = 'ar-SA';
+                    rec.continuous = true;
+                    rec.interimResults = false;
+                    rec.onresult = (evt) => {
+                        let full = '';
+                        for (let i = 0; i < evt.results.length; i++) {
+                            full += (evt.results[i][0]?.transcript || '') + ' ';
+                        }
+                        liveTranscriptRef.current = full.trim();
+                    };
+                    rec.onerror = () => {};
+                    rec.start();
+                    recognitionRef.current = rec;
+                } catch {
+                    recognitionRef.current = null;
+                }
+            }
 
             mediaRecorder.ondataavailable = (event) => {
                 if (event.data.size > 0) audioChunksRef.current.push(event.data);
             };
 
             mediaRecorder.onstop = () => {
+                if (recognitionRef.current) {
+                    try {
+                        recognitionRef.current.stop();
+                    } catch {
+                        // Ignore
+                    }
+                }
                 const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/wav' });
                 const audioUrl = URL.createObjectURL(audioBlob);
                 setMediaBlobUrl(audioUrl);
 
-                performRealAnalysis(audioBlob);
+                // Brief wait so final SpeechRecognition result can flush if active
+                setTimeout(() => {
+                    performRealAnalysis(audioBlob, liveTranscriptRef.current || null);
+                }, 150);
             };
 
             mediaRecorder.start();
@@ -35,7 +72,9 @@ const Recorder = ({ phrase, onAnalysisComplete }) => {
             setMediaBlobUrl(null);
         } catch (err) {
             console.error("Error accessing microphone:", err);
-            alert("Could not access microphone.");
+            window.dispatchEvent(new CustomEvent('toast-notification', {
+                detail: { message: 'Could not access microphone. Please check browser permissions.', type: 'error' }
+            }));
         }
     };
 
@@ -47,103 +86,26 @@ const Recorder = ({ phrase, onAnalysisComplete }) => {
         }
     };
 
-    const performRealAnalysis = async (userBlob) => {
+    const performRealAnalysis = async (userBlob, liveTranscriptHint = null) => {
         setAnalysisStatus('analyzing');
 
-        // 1. Get Source
+        // 1. Fetch teacher reference audio (custom recording first, fallback to phrase.audio)
         let comparisonSource = null;
         try {
-            const customBlob = await AudioManager.getRecording(phrase.id);
+            const voice = VoiceTransformationService.getStudentVoice();
+            const customBlob = await AudioManager.getRecording(phrase.id, voice);
             comparisonSource = customBlob || phrase.audio;
-        } catch (e) {
+        } catch {
             comparisonSource = phrase.audio;
         }
 
-        // 2. Run Waveform Analysis
-        const analysisResult = await AudioAnalysisService.analyzeAudio(comparisonSource, userBlob);
-
-        // STRICTER SCORING ADJUSTMENT (Mocking Sensitivity)
-        // If the energy profile is "weird", we cap the score to account for phonetics we can't fully check
-        if (analysisResult.pronunciation === "Volume/Stress Mismatch") {
-            if (analysisResult.score > 85) analysisResult.score = 85;
-        }
-
-        // Update Boolean Pass/Fail based on New Threshold (95%)
-        analysisResult.passed = analysisResult.score >= 95;
-
-        // 3. DEEP KNOWLEDGE INJECTION
-        if (phrase && phrase.feedback_guide) {
-            const guide = phrase.feedback_guide;
-            const definitions = guide.definitions || [];
-            const youtubeLinks = guide.youtube_links || [];
-            const tajweedRules = guide.tajweed_rules || [];
-
-            // Avoid double error messages
-            if (analysisResult.details[0]?.type !== "Error") {
-
-                // Insert "Tajweed Report"
-                analysisResult.details.unshift({
-                    type: "Tajweed Analysis",
-                    message: "Verifying specific rules:",
-                });
-
-                // Remove the generic "SuccessWaveform..." message that user disliked
-                analysisResult.details = analysisResult.details.filter(d => !d.message.includes("Waveform analysis shows"));
-
-                if (analysisResult.score < 95) {
-                    // A. Add Specific Rule Advice (If Failed)
-                    if (tajweedRules.length > 0) {
-                        const rule = tajweedRules[0];
-                        let foundDef = null;
-
-                        // Try to match rule keywords to definitions
-                        for (const def of definitions) {
-                            if (rule.toLowerCase().includes(def.term.toLowerCase().split(' ')[0])) {
-                                foundDef = def;
-                                break;
-                            }
-                        }
-
-                        analysisResult.details.push({
-                            type: "Focus Area",
-                            message: `Check your application of: ${rule}`,
-                            advice: "This is a common stumbling block.",
-                            definition: foundDef
-                        });
-                    }
-
-                    // B. Add Educational Link
-                    if (youtubeLinks.length > 0) {
-                        // Try to find relevant link first (e.g. if error is Sun Letters, find Sun Letters video)
-                        // This is a simple heuristic: just take the first one for now or random
-                        const link = youtubeLinks[0];
-                        analysisResult.details.push({
-                            type: "Resource",
-                            message: "Watch this helpful guide:",
-                            video_link: link
-                        });
-                    }
-                } else {
-                    // High Score (95+)
-                    // Logic: If score is 100, we praise specific rules. 
-                    // If 95-99, we praise Rhythm/Pacing but stay neutral on Phonetics to avoid False Positives.
-
-                    if (analysisResult.score === 100) {
-                        analysisResult.details.push({
-                            type: "Rule Check",
-                            message: "Excellent application of rules.",
-                            advice: `Mastered: ${guide.key_points ? guide.key_points.join(', ') : 'All Rules'}`
-                        });
-                    } else {
-                        analysisResult.details.push({
-                            type: "Performance",
-                            message: "Strong Rhythm and Pacing.",
-                            advice: "Your flow matches the teacher well. Keep refining the sharp letters."
-                        });
-                    }
-                }
-            }
-        }
+        // 2. Run Wav2Vec2 + MFCC/DTW + Confusion Matrix analysis
+        const analysisResult = await AudioAnalysisService.analyzeAudio(
+            comparisonSource,
+            userBlob,
+            phrase,
+            liveTranscriptHint
+        );
 
         setAnalysisStatus('done');
         if (onAnalysisComplete) {
@@ -177,7 +139,7 @@ const Recorder = ({ phrase, onAnalysisComplete }) => {
 
                     {analysisStatus === 'analyzing' && (
                         <div className="ai-feedback loading">
-                            <span className="sc-spinner">🔄</span> Analyzing Phonetics...
+                            <span className="sc-spinner">🔄</span> Analyzing Phonetics &amp; Arabic Letters...
                         </div>
                     )}
                 </div>

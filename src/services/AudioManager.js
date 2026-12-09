@@ -1,26 +1,37 @@
+import VoiceTransformationService, { VOICE_TYPES } from './VoiceTransformationService';
+import AuthService from './AuthService';
+
+function normalizeVoice(voice) {
+    if (!voice) return null;
+    const v = String(voice).toLowerCase();
+    if (v === 'brother' || v === 'male') return 'male';
+    if (v === 'sister' || v === 'female') return 'female';
+    return null;
+}
 
 export const AudioManager = {
-    // Save to Backend
-    saveRecording: async (phraseId, audioBlob) => {
+    // Save to Backend (supports voice: 'male' | 'female' | null)
+    saveRecording: async (phraseId, audioBlob, voice = null) => {
         try {
             if (!(audioBlob instanceof Blob)) {
                 throw new Error("Invalid audio data");
             }
 
+            const voiceNorm = normalizeVoice(voice);
+            const filename = voiceNorm ? `rec_${phraseId}_${voiceNorm}.wav` : `rec_${phraseId}.wav`;
+
             const formData = new FormData();
-            // Use .wav or .webm based on recorder settings, but let's assume .wav for now or handle extensions
-            // We'll append a timestamp or just overwrite. The requirement is one file per ID (permanent).
-            // Filename: rec_{id}.wav
-            const filename = `rec_${phraseId}.wav`;
             formData.append('audio', audioBlob, filename);
 
+            const token = AuthService.getToken();
             const response = await fetch('/api/save-audio', {
                 method: 'POST',
+                headers: token ? { Authorization: `Bearer ${token}` } : {},
                 body: formData
             });
 
             if (response.ok) {
-                console.log(`Saved recording for ${phraseId} to disk`);
+                console.log(`Saved recording for ${phraseId} [voice: ${voiceNorm || 'original'}]`);
                 return true;
             } else {
                 console.error("Server save failed", await response.text());
@@ -32,24 +43,29 @@ export const AudioManager = {
         }
     },
 
-    // Get URL from Backend
-    getRecording: async (phraseId) => {
+    // Check recording info including available voices
+    getRecordingDetails: async (phraseId, voice = null) => {
         try {
-            const response = await fetch(`/api/check-audio/${phraseId}`);
+            const voiceNorm = normalizeVoice(voice) || (VoiceTransformationService.getStudentVoice() === VOICE_TYPES.SISTER ? 'female' : 'male');
+            const url = `/api/check-audio/${phraseId}?voice=${voiceNorm}`;
+            const response = await fetch(url);
+            return await response.json();
+        } catch (err) {
+            console.error("Check details failed:", err);
+            return { exists: false, availableVoices: { original: false, male: false, female: false } };
+        }
+    },
+
+    // Get Audio Blob from Backend
+    getRecording: async (phraseId, voice = null) => {
+        try {
+            const voiceNorm = normalizeVoice(voice);
+            const query = voiceNorm ? `?voice=${voiceNorm}` : '';
+            const response = await fetch(`/api/check-audio/${phraseId}${query}`);
             const data = await response.json();
 
             if (data.exists && data.url) {
-                // Since we are proxying, /api/... is proxy, but the file is static in /custom_audio
-                // Wait, if I serve static files from express, I need to know the path.
-                // In server.js: app.use(express.static('public'))? 
-                // Or just use the URL returned. The URL returned by server is `/custom_audio/filename`.
-                // In Vite dev, `public` folder is served at root.
-                // So `/custom_audio/filename` should work directly from Vite dev server.
                 return fetch(data.url).then(r => r.blob());
-                // Wait, existing consumers expect a Blob?
-                // TeacherDashboard calls: const blob = await AudioManager.getRecording(id);
-                // Then: URL.createObjectURL(blob).
-                // So yes, returning a fetch(url).blob() works.
             }
             return null;
         } catch (err) {
@@ -58,10 +74,12 @@ export const AudioManager = {
         }
     },
 
-    // Check if exists
-    hasRecording: async (phraseId) => {
+    // Check if recording exists for this phrase and voice
+    hasRecording: async (phraseId, voice = null) => {
         try {
-            const response = await fetch(`/api/check-audio/${phraseId}`);
+            const voiceNorm = normalizeVoice(voice);
+            const query = voiceNorm ? `?voice=${voiceNorm}` : '';
+            const response = await fetch(`/api/check-audio/${phraseId}${query}`);
             const data = await response.json();
             return data.exists;
         } catch (err) {
@@ -70,15 +88,25 @@ export const AudioManager = {
         }
     },
 
-    deleteRecording: async (phraseId) => {
-        // We need the filename to delete. 
-        // We can optimize this by making delete take ID and server finds file.
-        // But for now, let's assume rec_{id}.wav
-        // The server needs to find it. I'll make a server endpoint that takes ID or Filename.
-        // My server endpoint was /api/delete-audio/:filename.
-        // Let's assume standard name:
-        const filename = `rec_${phraseId}.wav`;
-        await fetch(`/api/delete-audio/${filename}`, { method: 'DELETE' });
+    // Check available voices for a phrase
+    checkVoices: async (phraseId) => {
+        try {
+            const response = await fetch(`/api/check-audio/${phraseId}`);
+            const data = await response.json();
+            return data.availableVoices || { original: false, male: false, female: false };
+        } catch (err) {
+            return { original: false, male: false, female: false };
+        }
+    },
+
+    deleteRecording: async (phraseId, voice = null) => {
+        const voiceNorm = normalizeVoice(voice);
+        const filename = voiceNorm ? `rec_${phraseId}_${voiceNorm}.wav` : `rec_${phraseId}.wav`;
+        const token = AuthService.getToken();
+        await fetch(`/api/delete-audio/${filename}`, {
+            method: 'DELETE',
+            headers: token ? { Authorization: `Bearer ${token}` } : {}
+        });
     },
 
     // EXPLANATION METHODS
@@ -99,7 +127,6 @@ export const AudioManager = {
     },
 
     getAllRecordings: async () => {
-        // Fetch from API
         try {
             const res = await fetch('/api/list-audio');
             return await res.json();

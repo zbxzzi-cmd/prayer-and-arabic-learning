@@ -1,0 +1,281 @@
+/* ── AvatarCustomizerModal — Noor Essence ───────────────────────────── */
+
+.avatar-modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 16px;
+  animation: modalFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes modalFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.avatar-modal-card {
+  background: var(--color-surface, #FFFFFF);
+  border: 1px solid var(--color-outline-variant, #E2E8F0);
+  border-radius: 24px;
+  max-width: 520px;
+  width: 100%;
+  max-height: 92vh;
+  overflow-y: auto;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  padding: 24px 28px;
+  animation: modalScaleUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes modalScaleUp {
+  from { transform: scale(0.95); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+.avatar-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.studio-pill {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-primary, #047857);
+  background: color-mix(in srgb, var(--color-primary, #047857) 12%, transparent);
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+
+.avatar-modal-header h2 {
+  font-family: var(--font-headline, inherit);
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: var(--color-on-surface, #0F172A);
+  margin: 0;
+}
+
+.modal-close-btn {
+  border: none;
+  background: var(--color-surface-container, #F1F5F9);
+  color: var(--color-on-surface-variant, #64748B);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-close-btn:hover {
+  background: var(--color-surface-container-high, #E2E8F0);
+  color: var(--color-on-surface, #0F172A);
+}
+
+/* ── Live Preview Stage ─────────────────────────────────────────────── */
+.avatar-preview-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-surface-container-low, #F8FAFC);
+  border: 1px solid var(--color-outline-variant, #E2E8F0);
+  border-radius: 20px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.avatar-circle-halo {
+  padding: 4px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--color-primary, #047857), #0284C7);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--color-primary, #047857) 25%, transparent);
+  margin-bottom: 8px;
+}
+
+.preview-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-on-surface-variant, #64748B);
+}
+
+/* ── Tabs Row ───────────────────────────────────────────────────────── */
+.customizer-tabs-row {
+  display: flex;
+  gap: 6px;
+  background: var(--color-surface-container, #F1F5F9);
+  padding: 4px;
+  border-radius: 14px;
+  margin-bottom: 16px;
+  overflow-x: auto;
+}
+
+.cust-tab-btn {
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 7px 12px;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-on-surface-variant, #64748B);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.cust-tab-btn:hover {
+  color: var(--color-on-surface, #0F172A);
+}
+
+.cust-tab-btn.active {
+  background: #FFFFFF;
+  color: var(--color-primary, #047857);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+/* ── Content Panel ──────────────────────────────────────────────────── */
+.customizer-content-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 160px;
+  margin-bottom: 16px;
+}
+
+.sub-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-on-surface-variant, #64748B);
+  margin-bottom: 8px;
+}
+
+/* Color Swatches */
+.color-swatches-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.color-swatch-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+}
+
+.color-swatch-btn:hover {
+  transform: scale(1.12);
+}
+
+.color-swatch-btn.active {
+  box-shadow: 0 0 0 3px var(--color-primary, #047857), 0 4px 12px rgba(0, 0, 0, 0.2);
+  transform: scale(1.1);
+}
+
+.swatch-check {
+  font-size: 0.85rem;
+  font-weight: 900;
+}
+
+/* Option Pill Cards */
+.options-pill-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+}
+
+.option-choice-card {
+  border: 1px solid var(--color-outline-variant, #E2E8F0);
+  background: var(--color-surface-container-lowest, #FFFFFF);
+  color: var(--color-on-surface, #0F172A);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s ease;
+}
+
+.option-choice-card:hover {
+  border-color: var(--color-primary, #047857);
+}
+
+.option-choice-card.active {
+  border-color: var(--color-primary, #047857);
+  background: color-mix(in srgb, var(--color-primary, #047857) 10%, transparent);
+  color: var(--color-primary, #047857);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-primary, #047857) 18%, transparent);
+}
+
+/* ── Modal Footer ───────────────────────────────────────────────────── */
+.avatar-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-outline-variant, #E2E8F0);
+}
+
+.btn-reset-avatar {
+  background: transparent;
+  border: 1px solid var(--color-outline-variant, #CBD5E1);
+  color: var(--color-on-surface-variant, #64748B);
+  padding: 8px 16px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.btn-reset-avatar:hover {
+  background: var(--color-surface-container, #F1F5F9);
+  color: var(--color-on-surface, #0F172A);
+}
+
+.btn-save-avatar {
+  background: var(--color-primary, #047857);
+  color: #FFFFFF;
+  border: none;
+  padding: 10px 24px;
+  border-radius: 12px;
+  font-weight: 800;
+  font-size: 0.9rem;
+  cursor: pointer;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--color-primary, #047857) 30%, transparent);
+  transition: all 0.2s ease;
+}
+
+.btn-save-avatar:hover {
+  opacity: 0.95;
+  transform: translateY(-1px);
+}

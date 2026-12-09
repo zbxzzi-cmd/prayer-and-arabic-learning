@@ -8,9 +8,11 @@
         {
           "id": "takbir_1",
           "arabic": "اَللَّهُ أَكْبَر",
-          "transliteration": "Allahu Akbar",
+          "transliteration": "Ullahu Akbar",
           "translation": "Allah is Greater than anything we can imagine",
           "audio": "/audio/takbir.mp3",
+          "image": "/assets/visuals/takbir_1_hands.png",
+          "visual_description": "Hands raised to ears at the start of prayer — entering the sacred space of Salat",
           "feedback_guide": {
             "key_points": [
               "Stress on the Lam in Allah (Shaddah)",
@@ -36,7 +38,9 @@
                 "definition": "Doubling of a letter. You must emphasize and hold the 'L' sound in Allah."
               }
             ]
-          }
+          },
+          "category": "wajib",
+          "mode": "all"
         }
       ]
     },
@@ -48,7 +52,7 @@
         {
           "id": "fatiha_1",
           "arabic": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
-          "transliteration": "Bismill laher Rah manir Raheem",
+          "transliteration": "Bismil laher RaHmannir RaHeem",
           "translation": "In the name of Allah, the Most Gracious, the Most Merciful",
           "audio": "/audio/fatiha_1.mp3",
           "image": "/assets/visuals/fatiha_1_scroll.png",
@@ -85,7 +89,7 @@
               },
               {
                 "title": "Sun & Moon Letters Explained",
-                "url": "https://www.youtube.com/results?search_query=sun+and+moon+letters+tajweed"
+                "url": "https://www.youtube.com/watch?v=uae_6YcB31I"
               }
             ]
           },
@@ -93,7 +97,7 @@
             {
               "id": "fatiha_1_s1",
               "arabic": "بِسْمِ اللَّهِ",
-              "transliteration": "Bismill lahi",
+              "transliteration": "Bismil lahi",
               "translation": "In the name of Allah",
               "audio": "/audio/fatiha_1_s1.mp3",
               "feedback_guide": {
@@ -112,7 +116,7 @@
             {
               "id": "fatiha_1_s2",
               "arabic": "الرَّحْمَٰنِ الرَّحِيمِ",
-              "transliteration": "Rah manir Raheem",
+              "transliteration": "RaHmannir RaHeem",
               "translation": "The Most Gracious, the Most Merciful",
               "audio": "/audio/fatiha_1_s2.mp3",
               "feedback_guide": {
@@ -128,12 +132,14 @@
                 ]
               }
             }
-          ]
+          ],
+          "category": "wajib",
+          "mode": "all"
         },
         {
           "id": "fatiha_2",
           "arabic": "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ",
-          "transliteration": "Al hamdu lil lahi Rab bill عalameen",
+          "transliteration": "AlHamdu lil-lahi Rabil 3alameen",
           "translation": "All praise is due to Allah, Lord of the worlds",
           "audio": "/audio/fatiha_2.mp3",
           "image": "/assets/visuals/fatiha_2_hands.png",
@@ -174,23 +180,25 @@
             {
               "id": "fatiha_2_s1",
               "arabic": "الْحَمْدُ لِلَّهِ",
-              "transliteration": "Al hamdu lil lahi",
+              "transliteration": "AlHamdu lil-lahi",
               "translation": "All praise is due to Allah",
               "audio": "/audio/fatiha_2_s1.mp3"
             },
             {
               "id": "fatiha_2_s2",
               "arabic": "رَبِّ الْعَالَمِينَ",
-              "transliteration": "Rab bill عalameen",
+              "transliteration": "Rabil 3alameen",
               "translation": "Lord of the worlds",
               "audio": "/audio/fatiha_2_s2.mp3"
             }
-          ]
+          ],
+          "category": "wajib",
+          "mode": "all"
         },
         {
           "id": "fatiha_3",
           "arabic": "الرَّحْمَٰنِ الرَّحِيمِ",
-          "transliteration": "Ar Rah manir Raheem",
+          "transliteration": "Ar-raHmannir raHeem",
           "translation": "The Most Gracious, the Most Merciful",
           "audio": "/audio/fatiha_3.mp3",
           "image": "/assets/visuals/fatiha_3_heart.png",
@@ -208,23 +216,25 @@
             {
               "id": "fatiha_3_s1",
               "arabic": "الرَّحْمَٰنِ",
-              "transliteration": "Ar Rah manir",
+              "transliteration": "Ar-raHmannir",
               "translation": "The Most Gracious",
               "audio": "/audio/fatiha_3_s1.mp3"
             },
             {
               "id": "fatiha_3_s2",
               "arabic": "الرَّحِيمِ",
-              "transliteration": "Raheem",
+              "transliteration": "raHeem",
               "translation": "The Most Merciful",
               "audio": "/audio/fatiha_3_s2.mp3"
             }
-          ]
+          ],
+          "category": "wajib",
+          "mode": "all"
         },
         {
           "id": "fatiha_4",
           "arabic": "مَالِكِ يَوْمِ الدِّينِ",
-          "transliteration": "Maliki yawmid deen",
+          "transliteration": "Maliki yawmid-deen",
           "translation": "Master of the Day of Judgment",
           "audio": "/audio/fatiha_4.mp3",
           "image": "/assets/visuals/fatiha_4_crown_scales.png",
@@ -241,24 +251,26 @@
           "segments": [
             {
               "id": "fatiha_4_s1",
-              "arabic": "مَالِكِ يَوْمِ",
-              "transliteration": "Maliki yawmi",
-              "translation": "Master of the Day",
+              "arabic": "مَالِكِ",
+              "transliteration": "Maliki",
+              "translation": "Master",
               "audio": "/audio/fatiha_4_s1.mp3"
             },
             {
               "id": "fatiha_4_s2",
-              "arabic": "الدِّينِ",
-              "transliteration": "deen",
-              "translation": "of Judgment",
+              "arabic": "يَوْمِ الدِّينِ",
+              "transliteration": "yawmid-deen",
+              "translation": "of the Day of Judgment",
               "audio": "/audio/fatiha_4_s2.mp3"
             }
-          ]
+          ],
+          "category": "wajib",
+          "mode": "all"
         },
         {
           "id": "fatiha_5",
           "arabic": "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ",
-          "transliteration": "iy yaka naعbudu wa iy yaka nasta عeen",
+          "transliteration": "Iyyaka na3budu wa Iyakka nasta3een",
           "translation": "You alone we worship and You alone we ask for help",
           "audio": "/audio/fatiha_5.mp3",
           "image": "/assets/visuals/fatiha_5_sujood_help.png",
@@ -276,23 +288,25 @@
             {
               "id": "fatiha_5_s1",
               "arabic": "إِيَّاكَ نَعْبُدُ",
-              "transliteration": "iy yaka naعbudu",
+              "transliteration": "Iyyaka na3budu",
               "translation": "You alone we worship",
               "audio": "/audio/fatiha_5_s1.mp3"
             },
             {
               "id": "fatiha_5_s2",
               "arabic": "وَإِيَّاكَ نَسْتَعِينُ",
-              "transliteration": "wa iy yaka nasta عeen",
+              "transliteration": "wa Iyakka nasta3een",
               "translation": "and You alone we ask for help",
               "audio": "/audio/fatiha_5_s2.mp3"
             }
-          ]
+          ],
+          "category": "wajib",
+          "mode": "all"
         },
         {
           "id": "fatiha_6",
           "arabic": "اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ",
-          "transliteration": "Ihdinas Siratal Mustaqeem",
+          "transliteration": "Ihdinas-siratal-mustaqeem",
           "translation": "Guide us to the straight path",
           "audio": "/audio/fatiha_6.mp3",
           "image": "/assets/visuals/fatiha_6_path.png",
@@ -301,23 +315,25 @@
             {
               "id": "fatiha_6_s1",
               "arabic": "اهْدِنَا الصِّرَاطَ",
-              "transliteration": "Ihdinas Sirata",
+              "transliteration": "Ihdinas-siratal",
               "translation": "Guide us to the path",
               "audio": "/audio/fatiha_6_s1.mp3"
             },
             {
               "id": "fatiha_6_s2",
               "arabic": "الْمُسْتَقِيمَ",
-              "transliteration": "al-Mustaqeem",
+              "transliteration": "mustaqeem",
               "translation": "The Straight One",
               "audio": "/audio/fatiha_6_s2.mp3"
             }
-          ]
+          ],
+          "category": "wajib",
+          "mode": "all"
         },
         {
           "id": "fatiha_7",
           "arabic": "صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ",
-          "transliteration": "Siratal latheena an عamta عalayhim ghayril maghdubi عalayhim wa laduh leen",
+          "transliteration": "Siratal-latheena an3amta 3alayhim, ghayril maghdoobi 3alayhim walad-doll-leen",
           "translation": "The path of those You have bestowed favor upon...",
           "audio": "/audio/fatiha_7.mp3",
           "image": "/assets/visuals/fatiha_7_three_paths.png",
@@ -326,49 +342,1123 @@
             {
               "id": "fatiha_7_s1",
               "arabic": "صِرَاطَ الَّذِينَ",
-              "transliteration": "Siratal latheena",
+              "transliteration": "Siratal-latheena",
               "translation": "The path of those",
               "audio": "/audio/fatiha_7_s1.mp3"
             },
             {
               "id": "fatiha_7_s2",
               "arabic": "أَنْعَمْتَ عَلَيْهِمْ",
-              "transliteration": "an عamta عalayhim",
+              "transliteration": "an3amta 3alayhim",
               "translation": "You have bestowed favor upon",
               "audio": "/audio/fatiha_7_s2.mp3"
             },
             {
               "id": "fatiha_7_s3",
               "arabic": "غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ",
-              "transliteration": "ghayril maghdubi عalayhim",
+              "transliteration": "ghayril maghdoobi 3alayhim",
               "translation": "not of those who earned wrath",
               "audio": "/audio/fatiha_7_s3.mp3"
             },
             {
               "id": "fatiha_7_s4",
               "arabic": "وَلَا الضَّالِّينَ",
-              "transliteration": "wa laduh leen",
+              "transliteration": "walad-doll-leen",
               "translation": "nor of those who go astray",
               "audio": "/audio/fatiha_7_s4.mp3"
             }
-          ]
+          ],
+          "category": "wajib",
+          "mode": "all"
         }
       ]
     },
     {
       "id": "ikhlas",
       "title": "Surah Al-Ikhlas",
-      "phrases": []
+      "description": "The Chapter of Pure Monotheism — a declaration of Allah's absolute oneness",
+      "phrases": [
+        {
+          "id": "ikhlas_0",
+          "arabic": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+          "transliteration": "Bismil laher RaHmannir RaHeem",
+          "translation": "In the name of Allah, the Most Gracious, the Most Merciful",
+          "audio": "/audio/fatiha_1.mp3",
+          "image": "/assets/visuals/fatiha_1_scroll.png",
+          "visual_description": "Opening with the Name of Allah",
+          "category": "wajib",
+          "mode": "all"
+        },
+        {
+          "id": "ikhlas_1",
+          "arabic": "قُلْ هُوَ اللَّهُ أَحَدٌ",
+          "transliteration": "Qul huwal-law-who AHad",
+          "translation": "Say: He is Allah, the One",
+          "audio": "/audio/ikhlas_1.mp3",
+          "image": "/assets/visuals/ikhlas_1_oneness.png",
+          "visual_description": "A single radiant star against infinite darkness — the concept of absolute Oneness",
+          "feedback_guide": {
+            "key_points": [
+              "Qaf (ق) from deep back of throat",
+              "Smooth connection of 'huwal'",
+              "Tanween on Ahad (nunation sound)"
+            ],
+            "common_errors": [
+              "Pronouncing Qaf as K",
+              "Breaking 'huwal' into two separate words",
+              "Dropping the Tanween on Ahad"
+            ],
+            "tajweed_rules": [
+              "Qalqalah on Lam of Qul (slight bounce on sukoon)",
+              "Idgham — merging of certain letters",
+              "Tanween (nunation) at end of Ahad"
+            ],
+            "definitions": [
+              {
+                "term": "Qalqalah (Bouncing Sound)",
+                "definition": "When certain letters (ق ط ب ج د) have a sukoon, they produce a slight 'bounce' or echo. The Lam in 'Qul' has sukoon, but Qaf itself is a Qalqalah letter."
+              },
+              {
+                "term": "Tanween (ٌ ً ٍ)",
+                "definition": "A double vowel mark that adds an 'n' sound at the end of a word. 'Ahadun' ends with a Tanween Dhammah."
+              }
+            ],
+            "youtube_links": [
+              {
+                "title": "Pronouncing Qaf (ق) Correctly",
+                "url": "https://www.youtube.com/results?search_query=pronouncing+arabic+letter+qaf+tajweed"
+              },
+              {
+                "title": "Understanding Qalqalah",
+                "url": "https://www.youtube.com/results?search_query=qalqalah+tajweed+rule+explained"
+              }
+            ]
+          },
+          "segments": [
+            {
+              "id": "ikhlas_1_s1",
+              "arabic": "قُلْ",
+              "transliteration": "Qul",
+              "translation": "Say",
+              "audio": "/audio/ikhlas_1_s1.mp3",
+              "feedback_guide": {
+                "key_points": [
+                  "Deep Qaf from throat",
+                  "Slight Qalqalah bounce"
+                ],
+                "definitions": [
+                  {
+                    "term": "Qaf (ق)",
+                    "definition": "Produced from the deepest part of the tongue touching the back of the soft palate. Much deeper than English 'K'."
+                  }
+                ]
+              }
+            },
+            {
+              "id": "ikhlas_1_s2",
+              "arabic": "هُوَ اللَّهُ أَحَدٌ",
+              "transliteration": "huwal-law-who AHad",
+              "translation": "He is Allah, the One",
+              "audio": "/audio/ikhlas_1_s2.mp3",
+              "feedback_guide": {
+                "key_points": [
+                  "Connect huwa + Allah smoothly",
+                  "Shaddah on Lam of Allah",
+                  "End with clear Tanween"
+                ]
+              }
+            }
+          ],
+          "category": "wajib",
+          "mode": "all"
+        },
+        {
+          "id": "ikhlas_2",
+          "arabic": "اللَّهُ الصَّمَدُ",
+          "transliteration": "Allahus-Sawmudd",
+          "translation": "Allah, the Eternal Refuge (the Self-Sufficient, upon Whom all depend)",
+          "audio": "/audio/ikhlas_2.mp3",
+          "image": "/assets/visuals/ikhlas_2_mountain.png",
+          "visual_description": "An immovable mountain with all rivers flowing toward it — the concept of As-Samad",
+          "feedback_guide": {
+            "key_points": [
+              "Shaddah on Lam in Allah",
+              "Sun Letter Saad (ص) in As-Samad",
+              "Heavy Saad articulation"
+            ],
+            "common_errors": [
+              "Pronouncing Saad (ص) as regular S",
+              "Forgetting the Shaddah emphasis on Saad"
+            ],
+            "tajweed_rules": [
+              "Tafkheem (heaviness) of Saad (ص)",
+              "Sun Letter — Lam of 'Al' is silent before Saad"
+            ],
+            "definitions": [
+              {
+                "term": "Saad (ص) — Emphatic S",
+                "definition": "A 'heavy' S sound. Press the middle of your tongue against the roof of your mouth while making an S sound. It should feel full-mouthed."
+              },
+              {
+                "term": "As-Samad",
+                "definition": "The Eternal, Self-Sufficient One upon Whom all creation depends. He needs nothing; everything needs Him."
+              }
+            ]
+          },
+          "segments": [
+            {
+              "id": "ikhlas_2_s1",
+              "arabic": "اللَّهُ",
+              "transliteration": "Allahu",
+              "translation": "Allah",
+              "audio": "/audio/ikhlas_2_s1.mp3"
+            },
+            {
+              "id": "ikhlas_2_s2",
+              "arabic": "الصَّمَدُ",
+              "transliteration": "Sawmudd",
+              "translation": "The Eternal Refuge",
+              "audio": "/audio/ikhlas_2_s2.mp3",
+              "feedback_guide": {
+                "key_points": [
+                  "Heavy Saad",
+                  "Sun Letter rule — skip the L"
+                ],
+                "definitions": [
+                  {
+                    "term": "Sun Letter (Saad)",
+                    "definition": "Saad is a Sun Letter. The Lam in 'Al' becomes silent and Saad is doubled."
+                  }
+                ]
+              }
+            }
+          ],
+          "category": "wajib",
+          "mode": "all"
+        },
+        {
+          "id": "ikhlas_3",
+          "arabic": "لَمْ يَلِدْ وَلَمْ يُولَدْ",
+          "transliteration": "Lam yallid walam yulad",
+          "translation": "He neither begets nor is born",
+          "audio": "/audio/ikhlas_3.mp3",
+          "image": "/assets/visuals/ikhlas_3_infinity.png",
+          "visual_description": "An infinity symbol glowing — Allah has no beginning and no end",
+          "feedback_guide": {
+            "key_points": [
+              "Qalqalah on Dal (د) in Yalid",
+              "Qalqalah on Dal (د) in Yoolad",
+              "Smooth connection of 'wa lam'"
+            ],
+            "common_errors": [
+              "Missing the Qalqalah bounce on Dal",
+              "Making 'Yoolad' sound like 'Yoolud'",
+              "Pausing too long between the two halves"
+            ],
+            "tajweed_rules": [
+              "Qalqalah — Dal (د) has sukoon at end of both Yalid and Yoolad",
+              "Ikhfa (hiding) of Meem before Ya"
+            ],
+            "definitions": [
+              {
+                "term": "Qalqalah on Dal (د)",
+                "definition": "Dal is one of the 5 Qalqalah letters. When it has sukoon (no vowel), give it a slight bounce — don't just stop dead."
+              }
+            ]
+          },
+          "segments": [
+            {
+              "id": "ikhlas_3_s1",
+              "arabic": "لَمْ يَلِدْ",
+              "transliteration": "Lam yallid",
+              "translation": "He does not beget",
+              "audio": "/audio/ikhlas_3_s1.mp3"
+            },
+            {
+              "id": "ikhlas_3_s2",
+              "arabic": "وَلَمْ يُولَدْ",
+              "transliteration": "walam yulad",
+              "translation": "nor is He born",
+              "audio": "/audio/ikhlas_3_s2.mp3"
+            }
+          ],
+          "category": "wajib",
+          "mode": "all"
+        },
+        {
+          "id": "ikhlas_4",
+          "arabic": "وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ",
+          "transliteration": "Walam yakun lahu kufuwan aHad",
+          "translation": "And there is none comparable to Him",
+          "audio": "/audio/ikhlas_4.mp3",
+          "image": "/assets/visuals/ikhlas_4_unique.png",
+          "visual_description": "A single unique gemstone unlike any other — nothing is comparable to Allah",
+          "feedback_guide": {
+            "key_points": [
+              "Idgham of Nun into Lam (yakul-lahu)",
+              "Tanween on Kufuwan",
+              "End with Tanween on Ahad"
+            ],
+            "common_errors": [
+              "Pronouncing the Nun in Yakun explicitly",
+              "Dropping the Tanween on Kufuwan",
+              "Rushing the final Ahad"
+            ],
+            "tajweed_rules": [
+              "Idgham (merging) — Nun Sakinah merges into Lam",
+              "Tanween with Fatha on Kufuwan (produces 'an' sound)"
+            ],
+            "definitions": [
+              {
+                "term": "Idgham (Merging)",
+                "definition": "When Nun Sakinah or Tanween is followed by certain letters (including Lam), the Nun sound merges into the next letter. 'Yakun lahu' becomes 'Yakul-lahu'."
+              },
+              {
+                "term": "Kufuwan (كُفُوًا)",
+                "definition": "Means 'comparable' or 'equivalent'. Nothing in all of creation is like Allah in any way."
+              }
+            ]
+          },
+          "segments": [
+            {
+              "id": "ikhlas_4_s1",
+              "arabic": "وَلَمْ يَكُن لَّهُ",
+              "transliteration": "Walam yakun lahu",
+              "translation": "And there is not for Him",
+              "audio": "/audio/ikhlas_4_s1.mp3",
+              "feedback_guide": {
+                "key_points": [
+                  "Idgham — merge Nun into Lam"
+                ],
+                "definitions": [
+                  {
+                    "term": "Idgham of Nun into Lam",
+                    "definition": "The Nun at the end of Yakun merges completely into the Lam of Lahu. Say 'Yakul-lahu' not 'Yakun lahu'."
+                  }
+                ]
+              }
+            },
+            {
+              "id": "ikhlas_4_s2",
+              "arabic": "كُفُوًا أَحَدٌ",
+              "transliteration": "kufuwan aHad",
+              "translation": "any equivalent",
+              "audio": "/audio/ikhlas_4_s2.mp3"
+            }
+          ],
+          "category": "wajib",
+          "mode": "all"
+        }
+      ]
     },
     {
       "id": "ruku",
       "title": "Rukoo",
-      "phrases": []
+      "description": "The bowing position — glorifying Allah's greatness with humility",
+      "phrases": [
+        {
+          "id": "ruku_simple_1",
+          "mode": "simple",
+          "category": "wajib",
+          "arabic": "سُبْحَانَ اللَّهِ (×٣)",
+          "transliteration": "Subhanallah (3 times)",
+          "translation": "Glory be to Allah (recited 3 times with stillness — minimal obligatory bowing dhikr)",
+          "audio": "/audio/ruku_simple_1.mp3",
+          "image": "/assets/visuals/ruku_1_bow.png",
+          "visual_description": "A person bowing deeply with stillness, glorifying Allah with the essential dhikr",
+          "feedback_guide": {
+            "key_points": [
+              "Recited at least 3 times while completely still in Rukoo",
+              "Clear Ha (ح) from the middle of the throat",
+              "Heavy Lam in the divine name Allah"
+            ],
+            "common_errors": [
+              "Moving or beginning to rise before finishing all 3 recitations",
+              "Softening the Ha into a weak English 'h'",
+              "Rushing through the three repetitions"
+            ],
+            "tajweed_rules": [
+              "Tarqiq (lightness) on Ba and Noon of Subhana",
+              "Tafkheem (heaviness) on Lam of Allah"
+            ],
+            "definitions": [
+              {
+                "term": "Essential Bowing Dhikr",
+                "definition": "In Shia Ithna Ashari fiqh, reciting 'Subhanallah' 3 times while motionless fulfills the obligatory requirement of bowing."
+              }
+            ],
+            "youtube_links": [
+              {
+                "title": "Essential Dhikr in Rukoo Explained",
+                "url": "https://www.youtube.com/results?search_query=shia+prayer+rukoo+dhikr+subhanallah"
+              }
+            ]
+          },
+          "segments": [
+            {
+              "id": "ruku_simple_1_s1",
+              "arabic": "سُبْحَانَ",
+              "transliteration": "Subhana",
+              "translation": "Glory be to",
+              "audio": "/audio/ruku_simple_1_s1.mp3"
+            },
+            {
+              "id": "ruku_simple_1_s2",
+              "arabic": "اللَّهِ",
+              "transliteration": "Allah",
+              "translation": "Allah",
+              "audio": "/audio/ruku_simple_1_s2.mp3"
+            }
+          ]
+        },
+        {
+          "id": "ruku_1",
+          "arabic": "سُبْحَانَ رَبِّيَ الْعَظِيمِ وَبِحَمْدِهِ",
+          "transliteration": "Subhana Rabbiyal Adheem wa bihamdih",
+          "translation": "Glory be to my Lord, the Great, and praise be to Him",
+          "audio": "/audio/ruku_1.mp3",
+          "image": "/assets/visuals/ruku_1_bow.png",
+          "visual_description": "A person bowing deeply with light emanating from their heart — submission before Allah's greatness",
+          "feedback_guide": {
+            "key_points": [
+              "Smooth 'Sub-haa-na' with clear Ha (ح)",
+              "Shaddah on Ba in Rabbi (رَبِّي)",
+              "Heavy Dhaal (ظ) in Adheem",
+              "This dhikr is recited 3 times in Rukoo"
+            ],
+            "common_errors": [
+              "Using soft H instead of Ha (ح) in Subhana",
+              "Missing the Shaddah doubling on Ba",
+              "Pronouncing Adheem with a regular 'th' instead of heavy Dhaal (ظ)",
+              "Rushing — each recitation should be deliberate"
+            ],
+            "tajweed_rules": [
+              "Tafkheem (heaviness) on Dhaal (ظ) in Adheem",
+              "Moon Letter — Ayn (ع) keeps the 'Al' clear",
+              "Madd (elongation) on the 'ee' in Adheem"
+            ],
+            "definitions": [
+              {
+                "term": "Subhana (سُبْحَانَ)",
+                "definition": "Means 'Glory be to' or 'Far exalted is.' It declares that Allah is free from any imperfection."
+              },
+              {
+                "term": "Al-Adheem (الْعَظِيمِ)",
+                "definition": "The Great, The Magnificent. One of Allah's Beautiful Names, indicating His supreme greatness beyond comprehension."
+              },
+              {
+                "term": "Dhaal (ظ) — Emphatic Th",
+                "definition": "Place the tip of your tongue between your teeth (like English 'th') but make it heavy and full-mouthed. Very different from regular 'th'."
+              }
+            ],
+            "youtube_links": [
+              {
+                "title": "How to Perform Rukoo Correctly",
+                "url": "https://www.youtube.com/results?search_query=how+to+perform+ruku+shia+prayer"
+              },
+              {
+                "title": "Pronouncing Dhaal (ظ) vs Thaa (ث)",
+                "url": "https://www.youtube.com/results?search_query=arabic+letter+dhaa+vs+thaa+pronunciation"
+              }
+            ]
+          },
+          "segments": [
+            {
+              "id": "ruku_1_s1",
+              "arabic": "سُبْحَانَ رَبِّيَ",
+              "transliteration": "Subhana Rabbiya",
+              "translation": "Glory be to my Lord",
+              "audio": "/audio/ruku_1_s1.mp3",
+              "feedback_guide": {
+                "key_points": [
+                  "Clear Ha (ح) in Subhana",
+                  "Double the Ba in Rabbi"
+                ],
+                "definitions": [
+                  {
+                    "term": "Ha (ح)",
+                    "definition": "A breathy sound from the middle of the throat. Not the same as English 'H' — it requires more throat constriction."
+                  }
+                ]
+              }
+            },
+            {
+              "id": "ruku_1_s2",
+              "arabic": "الْعَظِيمِ",
+              "transliteration": "al-Adheem",
+              "translation": "the Great",
+              "audio": "/audio/ruku_1_s2.mp3",
+              "feedback_guide": {
+                "key_points": [
+                  "Moon Letter — pronounce the 'Al' clearly",
+                  "Heavy Dhaal (ظ)",
+                  "Elongate the 'ee' sound (Madd)"
+                ]
+              }
+            },
+            {
+              "id": "ruku_1_s3",
+              "arabic": "وَبِحَمْدِهِ",
+              "transliteration": "wa bihamdih",
+              "translation": "and praise be to Him",
+              "audio": "/audio/ruku_1_s3.mp3",
+              "feedback_guide": {
+                "key_points": [
+                  "Connect 'wa bi' smoothly",
+                  "Clear Ha (ح) in hamd"
+                ]
+              }
+            }
+          ],
+          "mode": "full",
+          "category": "wajib"
+        },
+        {
+          "id": "ruku_salawat",
+          "mode": "full",
+          "category": "mustahab",
+          "arabic": "اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ وَآلِ مُحَمَّدٍ",
+          "transliteration": "Allahumma salli 'ala Muhammadin wa Aali Muhammad",
+          "translation": "O Allah, send blessings upon Muhammad and the family of Muhammad (Mustahab following bowing dhikr)",
+          "audio": "/audio/salawat.mp3",
+          "image": "/assets/visuals/ruku_1_bow.png",
+          "visual_description": "Divine light and peace showered upon the Holy Prophet and his purified progeny",
+          "feedback_guide": {
+            "key_points": [
+              "Recited immediately after the Tasbeeh in Rukoo",
+              "Clear Meem and Lam with Shaddah in Salli",
+              "Deep throat Ha in Muhammad"
+            ],
+            "common_errors": [
+              "Separating 'Aal' from 'Muhammad'",
+              "Rushing the Salawat before rising"
+            ],
+            "tajweed_rules": [
+              "Shaddah emphasis on Lam of Salli",
+              "Clear articulation of Ayn in 'ala"
+            ],
+            "definitions": [
+              {
+                "term": "Salawat in Bowing",
+                "definition": "It is highly recommended (Mustahab) to recite Salawat on the Prophet and his family after the Tasbeeh in both Rukoo and Sujood."
+              }
+            ]
+          },
+          "segments": [
+            {
+              "id": "ruku_salawat_s1",
+              "arabic": "اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ",
+              "transliteration": "Allahumma salli 'ala Muhammad",
+              "translation": "O Allah, bless Muhammad",
+              "audio": "/audio/salawat_s1.mp3"
+            },
+            {
+              "id": "ruku_salawat_s2",
+              "arabic": "وَآلِ مُحَمَّدٍ",
+              "transliteration": "wa Aali Muhammad",
+              "translation": "and the Family of Muhammad",
+              "audio": "/audio/salawat_s2.mp3"
+            }
+          ]
+        },
+        {
+          "id": "ruku_2",
+          "arabic": "سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ",
+          "transliteration": "Sami Allahu liman hamidah",
+          "translation": "Allah hears the one who praises Him",
+          "audio": "/audio/ruku_2.mp3",
+          "image": "/assets/visuals/ruku_2_rising.png",
+          "visual_description": "A person rising from bowing, hands at sides, standing tall — Allah hears every praise",
+          "feedback_guide": {
+            "key_points": [
+              "Said while rising from Rukoo",
+              "Shaddah on Lam in Allah",
+              "Clear Ha (ح) in Hamidah",
+              "Smooth flow — one continuous phrase"
+            ],
+            "common_errors": [
+              "Breaking between 'Sami' and 'Allahu'",
+              "Using soft H in Hamidah",
+              "Starting to say it before beginning to rise"
+            ],
+            "tajweed_rules": [
+              "Ikhfa (hiding) — Nun Sakinah before Ha in 'man hamidah'",
+              "Lam of Allah with Tafkheem (heavy) after Fatha"
+            ],
+            "definitions": [
+              {
+                "term": "Sami'a (سَمِعَ)",
+                "definition": "He heard / He hears. Allah's hearing is perfect and encompasses all things."
+              },
+              {
+                "term": "Ikhfa (Hiding)",
+                "definition": "When Nun Sakinah or Tanween comes before certain letters (like Ha ح), the Nun is 'hidden' — pronounced softly through the nose, not fully articulated."
+              }
+            ]
+          },
+          "segments": [
+            {
+              "id": "ruku_2_s1",
+              "arabic": "سَمِعَ اللَّهُ",
+              "transliteration": "Sami Allahu",
+              "translation": "Allah hears",
+              "audio": "/audio/ruku_2_s1.mp3"
+            },
+            {
+              "id": "ruku_2_s2",
+              "arabic": "لِمَنْ حَمِدَهُ",
+              "transliteration": "liman hamidah",
+              "translation": "the one who praises Him",
+              "audio": "/audio/ruku_2_s2.mp3",
+              "feedback_guide": {
+                "key_points": [
+                  "Ikhfa on Nun before Ha",
+                  "Clear Ha (ح)"
+                ],
+                "definitions": [
+                  {
+                    "term": "Hamidah (حَمِدَهُ)",
+                    "definition": "Praised Him. From the same root as 'Hamd' (praise) and 'Muhammad' (the praised one)."
+                  }
+                ]
+              }
+            }
+          ],
+          "mode": "full",
+          "category": "mustahab"
+        },
+        {
+          "id": "ruku_3",
+          "arabic": "اللَّهُ أَكْبَر",
+          "transliteration": "Ullahu Akbar",
+          "translation": "Allah is the Greatest",
+          "audio": "/audio/ruku_3.mp3",
+          "image": "/assets/visuals/ruku_3_transition.png",
+          "visual_description": "Hands raised to ears before bowing — the Takbir that transitions into Rukoo",
+          "feedback_guide": {
+            "key_points": [
+              "Said while going into Rukoo (hands raised to ears)",
+              "Same pronunciation as the opening Takbir",
+              "Shaddah on Lam in Allah",
+              "Sharp K in Akbar, heavy Ra at end"
+            ],
+            "common_errors": [
+              "Saying it too quickly",
+              "Softening the K sound",
+              "Starting to bow before completing the phrase"
+            ],
+            "tajweed_rules": [
+              "Tafkheem on Lam of Allah (heavy after Fatha/Dhamma)",
+              "Ra in Akbar is heavy (Tafkheem)"
+            ],
+            "definitions": [
+              {
+                "term": "Takbir (تَكْبِير)",
+                "definition": "The act of saying 'Allahu Akbar.' It marks every transition in prayer — standing to bowing, bowing to standing, standing to prostrating."
+              }
+            ]
+          },
+          "segments": [
+            {
+              "id": "ruku_3_s1",
+              "arabic": "اللَّهُ",
+              "transliteration": "Allahu",
+              "translation": "Allah",
+              "audio": "/audio/ruku_3_s1.mp3"
+            },
+            {
+              "id": "ruku_3_s2",
+              "arabic": "أَكْبَر",
+              "transliteration": "Akbar",
+              "translation": "is the Greatest",
+              "audio": "/audio/ruku_3_s2.mp3"
+            }
+          ],
+          "mode": "all",
+          "category": "mustahab"
+        }
+      ]
     },
     {
       "id": "sujood",
       "title": "Sujood",
-      "phrases": []
+      "description": "The prostration — the closest a servant is to Allah, glorifying His supreme exaltedness",
+      "phrases": [
+        {
+          "id": "sujood_simple_1",
+          "mode": "simple",
+          "category": "wajib",
+          "arabic": "سُبْحَانَ اللَّهِ (×٣)",
+          "transliteration": "Subhanallah (3 times)",
+          "translation": "Glory be to Allah (recited 3 times with forehead on turbah — minimal obligatory prostration dhikr)",
+          "audio": "/audio/sujood_simple_1.mp3",
+          "image": "/assets/visuals/sujood_1_prostrate.png",
+          "visual_description": "A servant prostrating on the clean earth with complete tranquility, saying Subhanallah three times",
+          "feedback_guide": {
+            "key_points": [
+              "Recited at least 3 times while completely still with forehead on the Turbah",
+              "Clear Ha (ح) in Subhana",
+              "Steady, calm rhythm"
+            ],
+            "common_errors": [
+              "Lifting the forehead before the 3rd repetition is finished",
+              "Mumbling without audible articulation"
+            ],
+            "tajweed_rules": [
+              "Tarqiq on Subhana",
+              "Tafkheem on Allah"
+            ],
+            "definitions": [
+              {
+                "term": "Minimal Prostration Dhikr",
+                "definition": "In Shia Ithna Ashari fiqh, reciting 'Subhanallah' 3 times while completely motionless in prostration fulfills the obligatory requirement."
+              }
+            ]
+          },
+          "segments": [
+            {
+              "id": "sujood_simple_1_s1",
+              "arabic": "سُبْحَانَ",
+              "transliteration": "Subhana",
+              "translation": "Glory be to",
+              "audio": "/audio/sujood_simple_1_s1.mp3"
+            },
+            {
+              "id": "sujood_simple_1_s2",
+              "arabic": "اللَّهِ",
+              "transliteration": "Allah",
+              "translation": "Allah",
+              "audio": "/audio/sujood_simple_1_s2.mp3"
+            }
+          ]
+        },
+        {
+          "id": "sujood_1",
+          "arabic": "سُبْحَانَ رَبِّيَ الْأَعْلَىٰ وَبِحَمْدِهِ",
+          "transliteration": "Subhana Rabbiyal A'la wa bihamdih",
+          "translation": "Glory be to my Lord, the Most High, and praise be to Him",
+          "audio": "/audio/sujood_1.mp3",
+          "image": "/assets/visuals/sujood_1_prostrate.png",
+          "visual_description": "A person in full prostration with forehead touching the ground — the ultimate act of submission",
+          "feedback_guide": {
+            "key_points": [
+              "Smooth 'Sub-haa-na' with clear Ha (ح)",
+              "Shaddah on Ba in Rabbi (رَبِّي)",
+              "Ayn (ع) sound in A'la",
+              "This dhikr is recited 3 times in each Sajdah"
+            ],
+            "common_errors": [
+              "Skipping the Ayn (ع) in A'la — saying 'Ala' instead of 'A'la'",
+              "Missing the Shaddah doubling on Ba in Rabbi",
+              "Using soft H instead of Ha (ح) in Subhana",
+              "Mumbling into the prayer mat — enunciate clearly even while prostrating"
+            ],
+            "tajweed_rules": [
+              "Ayn (ع) must be articulated from the middle of the throat",
+              "Moon Letter — Hamza (أ) keeps the 'Al' in Al-A'la clear",
+              "Madd Lazim on the Alif-Maqsurah (ى) at end of A'la"
+            ],
+            "definitions": [
+              {
+                "term": "Al-A'la (الْأَعْلَىٰ)",
+                "definition": "The Most High, The Supreme. One of Allah's Beautiful Names. He is exalted above all creation in every way."
+              },
+              {
+                "term": "Sujood (سُجُود)",
+                "definition": "Prostration — placing forehead, nose, palms, knees, and toes on the ground. The Prophet ﷺ said: 'The closest a servant is to his Lord is when he is in prostration.'"
+              },
+              {
+                "term": "Ayn (ع)",
+                "definition": "A deep throat sound with no English equivalent. Constrict the middle of your throat while voicing — it should feel like a gentle squeeze."
+              }
+            ],
+            "youtube_links": [
+              {
+                "title": "How to Perform Sujood Correctly",
+                "url": "https://www.youtube.com/results?search_query=how+to+perform+sujood+prostration+shia+prayer"
+              },
+              {
+                "title": "Mastering the Ayn (ع) Sound",
+                "url": "https://www.youtube.com/results?search_query=pronouncing+arabic+ayn+correctly"
+              }
+            ]
+          },
+          "segments": [
+            {
+              "id": "sujood_1_s1",
+              "arabic": "سُبْحَانَ رَبِّيَ",
+              "transliteration": "Subhana Rabbiya",
+              "translation": "Glory be to my Lord",
+              "audio": "/audio/sujood_1_s1.mp3",
+              "feedback_guide": {
+                "key_points": [
+                  "Clear Ha (ح) in Subhana",
+                  "Double the Ba in Rabbi"
+                ],
+                "definitions": [
+                  {
+                    "term": "Subhana (سُبْحَانَ)",
+                    "definition": "Declaring Allah's perfection and freedom from any flaw. Same word used in Rukoo, but here paired with Al-A'la instead of Al-Adheem."
+                  }
+                ]
+              }
+            },
+            {
+              "id": "sujood_1_s2",
+              "arabic": "الْأَعْلَىٰ",
+              "transliteration": "al-A'la",
+              "translation": "the Most High",
+              "audio": "/audio/sujood_1_s2.mp3",
+              "feedback_guide": {
+                "key_points": [
+                  "Pronounce the Ayn (ع) clearly",
+                  "Moon Letter — say the 'Al' fully"
+                ],
+                "definitions": [
+                  {
+                    "term": "Alif Maqsurah (ى)",
+                    "definition": "The final letter in A'la looks like Ya but is pronounced as a long 'aa' sound. Hold it gently."
+                  }
+                ]
+              }
+            },
+            {
+              "id": "sujood_1_s3",
+              "arabic": "وَبِحَمْدِهِ",
+              "transliteration": "wa bihamdih",
+              "translation": "and praise be to Him",
+              "audio": "/audio/sujood_1_s3.mp3",
+              "feedback_guide": {
+                "key_points": [
+                  "Connect 'wa bi' smoothly",
+                  "Clear Ha (ح) in hamd"
+                ]
+              }
+            }
+          ],
+          "mode": "full",
+          "category": "wajib"
+        },
+        {
+          "id": "sujood_salawat",
+          "mode": "full",
+          "category": "mustahab",
+          "arabic": "اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ وَآلِ مُحَمَّدٍ",
+          "transliteration": "Allahumma salli 'ala Muhammadin wa Aali Muhammad",
+          "translation": "O Allah, send blessings upon Muhammad and the family of Muhammad (Mustahab following prostration dhikr)",
+          "audio": "/audio/salawat.mp3",
+          "image": "/assets/visuals/sujood_1_prostrate.png",
+          "visual_description": "Prostration illuminated by the light of divine blessings upon the Holy Prophet and his Ahlulbayt",
+          "feedback_guide": {
+            "key_points": [
+              "Said before rising from the Sajdah",
+              "Pronounce each word with serenity"
+            ],
+            "definitions": [
+              {
+                "term": "Salawat in Sujood",
+                "definition": "The Prophet (s) stated that no supplication reaches the heavens unless accompanied by Salawat upon him and his holy household."
+              }
+            ]
+          },
+          "segments": [
+            {
+              "id": "sujood_salawat_s1",
+              "arabic": "اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ",
+              "transliteration": "Allahumma salli 'ala Muhammad",
+              "translation": "O Allah, bless Muhammad",
+              "audio": "/audio/salawat_s1.mp3"
+            },
+            {
+              "id": "sujood_salawat_s2",
+              "arabic": "وَآلِ مُحَمَّدٍ",
+              "transliteration": "wa Aali Muhammad",
+              "translation": "and the Family of Muhammad",
+              "audio": "/audio/salawat_s2.mp3"
+            }
+          ]
+        },
+        {
+          "id": "sujood_2",
+          "arabic": "أَسْتَغْفِرُ اللَّهَ رَبِّي وَأَتُوبُ إِلَيْهِ",
+          "transliteration": "Astaghfirullaha Rabbi wa atoobu ilayh",
+          "translation": "I seek forgiveness from Allah, my Lord, and I repent to Him",
+          "audio": "/audio/sujood_2.mp3",
+          "image": "/assets/visuals/sujood_2_between.png",
+          "visual_description": "A person sitting between two prostrations, hands on thighs, in quiet reflection",
+          "feedback_guide": {
+            "key_points": [
+              "Said while sitting between the two Sajdahs",
+              "Ghayn (غ) — a gargling sound from the throat",
+              "Shaddah on Ba in Rabbi",
+              "Smooth connection through the entire phrase"
+            ],
+            "common_errors": [
+              "Pronouncing Ghayn (غ) as regular G",
+              "Breaking the phrase into too many pauses",
+              "Rushing through — this is a moment of sincere repentance"
+            ],
+            "tajweed_rules": [
+              "Ghayn (غ) is a heavy letter — always Tafkheem",
+              "Shaddah emphasis on Ba in Rabbi",
+              "Madd on 'oo' in Atoobu"
+            ],
+            "definitions": [
+              {
+                "term": "Istighfar (اسْتِغْفَار)",
+                "definition": "Seeking forgiveness from Allah. 'Astaghfirullah' literally means 'I seek Allah's forgiveness.' It is one of the most beloved phrases to Allah."
+              },
+              {
+                "term": "Tawbah (تَوْبَة)",
+                "definition": "Repentance — turning back to Allah. 'Atoobu ilayh' means 'I turn back to Him.' It implies a sincere commitment to change."
+              },
+              {
+                "term": "Ghayn (غ)",
+                "definition": "A voiced, deep throat sound — like gargling gently. It comes from the same area as Kha (خ) but with voice added."
+              }
+            ],
+            "youtube_links": [
+              {
+                "title": "Pronouncing Ghayn (غ) Correctly",
+                "url": "https://www.youtube.com/results?search_query=pronouncing+arabic+letter+ghayn+correctly"
+              }
+            ]
+          },
+          "segments": [
+            {
+              "id": "sujood_2_s1",
+              "arabic": "أَسْتَغْفِرُ اللَّهَ",
+              "transliteration": "Astaghfirullaha",
+              "translation": "I seek forgiveness from Allah",
+              "audio": "/audio/sujood_2_s1.mp3",
+              "feedback_guide": {
+                "key_points": [
+                  "Ghayn (غ) from deep throat",
+                  "Connect smoothly to Allah"
+                ],
+                "definitions": [
+                  {
+                    "term": "Ghayn (غ)",
+                    "definition": "Produced by raising the back of the tongue to the soft palate while voicing. Like a soft gargle."
+                  }
+                ]
+              }
+            },
+            {
+              "id": "sujood_2_s2",
+              "arabic": "رَبِّي وَأَتُوبُ إِلَيْهِ",
+              "transliteration": "Rabbi wa atoobu ilayh",
+              "translation": "my Lord, and I repent to Him",
+              "audio": "/audio/sujood_2_s2.mp3",
+              "feedback_guide": {
+                "key_points": [
+                  "Shaddah on Ba in Rabbi",
+                  "Elongate the 'oo' in Atoobu"
+                ]
+              }
+            }
+          ],
+          "mode": "full",
+          "category": "mustahab"
+        },
+        {
+          "id": "sujood_3",
+          "arabic": "اللَّهُ أَكْبَر",
+          "transliteration": "Ullahu Akbar",
+          "translation": "Allah is the Greatest",
+          "audio": "/audio/sujood_3.mp3",
+          "image": "/assets/visuals/sujood_3_down.png",
+          "visual_description": "A person transitioning from standing to prostration — the Takbir before Sujood",
+          "feedback_guide": {
+            "key_points": [
+              "Said while going down into Sujood",
+              "Same pronunciation as every Takbir in prayer",
+              "Shaddah on Lam in Allah",
+              "Complete the phrase before your forehead touches the ground"
+            ],
+            "common_errors": [
+              "Rushing the phrase while descending",
+              "Softening the K in Akbar",
+              "Swallowing the end of Akbar"
+            ],
+            "tajweed_rules": [
+              "Tafkheem on Lam of Allah (heavy after Fatha/Dhamma)",
+              "Ra in Akbar is heavy (Tafkheem)",
+              "Qalqalah on Ba (slight bounce when stopping)"
+            ],
+            "definitions": [
+              {
+                "term": "Intiqal Takbir",
+                "definition": "The Takbir said during transitions in prayer. Each movement between positions is marked by 'Allahu Akbar' — a constant reminder of Allah's greatness."
+              }
+            ]
+          },
+          "segments": [
+            {
+              "id": "sujood_3_s1",
+              "arabic": "اللَّهُ",
+              "transliteration": "Allahu",
+              "translation": "Allah",
+              "audio": "/audio/sujood_3_s1.mp3"
+            },
+            {
+              "id": "sujood_3_s2",
+              "arabic": "أَكْبَر",
+              "transliteration": "Akbar",
+              "translation": "is the Greatest",
+              "audio": "/audio/sujood_3_s2.mp3"
+            }
+          ],
+          "mode": "all",
+          "category": "mustahab"
+        }
+      ]
+    },
+    {
+      "id": "tasbihat",
+      "title": "Tasbeehat (Rak'ah 3 & 4)",
+      "description": "The recitation for the 3rd and 4th units of prayer — choose between Surah Al-Fatiha (once) or Tasbeehat Al-Arba'ah (1x or 3x)",
+      "phrases": [
+        {
+          "id": "tasbihat_fatiha",
+          "mode": "simple",
+          "category": "wajib",
+          "arabic": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ... (سُورَةُ الْفَاتِحَة)",
+          "transliteration": "Surat Al-Fatiha (Once in a whisper)",
+          "translation": "Reciting Surah Al-Fatiha once in a whisper fulfills the obligatory recitation of Rak'ah 3 & 4",
+          "audio": "/audio/fatiha_1.mp3",
+          "image": "/assets/visuals/fatiha_1_scroll.png",
+          "visual_description": "Standing quietly in the 3rd or 4th unit reciting Al-Fatiha in a low whisper",
+          "feedback_guide": {
+            "key_points": [
+              "Must be recited in a quiet whisper (Ikhfat) in Rak'ah 3 & 4",
+              "No second Surah is recited in the 3rd or 4th Rak'ah"
+            ],
+            "definitions": [
+              {
+                "term": "Ikhfat (Whispering)",
+                "definition": "In the 3rd and 4th Rak'ah of Dhuhr, Asr, Maghrib, and Isha, the recitation must be in a quiet whisper."
+              }
+            ]
+          },
+          "segments": [
+            {
+              "id": "tasbihat_fatiha_s1",
+              "arabic": "سُورَةُ الْفَاتِحَة",
+              "transliteration": "Surat Al-Fatiha",
+              "translation": "The Opening Chapter",
+              "audio": "/audio/fatiha_1.mp3"
+            }
+          ]
+        },
+        {
+          "id": "tasbihat_1x",
+          "mode": "full",
+          "category": "wajib",
+          "arabic": "سُبْحَانَ اللَّهِ وَالْحَمْدُ لِلَّهِ وَلَا إِلَٰهَ إِلَّا اللَّهُ وَاللَّهُ أَكْبَرُ",
+          "transliteration": "Subhanallahi wal-hamdu lillahi wa la ilaha illallahu wallahu Akbar",
+          "translation": "Glory be to Allah, all praise is due to Allah, there is no god but Allah, and Allah is the Greatest",
+          "audio": "/audio/tasbihat_1.mp3",
+          "image": "/assets/visuals/tasbihat_light.png",
+          "visual_description": "Four celestial lights symbolizing the four glorifications of the Almighty",
+          "feedback_guide": {
+            "key_points": [
+              "Four essential phrases in one continuous breath",
+              "Recited in a low whisper (Ikhfat)",
+              "Once is the minimal obligation; 3 times is highly recommended"
+            ],
+            "common_errors": [
+              "Reciting out loud instead of whispering",
+              "Mixing up the order of the four phrases"
+            ],
+            "tajweed_rules": [
+              "Smooth connection between words",
+              "Clear Lam in Allah",
+              "Sharp K in Akbar"
+            ],
+            "definitions": [
+              {
+                "term": "Tasbeehat Al-Arba'ah",
+                "definition": "The 'Four Glorifications' combine Tasbeeh (Glory), Tahmeed (Praise), Tahleel (Oneness), and Takbir (Greatness)."
+              }
+            ]
+          },
+          "segments": [
+            {
+              "id": "tasbihat_1x_s1",
+              "arabic": "سُبْحَانَ اللَّهِ وَالْحَمْدُ لِلَّهِ",
+              "transliteration": "Subhanallahi wal-hamdu lillahi",
+              "translation": "Glory be to Allah, and all praise is to Allah",
+              "audio": "/audio/tasbihat_1x_s1.mp3"
+            },
+            {
+              "id": "tasbihat_1x_s2",
+              "arabic": "وَلَا إِلَٰهَ إِلَّا اللَّهُ وَاللَّهُ أَكْبَرُ",
+              "transliteration": "wa la ilaha illallahu wallahu Akbar",
+              "translation": "and there is no god but Allah, and Allah is the Greatest",
+              "audio": "/audio/tasbihat_1x_s2.mp3"
+            }
+          ]
+        },
+        {
+          "id": "tasbihat_3x",
+          "mode": "full",
+          "category": "mustahab",
+          "arabic": "سُبْحَانَ اللَّهِ وَالْحَمْدُ لِلَّهِ وَلَا إِلَٰهَ إِلَّا اللَّهُ وَاللَّهُ أَكْبَرُ (×٣)",
+          "transliteration": "Tasbeehat Al-Arba'ah (3 times)",
+          "translation": "The complete recommended 3-times recitation of the Four Glorifications",
+          "audio": "/audio/tasbihat_3x.mp3",
+          "image": "/assets/visuals/tasbihat_light.png",
+          "visual_description": "Three cycles of the four glorifications, filling the heart with tranquility",
+          "feedback_guide": {
+            "key_points": [
+              "Recited 3 times consecutively in Rak'ah 3 and Rak'ah 4",
+              "Keep the pace steady and reverent"
+            ],
+            "definitions": [
+              {
+                "term": "Triple Tasbeehat",
+                "definition": "Reciting the Tasbeehat 3 times is the Sunnah of the Prophet (s) and the Ahlulbayt (a.s.) for optimal spiritual reward."
+              }
+            ]
+          },
+          "segments": [
+            {
+              "id": "tasbihat_3x_s1",
+              "arabic": "سُبْحَانَ اللَّهِ وَالْحَمْدُ لِلَّهِ وَلَا إِلَٰهَ إِلَّا اللَّهُ وَاللَّهُ أَكْبَرُ",
+              "transliteration": "First cycle",
+              "translation": "Cycle 1 of 3",
+              "audio": "/audio/tasbihat_1x_s1.mp3"
+            }
+          ]
+        },
+        {
+          "id": "tasbihat_istighfar",
+          "mode": "full",
+          "category": "mustahab",
+          "arabic": "أَسْتَغْفِرُ اللَّهَ رَبِّي وَأَتُوبُ إِلَيْهِ",
+          "transliteration": "Astaghfirullaha Rabbi wa atoobu ilayh",
+          "translation": "I seek forgiveness from Allah, my Lord, and I repent to Him (Mustahab after Tasbeehat)",
+          "audio": "/audio/sujood_2.mp3",
+          "image": "/assets/visuals/ruku_2_rising.png",
+          "visual_description": "A humble plea for forgiveness following the praise of the Almighty",
+          "feedback_guide": {
+            "key_points": [
+              "Said before descending into bowing in Rak'ah 3 and 4",
+              "Ghayn throat articulation"
+            ]
+          },
+          "segments": [
+            {
+              "id": "tasbihat_istighfar_s1",
+              "arabic": "أَسْتَغْفِرُ اللَّهَ رَبِّي وَأَتُوبُ إِلَيْهِ",
+              "transliteration": "Astaghfirullaha Rabbi wa atoobu ilayh",
+              "translation": "I seek forgiveness from Allah and repent to Him",
+              "audio": "/audio/sujood_2.mp3"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
