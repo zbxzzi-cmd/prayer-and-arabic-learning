@@ -24,3 +24,9 @@
 - Before marking any feature milestone complete, verify both `npx vite build` (zero errors) and check the live app in the built-in browser for zero console errors and a clean mobile layout.
 - After verification passes, automatically stage, commit with a clear plain-English message, and push all changes to our connected GitHub repository so no work is ever lost.
 - Also remind the user to update `PROJECT_STATUS.md` and start a fresh Antigravity chat before beginning the next major feature.
+- **Shortcut & Skill Coach:** During your short planning step before editing files, proactively tell me if an Antigravity shortcut or saved skill would give a better result—and give me the exact slash command to type:
+  - Suggest `/grill-me` before building a brand-new or open-ended feature.
+  - Suggest `/browser` after UI changes so you can test `localhost:5173` like a real user.
+  - Suggest `/compact` if our chat is getting long, and `/learn` right after I correct a recurring mistake.
+  - Suggest `/run-workflow` for repeating the exact same job across many items, or `/swarm` ONLY for large multi-part Phase 2/3 builds (always warning me about 5-hour quota impact before using `/swarm` or `/goal`).
+  - Suggest installing/using a relevant skill from `FUTURE_ROADMAP.md` Section 4 (e.g., `webapp-testing`, `emil-design-eng`, `threejs-skills`, `hyperframes`, `watch`) only when the current task actually needs it.
