@@ -145,3 +145,88 @@
 ### 3.4 — Screen-Recorded & Motion-Graphic Video Explanations with Letter Circling (After Wrong Answers)
 
 > instead of having an audio explanation After the student gets it wrong. , I'll either have a screen recording or this short motion graphic video The I will do a voice over over that I will upload so that the explanation can actually circle the letters and stuff like that While I'm explaining it, for example, if I'm talking about joining two letters when there's a hamzat wasl, or to recognize the shadda, or to recognize the sun and moon letters, I can actually circle them when I'm talking to them so students know what I'm referring to and they don't feel like they're lost.
+
+---
+
+## Section 4: Complete AI Production Toolkit, Animation Architecture & Workflow Archive (Preserved for Phase 1 Polish, Phase 2 & Phase 3)
+
+### 4.1 Antigravity Superpowers, Commands & Engineering Playbooks (Vaibhav Sisinty + Logan Kilpatrick + Spec-Driven Dev + REA)
+- **Quota-Safe Command Guide on Gemini 4 Hydrogen (5-Hour Student Plan):**
+  - Default to **single-agent mode** for Phase 1 to protect the 5-hour quota; use **Knowledge Work** layout (Settings -> General) for non-coder view, **Voice Mode**, and **Remote Control** (`anti-gravity.google.com`) when helpful.
+  - `/learn`: Save any repeated correction or style as a permanent reusable skill.
+  - `/compact`: Compress long chats without losing decisions or touching files.
+  - `/btw`: Ask side questions (or fork a side thread) while a long build runs.
+  - `/grill-me`: Have Antigravity interview you one question at a time to produce locked `GEMINI.md` + `SPEC.md` files before coding big features.
+  - `/browser`: Main agent opens `localhost:5173`, clicks buttons, and catches UI/console bugs like a real user. (*Gotcha:* Swarm helper workers cannot open `/browser`—only the main agent can.)
+  - `/swarm` & `/run-workflow`: Save for big Phase 2/3 builds (always use `workspace: "share"` + separate worker folders + retire the swarm and back up `./Backup/r01/` before surgical polish in one chat).
+  - `/goal`: Loops with **no iteration cap** until every deliverable passes—keep strictly scoped to one small task on the student quota.
+- **Vaibhav's 5 Core Habits + Logan's Score-and-Fix Loop:**
+  1. Spell out exact "done" criteria + output folder; 2. Require visual/browser self-checks; 3. Give swarm workers separate folders; 4. Route simple repeat work cleanly; 5. Fix bugs via screenshots or **30-second voice-over screen recordings** (`watch` skill).
+  - **Score-and-Fix Loop:** On big features or games, prompt: *"Score this out of 100 against top apps in its category, list what costs the most points, fix the top 3, and re-score until the score stops climbing."*
+  - **Pixel-by-Pixel Reference Fixing:** Attach a target UI/art reference and have Antigravity compare live screenshots side-by-side against the reference until framing and colors match.
+- **Spec-Driven Development (EARS Format):** For major new features, store 1-page specs in `/specs/[feature].md` with Outcome, In Scope, **Out of Scope**, Constraints, Prior Decisions, `WHEN [trigger], the system SHALL [response]` rules, and pass/fail Acceptance Criteria.
+- **Google Stitch + REA (UI & Interactive 3D Patterns):**
+  - **Google Stitch** (free UI screen designer): Design studio-grade mobile screens and connect via Stitch MCP (`https://stitch.googleapis.com/mcp`) or **Export -> `.zip`** (HTML + Tailwind) directly into Antigravity.
+  - **REA — Reverse Engineer Anything** (`https://github.com/morluto/rea`, free/open-source): Study real UX layouts, spacing, and loading/empty/error states before building.
+  - **Interactive 3D Textbook Pattern:** Turn structured manuals (Wudu, Salat postures, Shia Fiqh scenarios) into browser 3D step-by-step guides where users spin models, pull apart layers, and tap labeled parts.
+- **Free Antigravity Skills to Install On Demand:**
+  - *Phase 1 Polish:* `webapp-testing` (`npx skills add https://github.com/anthropics/skills --skill webapp-testing`) and Emil Kowalski's UI motion skill `emil-design-eng` (`npx skills@latest add emilkowalski/skills --skill emil-design-eng`).
+  - *Phase 2 Video & 3D:* `watch` (`github.com/oxbshw/watch-skill`), `rea-video` (`github.com/JuneYaooo/rea-video`), `shot-director` (`github.com/AustinZ21/cinematic-skills`), `threejs-skills` (`npx skills add cloudai-x/threejs-skills`), `studio-3d-webgl-craft` (stylized toon 3D dioramas), and `hyperframes` (`npx skills add https://github.com/heygen-com/hyperframes --skill hyperframes`).
+- **Free Local Helper CLIs:** `Node.js` (v22+), `FFmpeg` + `FFprobe`, `Python 3` (`uv`), `yt-dlp`, `Playwright`, `edge-tts` (`uv tool install edge-tts`), and `Kokoro` (free local TTS + auto-trim dead air >150ms).
+- **Vaibhav's 7-Step No-Timeline Video & 3D Pipeline (Phase 2):**
+  1. Study 2–4 reference videos (`watch` + `rea-video`) -> write a measured Style Bible.
+  2. Lock a visual 4x4 storyboard (`storyboard_preview.jpg`) via `/plan` or `/grill-me` before building.
+  3. Generate 4K textures, cutouts, or pop-up parallax layers via Nano Banana.
+  4. Lock a single shared geometry/material contract (`src/contract.js` or `contracts/scene_spec.py`) first; enforce deterministic `window.__setTime(t)` clocks (no `Math.random()`), **100% local offline Three.js bundling** (never external CDNs), and automatic **WebGL2 fallback**.
+  5. Build Draft 1 via `/swarm`, verify visually + `npx hyperframes check`, back up `./Backup/r01/`, retire the swarm, and polish in one chat.
+  6. *Blender Cycles Render Speed Hack:* Run single-agent (never swarm on one GPU) with smart keyframes, lower samples + `OpenImageDenoise`, and FFmpeg Lanczos upscaling.
+  7. Save finished looks as reusable skills via `/learn`.
+
+### 4.2 Dan Kieft's Step-by-Step Filmmaking & Animation System (Adapted to $0 No-Higgsfield Stack)
+- **Prompting Brains (Use in Gemini / Dedicated Gem — NOT inside `GEMINI.md`):**
+  - `Film-Director-Brain.md`: 3-step pipeline — (1) Story -> `script.html`, (2) Neutral-grey Facial Lock -> 3-panel Character Sheet -> 3/4 Location Plates, (3) Locked Shot Prompts (`@tag` definitions -> Scene context -> Technical block -> CUTs -> RULES; positive color names only; exhaustive POV body-part exclusions; explicit non-reaction guards).
+  - `Image Prompt Engineer v3`: 60–140 word cinematic prose prompts, Anti-Bokeh deep-focus stack for realism, and model routing (Nano Banana Pro for multi-subject/text vs. Nano Banana 2 for fast close-ups/realism).
+  - `cartoon-master-style` + 4 Supporting Skills: Master visual style guide + character sheets (3-panel G-panel), empty location plates, prop sheets, and animation prompts.
+- **Step-by-Step Asset & Consistency Rules (Preserved Exact Techniques):**
+  - *Face Lock First:* Generate dead-on facial close-up on flat **18% neutral grey** with shadow-free clinical light (never white, which overexposes; frame neck-up when needed to avoid false content flags).
+  - *Character, Location & Prop Anchors:* Build 3-panel turnaround sheets from the locked face; generate empty **3/4 angle** location plates (never flat head-on) + **Schematic Spatial Maps (`map_[location]`)** to lock geography; create **State Variants** (e.g., `hero_wet`) as image edits rather than asking video AI to improvise; shoot prop sheets front + top-down on 18% grey.
+  - *4 Core Animation Methods:* (1) **Start & End Frame** transitions, (2) **Scene Continuation** (using the last frame/screenshot as the next clip's start frame), (3) **6-Panel Storyboard Method** (generate 6-panel grid first, animate from it), and (4) **The Restyle Method** (restyle one base sheet into Pixar 3D, Studio Ghibli, 90s Cel Anime, Arcane, Spider-Verse, or Claymation).
+  - *Blender 3D Camera Reference Method:* Build rough low-poly 3D scenes & exact camera paths in free Blender (or via Blender MCP), screenshot angles to restyle into anchors via Nano Banana, and feed the rough Blender MP4 into video AI so complex camera moves (like First-Person Sajdah -> Grave -> Barzakh -> Day of Judgment) never drift.
+  - *Voice Consistency Trick:* Record or generate 5-second **black-screen MP4** voice samples (not MP3) as `@Video1`/`@Video2` voice anchors (also notes `fish.audio` as a voice option).
+  - *Draft-First & Model Selection:* Always test cheap Draft Mode first and pick the right model per style (e.g., Kling 3.0 for simple shots, Minimax for 2D motion graphics/anime) using Dan's free selector (`https://ai-video-model-selector.vercel.app/`).
+  - *AI Video Editing & UI Sound Design:* Auto-trim dead space/breaths leaving ~1 frame between cuts; generate B-cam/C-cam angles from A-roll; and write **frame-by-frame synchronized UI sound design prompts** (crisp clicks, silky swishes, rounded pops, zero music) for clean app animations.
+- **Dan's 3 Free Custom Tools + Style Explorer (Saved Links):**
+  - `https://aicameracontrol.com/` — 100% free interactive 3D staging room (WASD/mouse, Bird's-Eye, FOV lens, 1–2 poseable subjects) for exact Wudu, Salat, and Fiqh Scenario camera angles without Blender.
+  - `https://aicameramovements.com/` — 100% free visual library of 46 camera movements across 7 categories (First-Person View, Crane Down, Infinite Zoom, Pass-Through, Orbit) with copyable prompts.
+  - `https://ai-world-builder-nine.vercel.app/` — Interactive "living storybook" UX blueprint (inspiration for our Pre-Journey Prayer Overview; run the actual workflow for $0 in Gemini using `Film-Director-Brain.md`).
+  - `https://cartoon-prompts.vercel.app/` — 100% free library of 35 paired animation styles + 3-panel G-panel templates.
+
+### 4.3 Complete Free & Student AI Tool Directory (Zero-Higgsfield Stack)
+- **Free Chinese & Open Image Generators / Upscalers / Layer Tools:**
+  - `https://perchance.org/ai-text-to-image-generator` — Free, unlimited, no-signup text-to-image brainstorming.
+  - **Nano Banana** (via Google AI Pro Student Plan / Antigravity) — Primary hero illustrations, textures, and layer cutouts.
+  - **Hugging Face Spaces** (`https://huggingface.co/spaces`) — Free browser-hosted open models: `MiniMax-H3-Image` (multi-image editing), `Ideogram 4.6`, `Krea 2 Turbo`, `Omni Image Editor`, `Kandinsky ImageSR 2.0` (1-step super-resolution upscaler replacing Magnific AI), `Ming Image Layer Decomposition Studio` (peels flat art into RGBA layers for 3D parallax), and `Unlimited SVG`.
+- **Free AI Video Generators & Directories:**
+  - **Google Flow (Veo 3.1 Lite)** — 50 free daily credits on Google account for short cinematic clips.
+  - **Hugging Face Video Spaces** (`https://huggingface.co/spaces`): `Wan2.2 14B Fast`, `Wan 2.2 Studio · AI Scene Planner` (image-to-video + audio), `MiniMax-H3 Turbo Fusion`, `pi-H3`, and `CodecOPSD H3 Ref2VA` (reference-to-video with audio).
+  - **Additional Free Video/Web/Audio Tools:** `https://digen.ai/`, **Kling** (free credits for start/end frame animation), **Google Vids** (`https://docs.google.com/videos/u/0/`), **`https://theresanaiforthat.com/`** & **`https://theresanaiforthat.com/@taaft/video-generator/?ref=header`** (AI directory with free image/video filters), **Ronin Editor** (`https://ronineditor.com/` — free local AI video editor for Phase 3 Arabic lessons), **Fuzz Puppy** (`https://www.fuzzpuppy.com/` — free background music remover for AI videos), and **Jade M's local Qwen 4 (`Ollama`/`Atomic Chat`/`llama.cpp` 16GB setup) + `Crimson` faceless-short skill** (for $0 offline short-form reels).
+- **Free 3D Web Design Inspiration (Viktor Oddy Workflow):**
+  - `https://motionsites.ai/` (free animated 3D hero prompts like *3D Character Studio* & *Retrofuturist* for cursor-tracking web experiences) and `https://getdesign.ai/` (design inspiration).
+
+### 4.4 Male ("Brother") Voice Production Workflow
+- **Tool:** **Google AI Studio Speech Playground** (`https://aistudio.google.com/generate-speech`) running **Gemini 3.8 Flash TTS** (Single-Speaker mode, WAV download) — NOT Google Flow.
+- **Method:** Use the Voice Library (Arabic/English) or Voice Design to define a permanent calm, warm male teacher voice; keep delivery cues in style instructions (never inside the script box).
+- **Shia Prayer & Tajweed Guardrail:** Ready directly for English explainers, spiritual reflections, Wudu/Fiqh walkthroughs, and Prayer Companion audio. For Quranic verses and Wajib Arabic Adhkar, always provide 100% fully vowelized Arabic (full Tashkeel) and audit every clip by ear for Makharij (`ح` vs `هـ`, `ع` vs `أ`, Madd, Hamzatul Wasl), keeping Teacher Dashboard / human Qari audio as backup wherever AI flattens Tajweed.
+
+### 4.5 3-Layer Mobile Animation Architecture & Mission-Aligned Gamification (Jason Lee Workflows — Adapted for React 19 PWA)
+- **Stay on React 19 + Vite 7 PWA** (no need for Claude Code, React Native, or Expo right now; all 3 layers run smoothly on mobile Safari/Chrome):
+  1. **Layer 1 — UI Micro-Motion & Physics ($0 forever):** Pure code (CSS/Motion springs guided by `emil-design-eng` + Browser Gyroscope API) for wiggling next-step buttons, fluid progress meters, and phone-tilt responsiveness.
+  2. **Layer 2 — Dynamic Theme-Aware Celebrations ($0 forever, zero watermark):** Download free **Lottie JSON (`.json`)** files from `https://lottiefiles.com/free-animations` into `public/animations/` without manually recoloring them on the site. Build a reusable `<ThemedLottie />` React wrapper that reads our active CSS theme variables (supporting **all preset themes AND user-created custom themes**) and dynamically swaps the JSON's RGB color arrays at runtime so every sparkle, checkmark, and confetti burst matches the user's exact theme.
+  3. **Layer 3 — Interactive Mascot & Growing World (Phase 2/3):** **Rive CLI** + `@rive-app/react-canvas` (MIT runtime; free local CLI builds; $9/mo annual tier only needed at public launch to remove Rive splash screen) so interactive characters stay tiny, crisp at any size, and respond to touch/cursor instead of bloating the PWA with dozens of heavy AI videos.
+- **Preserved Mission-Aligned Gamification Concepts (Phase 2 & 3):**
+  - **"Unroll Your Prayer Mat" Interactive Onboarding:** New reverts pick woven Prayer Mat (*Sajjadah*) colors, tap 3 times to unroll it with themed Lottie sparkles, and gently place a *Turbah* on top.
+  - **Phone-Tilt Serene Courtyard Welcome Screen:** Crisp SVG lantern or Prayer Mat gently floating over rippling water/starlight driven by the phone's gyroscope + touch ripples.
+  - **The "Lantern of Noor" & Growing Masjid Courtyard Sanctuary:** Completing the 5 daily prayers (Fajr, Dhuhr, Asr, Maghrib, Isha) fills a glowing Lantern of *Noor* with rising light particles; mastering prayer levels and streaks gently blooms a peaceful Masjid Courtyard Sanctuary unlocked with Hasanat (strictly warm and encouraging — never punishing or guilt-tripping if a prayer is missed).
+
+### 4.6 Grounded Shia Scholarly Library Workflow ("Mode Maker" from Inkling Kit — Phase 3)
+- Use `yt-dlp` caption extraction + structured episode notes + strict quote-provenance rules (quote only exact lines with source/timestamp, mark unverified details `[check]`, never invent Hadith or speak as a scholar) to organize teachings from Al-Islam.org, Sheikh Panahian, Sheikh Habib al-Kadhimi, Ayatollah Misbah Yazdi (*Ascension to Infinity*), Sheikh Mohammad Shomali, and Sayyid Muhammad Baqir Qazwini for the Prayer Companion and Treasure Chests.
