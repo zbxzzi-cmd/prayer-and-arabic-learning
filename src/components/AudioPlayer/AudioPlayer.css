@@ -118,3 +118,19 @@
     0%, 100% { opacity: 0.5; }
     50%       { opacity: 1; }
 }
+
+@media (max-width: 520px) {
+    .audio-player {
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 10px 12px;
+        box-sizing: border-box;
+    }
+    .play-btn {
+        width: 40px;
+        height: 40px;
+    }
+    .progress-bar-container {
+        min-width: 90px;
+    }
+}

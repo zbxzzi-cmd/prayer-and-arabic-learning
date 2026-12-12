@@ -201,14 +201,14 @@
 /* Grid Layout */
 .lab-grid {
     display: grid;
-    grid-template-columns: 7fr 5fr;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     gap: 32px;
     align-items: start;
 }
 
 @media (max-width: 1024px) {
     .lab-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
@@ -216,6 +216,8 @@
     display: flex;
     flex-direction: column;
     gap: 32px;
+    min-width: 0;
+    max-width: 100%;
 }
 
 /* Cards Shared Styles */
@@ -224,6 +226,9 @@
     border-radius: var(--radius-2xl);
     padding: 32px;
     box-shadow: var(--shadow-premium);
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
 }
 
 .card-border {
@@ -232,6 +237,9 @@
     padding: 40px;
     border: 1px solid var(--color-outline);
     text-align: center;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
 }
 
 /* Master Audio Section */
@@ -804,4 +812,52 @@
     font-family: var(--font-arabic);
     font-size: 1.05rem;
     color: var(--color-primary);
+}
+
+/* ── Mobile Responsive Fit (<= 640px / 390px iPhone) ── */
+@media (max-width: 640px) {
+    .pronunciation-lab {
+        overflow-x: hidden;
+    }
+    .lab-header {
+        margin-bottom: 24px;
+    }
+    .lab-header h1 {
+        font-size: 1.75rem;
+    }
+    .lab-header .subtitle {
+        font-size: 0.95rem;
+    }
+    .lab-grid,
+    .left-column,
+    .right-column {
+        gap: 20px;
+    }
+    .card-shadow,
+    .card-border,
+    .ai-feedback-card,
+    .ai-feedback-placeholder {
+        padding: 18px 14px;
+    }
+    .master-player-inner {
+        padding: 16px 12px;
+        gap: 16px;
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+    .card-header {
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 14px;
+    }
+    .player-top .arabic-text {
+        font-size: 1.65rem;
+        line-height: 1.75;
+        overflow-wrap: anywhere;
+    }
+    .breakdown-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+    }
 }
