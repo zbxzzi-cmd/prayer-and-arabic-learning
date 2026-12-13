@@ -19,12 +19,16 @@ app.use(express.json());
 // Public Directory for Custom Audio & Data
 const PUBLIC_DIR = path.join(__dirname, '../public');
 const CUSTOM_AUDIO_DIR = path.join(PUBLIC_DIR, 'custom_audio');
+const DEV_SAMPLES_DIR = path.join(PUBLIC_DIR, 'dev_samples');
 const DATA_DIR = path.join(__dirname, '../src/data');
 const PROGRESS_FILE = path.join(__dirname, 'progress_store.json');
 
-// Ensure directory exists
+// Ensure directories exist
 if (!fs.existsSync(CUSTOM_AUDIO_DIR)) {
     fs.mkdirSync(CUSTOM_AUDIO_DIR, { recursive: true });
+}
+if (!fs.existsSync(DEV_SAMPLES_DIR)) {
+    fs.mkdirSync(DEV_SAMPLES_DIR, { recursive: true });
 }
 
 // Multer Storage Configuration
@@ -40,6 +44,32 @@ const storage = multer.diskStorage({
 });
 
 const upload = multer({ storage });
+
+const GOLDEN_SLOTS = new Set([
+    'perfect',
+    'wrong_al_pause',
+    'wrong_h',
+    'both_h_al_wrong',
+    'fatiha_7_clean',
+    'fatiha_7_wrong_harakat',
+    'fatiha_7_short_madd',
+    'fatiha_5_clean',
+    'fatiha_5_dropped_shaddah',
+    'ruku_clean',
+    'ruku_wrong',
+]);
+const devSampleStorage = multer.diskStorage({
+    destination: (req, file, cb) => cb(null, DEV_SAMPLES_DIR),
+    filename: (req, file, cb) => cb(null, `${req.params.slot}.wav`),
+});
+const devSampleUpload = multer({ storage: devSampleStorage });
+
+function validateGoldenSlot(req, res, next) {
+    if (!GOLDEN_SLOTS.has(req.params.slot)) {
+        return res.status(400).json({ error: 'Invalid golden test slot.' });
+    }
+    next();
+}
 
 // API Endpoints
 
@@ -182,6 +212,47 @@ app.post('/api/auth/reset-password', AuthController.resetPassword);
 app.get('/api/auth/me', AuthController.me);
 app.put('/api/auth/update-profile', AuthController.updateProfile);
 app.post('/api/auth/logout', AuthController.logout);
+
+// 8. Superadmin Golden Audio Test Suite Endpoints
+app.get('/api/dev-samples', AuthController.requireSuperAdmin, (req, res) => {
+    const result = {};
+    for (const slot of GOLDEN_SLOTS) {
+        const filepath = path.join(DEV_SAMPLES_DIR, `${slot}.wav`);
+        if (fs.existsSync(filepath)) {
+            const stat = fs.statSync(filepath);
+            result[slot] = {
+                exists: true,
+                size: stat.size,
+                updatedAt: stat.mtime.toISOString(),
+                url: `/api/dev-samples/${slot}/audio`,
+            };
+        } else {
+            result[slot] = { exists: false };
+        }
+    }
+    res.json(result);
+});
+
+app.post('/api/dev-samples/:slot', AuthController.requireSuperAdmin, validateGoldenSlot, devSampleUpload.single('audio'), (req, res) => {
+    if (!req.file) {
+        return res.status(400).json({ error: 'No audio file uploaded.' });
+    }
+    res.json({
+        success: true,
+        slot: req.params.slot,
+        size: req.file.size,
+        url: `/api/dev-samples/${req.params.slot}/audio`,
+    });
+});
+
+app.get('/api/dev-samples/:slot/audio', AuthController.requireSuperAdmin, validateGoldenSlot, (req, res) => {
+    const filepath = path.join(DEV_SAMPLES_DIR, `${req.params.slot}.wav`);
+    if (!fs.existsSync(filepath)) {
+        return res.status(404).json({ error: 'Sample not found' });
+    }
+    res.setHeader('Cache-Control', 'no-store');
+    res.sendFile(filepath);
+});
 
 app.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);

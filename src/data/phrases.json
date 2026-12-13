@@ -51,6 +51,7 @@
       "phrases": [
         {
           "id": "fatiha_1",
+          "needsWav2VecCrossCheck": true,
           "arabic": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
           "transliteration": "Bismil laher RaHmannir RaHeem",
           "translation": "In the name of Allah, the Most Gracious, the Most Merciful",
@@ -115,6 +116,7 @@
             },
             {
               "id": "fatiha_1_s2",
+              "needsWav2VecCrossCheck": true,
               "arabic": "الرَّحْمَٰنِ الرَّحِيمِ",
               "transliteration": "RaHmannir RaHeem",
               "translation": "The Most Gracious, the Most Merciful",
@@ -138,6 +140,7 @@
         },
         {
           "id": "fatiha_2",
+          "needsWav2VecCrossCheck": true,
           "arabic": "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ",
           "transliteration": "AlHamdu lil-lahi Rabil 3alameen",
           "translation": "All praise is due to Allah, Lord of the worlds",
@@ -179,6 +182,7 @@
           "segments": [
             {
               "id": "fatiha_2_s1",
+              "needsWav2VecCrossCheck": true,
               "arabic": "الْحَمْدُ لِلَّهِ",
               "transliteration": "AlHamdu lil-lahi",
               "translation": "All praise is due to Allah",
@@ -197,6 +201,7 @@
         },
         {
           "id": "fatiha_3",
+          "needsWav2VecCrossCheck": true,
           "arabic": "الرَّحْمَٰنِ الرَّحِيمِ",
           "transliteration": "Ar-raHmannir raHeem",
           "translation": "The Most Gracious, the Most Merciful",
@@ -215,6 +220,7 @@
           "segments": [
             {
               "id": "fatiha_3_s1",
+              "needsWav2VecCrossCheck": true,
               "arabic": "الرَّحْمَٰنِ",
               "transliteration": "Ar-raHmannir",
               "translation": "The Most Gracious",
@@ -222,6 +228,7 @@
             },
             {
               "id": "fatiha_3_s2",
+              "needsWav2VecCrossCheck": true,
               "arabic": "الرَّحِيمِ",
               "transliteration": "raHeem",
               "translation": "The Most Merciful",
@@ -380,6 +387,7 @@
       "phrases": [
         {
           "id": "ikhlas_0",
+          "needsWav2VecCrossCheck": true,
           "arabic": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
           "transliteration": "Bismil laher RaHmannir RaHeem",
           "translation": "In the name of Allah, the Most Gracious, the Most Merciful",

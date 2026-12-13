@@ -7,6 +7,7 @@ import ProgressService from '../../services/ProgressService';
 import PrayerModeService, { PRAYER_MODES, RAK3_OPTIONS } from '../../services/PrayerModeService';
 import VoiceTransformationService, { VOICE_TYPES } from '../../services/VoiceTransformationService';
 import AuthService from '../../services/AuthService';
+import { AudioAnalysisService } from '../../services/AudioAnalysisService';
 import { getPhraseWords, splitTranslitShaddah } from '../../utils/phraseBreakdown';
 import './LearningView.css';
 
@@ -221,8 +222,20 @@ const FeedbackCard = ({ feedback, phraseId, onNext, onRetry }) => {
                     <span className="halo-text">{feedback.score}%</span>
                 </div>
                 <div className="feedback-summary">
-                    <h4>{feedback.passed ? "Masha'Allah! Excellent" : "Tajweed & Phonetic Analysis"}</h4>
-                    <p>{feedback.passed ? "You mastered this verse with proper pronunciation." : "Here is exact feedback on what to adjust:"}</p>
+                    <h4>
+                        {feedback.score >= 90
+                            ? "Masha'Allah — Beautifully Recited!"
+                            : feedback.passed
+                            ? "Masha'Allah — Clear & Valid!"
+                            : "Great Effort — You're So Close!"}
+                    </h4>
+                    <p>
+                        {feedback.score >= 90
+                            ? "Near-native polish — your Arabic letters, vowels, and flow shine."
+                            : feedback.passed
+                            ? "Your prayer recitation is clear and valid! Take a calm look below if you'd like to polish any detail."
+                            : "You're doing wonderfully — every practice attempt strengthens your prayer! Let's polish a quick detail together:"}
+                    </p>
                 </div>
             </div>
 
@@ -240,7 +253,11 @@ const FeedbackCard = ({ feedback, phraseId, onNext, onRetry }) => {
                     <div key={idx} className="improvement-item">
                         <div className="icon-box">
                             <span className="material-symbols-outlined">
-                                {item.video_link ? 'ondemand_video' : item.type.toLowerCase().includes('sun') || item.type.toLowerCase().includes('wasl') ? 'record_voice_over' : 'school'}
+                                {item.video_link && !item.video_link.isOptionalOnlineBonus
+                                    ? 'ondemand_video'
+                                    : item.type.toLowerCase().includes('sun') || item.type.toLowerCase().includes('wasl')
+                                    ? 'record_voice_over'
+                                    : 'school'}
                             </span>
                         </div>
                         <div className="improvement-text-content">
@@ -255,7 +272,11 @@ const FeedbackCard = ({ feedback, phraseId, onNext, onRetry }) => {
                                     className="video-lesson-btn"
                                 >
                                     <span className="material-symbols-outlined">play_circle</span>
-                                    <span>Watch Video Lesson: {item.video_link.title}</span>
+                                    <span>
+                                        {item.video_link.isOptionalOnlineBonus
+                                            ? item.video_link.title
+                                            : `Watch Video Lesson: ${item.video_link.title}`}
+                                    </span>
                                 </a>
                             )}
                         </div>
@@ -273,10 +294,35 @@ const FeedbackCard = ({ feedback, phraseId, onNext, onRetry }) => {
             </div>
 
             {AuthService.isSuperAdmin() && (
-                <div style={{ marginTop: '14px', padding: '10px 12px', borderRadius: '10px', background: 'var(--color-surface-container-low)', fontSize: '0.78rem', color: 'var(--color-on-surface-variant)' }}>
-                    <strong>Debug:</strong> Engine: <code>{feedback.analysisEngine || 'unknown'}</code>
-                    {feedback.rawTranscript ? <> | Heard: <span dir="rtl">{feedback.rawTranscript}</span></> : null}
-                    {feedback.debug?.workerError ? <> | Worker note: <code>{feedback.debug.workerError}</code></> : null}
+                <div style={{ marginTop: '14px', padding: '10px 12px', borderRadius: '10px', background: 'var(--color-surface-container-low)', fontSize: '0.78rem', color: 'var(--color-on-surface-variant)', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                    <div>
+                        <strong>Debug ({feedback.analysisEngine || 'unknown'}):</strong>{' '}
+                        <code>
+                            tajweed-v2: {feedback.debug?.tajweedScore ?? 'N/A'}% | W2V2: {feedback.debug?.wav2vec2Score ?? 'N/A'}% | MFCC: {feedback.debug?.mfccScore ?? 'N/A'}% | Final: {feedback.debug?.finalScore ?? feedback.score}%
+                        </code>
+                    </div>
+                    <div>
+                        <strong>Timing:</strong>{' '}
+                        <code>{feedback.debug?.rawDurationMs ?? '?'}ms &rarr; {feedback.debug?.trimmedDurationMs ?? '?'}ms</code> |{' '}
+                        <strong>Max mid-pause:</strong> <code>{feedback.debug?.maxMidPauseMs ?? feedback.debug?.maxPauseMs ?? 0}ms</code>
+                    </div>
+                    <div>
+                        <strong>Student Heard (tajweed-v2):</strong> <span dir="rtl">{feedback.debug?.studentHeard || feedback.rawTranscript || '(none)'}</span>
+                    </div>
+                    {feedback.debug?.wav2vecHeard && (
+                        <div>
+                            <strong>Wav2Vec2 Cross-Check:</strong> <span dir="rtl">{feedback.debug.wav2vecHeard}</span>
+                        </div>
+                    )}
+                    {feedback.debug?.detectedSwaps?.length > 0 && (
+                        <div>
+                            <strong>Swaps:</strong>{' '}
+                            <code>{feedback.debug.detectedSwaps.map(s => `${s.expected}→${s.actual}`).join(', ')}</code>
+                        </div>
+                    )}
+                    {feedback.debug?.workerError && (
+                        <div><strong>Worker note:</strong> <code>{feedback.debug.workerError}</code></div>
+                    )}
                 </div>
             )}
         </div>
@@ -345,7 +391,24 @@ const LearningView = ({ section, onComplete }) => {
     }
 
     const currentPhrase = phrases[unlockedIndex] || phrases[0];
+    const isThreeTimesDhikr = Boolean(
+        currentPhrase &&
+        (['ruku_simple_1', 'sujood_simple_1', 'tasbihat_3x'].includes(currentPhrase.id) ||
+            /×٣|3 times/i.test(`${currentPhrase.arabic || ''} ${currentPhrase.transliteration || ''}`))
+    );
     const progressPercent = Math.round(((unlockedIndex + (isSectionFinished ? 1 : 0)) / phrases.length) * 100);
+
+    useEffect(() => {
+        if (!currentPhrase?.needsWav2VecCrossCheck) {
+            AudioAnalysisService.unloadWav2Vec2Worker();
+        }
+    }, [currentPhrase?.id, currentPhrase?.needsWav2VecCrossCheck]);
+
+    useEffect(() => {
+        return () => {
+            AudioAnalysisService.unloadWav2Vec2Worker();
+        };
+    }, []);
 
     const handleAudioEnd = (id) => {
         setListenCounts(prev => ({ ...prev, [id]: (prev[id] || 0) + 1 }));
@@ -357,8 +420,6 @@ const LearningView = ({ section, onComplete }) => {
             // Award Hasanat for mastering phrase
             ProgressionManager.addHasanat(25, 'learn_phrase');
             ProgressService.markPhraseComplete(section.id, currentPhrase.id);
-        } else {
-            setTimeout(() => setListenCounts(prev => ({ ...prev, [currentPhrase.id]: 0 })), 500);
         }
     };
 
@@ -596,6 +657,23 @@ const LearningView = ({ section, onComplete }) => {
 
                                         <div className="record-control-group">
                                             <p className="control-label">Record</p>
+                                            {isThreeTimesDhikr && (
+                                                <div
+                                                    style={{
+                                                        marginBottom: '8px',
+                                                        padding: '8px 10px',
+                                                        borderRadius: '10px',
+                                                        background: 'color-mix(in srgb, var(--color-secondary) 10%, #fff)',
+                                                        border: '1px solid color-mix(in srgb, var(--color-secondary) 28%, transparent)',
+                                                        fontSize: '0.8rem',
+                                                        lineHeight: '1.4',
+                                                        color: 'var(--color-on-surface)',
+                                                    }}
+                                                    role="note"
+                                                >
+                                                    Recite once clearly here so we can check your Arabic — remember to say it 3 times in prayer!
+                                                </div>
+                                            )}
                                             {canRecord(currentPhrase.id) ? (
                                                 <Recorder
                                                     phrase={currentPhrase}

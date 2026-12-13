@@ -133,5 +133,42 @@ export const AudioManager = {
         } catch (e) {
             return [];
         }
+    },
+
+    // Superadmin Golden Audio Test Suite helpers
+    getDevSamplesStatus: async () => {
+        try {
+            const token = AuthService.getToken();
+            const res = await fetch('/api/dev-samples', {
+                headers: token ? { Authorization: `Bearer ${token}` } : {}
+            });
+            if (!res.ok) return {};
+            return await res.json();
+        } catch {
+            return {};
+        }
+    },
+
+    saveDevSample: async (slot, audioBlob) => {
+        if (!(audioBlob instanceof Blob)) return null;
+        const formData = new FormData();
+        formData.append('audio', audioBlob, `${slot}.wav`);
+        const token = AuthService.getToken();
+        const res = await fetch(`/api/dev-samples/${slot}`, {
+            method: 'POST',
+            headers: token ? { Authorization: `Bearer ${token}` } : {},
+            body: formData
+        });
+        if (!res.ok) return null;
+        return await res.json();
+    },
+
+    getDevSampleBlob: async (slot) => {
+        const token = AuthService.getToken();
+        const res = await fetch(`/api/dev-samples/${slot}/audio?t=${Date.now()}`, {
+            headers: token ? { Authorization: `Bearer ${token}` } : {}
+        });
+        if (!res.ok) throw new Error(`Golden clip "${slot}" not found`);
+        return await res.blob();
     }
 };

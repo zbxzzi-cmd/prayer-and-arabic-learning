@@ -80,22 +80,14 @@ async function getCTCEngine() {
         AutoFeatureExtractor.from_pretrained(ARABIC_ASR_MODEL_ID, { progress_callback }),
       ]);
 
-      let model;
-      try {
-        model = await AutoModelForCTC.from_pretrained(ARABIC_ASR_MODEL_ID, {
-          dtype: 'q4',
-          device: 'wasm',
-          progress_callback,
-        });
-      } catch {
-        model = await AutoModelForCTC.from_pretrained(ARABIC_ASR_MODEL_ID, {
-          dtype: 'fp32',
-          device: 'wasm',
-          progress_callback,
-        });
-      }
+      const activeDtype = 'q4';
+      const model = await AutoModelForCTC.from_pretrained(ARABIC_ASR_MODEL_ID, {
+        dtype: 'q4',
+        device: 'wasm',
+        progress_callback,
+      });
 
-      return { featureExtractor, model, idToChar, padId };
+      return { featureExtractor, model, idToChar, padId, dtype: activeDtype };
     } catch (err) {
       workerFailedPermanently = true;
       enginePromise = null;
@@ -150,8 +142,8 @@ self.addEventListener('message', async (event) => {
 
   if (type === 'warmup') {
     try {
-      await getCTCEngine();
-      self.postMessage({ type: 'ready', requestId, modelId: ARABIC_ASR_MODEL_ID });
+      const engine = await getCTCEngine();
+      self.postMessage({ type: 'ready', requestId, modelId: ARABIC_ASR_MODEL_ID, dtype: engine.dtype });
     } catch (err) {
       self.postMessage({
         type: 'error',
@@ -164,7 +156,7 @@ self.addEventListener('message', async (event) => {
 
   if (type === 'transcribe') {
     try {
-      const { featureExtractor, model, idToChar, padId } = await getCTCEngine();
+      const { featureExtractor, model, idToChar, padId, dtype } = await getCTCEngine();
       const samples =
         audioData instanceof Float32Array ? audioData : new Float32Array(audioData || []);
 
@@ -174,19 +166,47 @@ self.addEventListener('message', async (event) => {
           requestId,
           text: '',
           modelId: ARABIC_ASR_MODEL_ID,
+          dtype,
         });
         return;
       }
 
-      const inputs = await featureExtractor(samples);
-      const outputs = await model(inputs);
-      const rawText = greedyCTCDecode(outputs.logits, idToChar, padId);
+      let inputs = null;
+      let outputs = null;
+      let rawText = '';
+      try {
+        inputs = await featureExtractor(samples);
+        outputs = await model(inputs);
+        rawText = greedyCTCDecode(outputs.logits, idToChar, padId);
+      } finally {
+        if (inputs) {
+          for (const val of Object.values(inputs)) {
+            try {
+              val?.ort_tensor?.dispose?.();
+              val?.dispose?.();
+            } catch {
+              // Ignore disposal errors
+            }
+          }
+        }
+        if (outputs) {
+          for (const val of Object.values(outputs)) {
+            try {
+              val?.ort_tensor?.dispose?.();
+              val?.dispose?.();
+            } catch {
+              // Ignore disposal errors
+            }
+          }
+        }
+      }
 
       self.postMessage({
         type: 'result',
         requestId,
         text: rawText,
         modelId: ARABIC_ASR_MODEL_ID,
+        dtype,
       });
     } catch (err) {
       self.postMessage({

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { AudioManager } from '../../services/AudioManager';
 import VoiceTransformationService, {
     VOICE_TYPES,
@@ -6,6 +6,7 @@ import VoiceTransformationService, {
 } from '../../services/VoiceTransformationService';
 import phrasesData from '../../data/phrases.json';
 import { getPhraseWords } from '../../utils/phraseBreakdown';
+import { startWavRecordingSession } from '../../utils/wavRecorder';
 import './TeacherDashboard.css';
 
 const TeacherDashboard = ({ onBack }) => {
@@ -14,6 +15,9 @@ const TeacherDashboard = ({ onBack }) => {
     const [recordingId, setRecordingId] = useState(null); // id currently being recorded
     const [currentMode, setCurrentMode] = useState(null); // 'main' or 'expl'
     const [teacherGender, setTeacherGender] = useState(() => VoiceTransformationService.getTeacherBaseGender());
+    const recorderSessionRef = useRef(null);
+    const stopTimerRef = useRef(null);
+    const recordingMetaRef = useRef(null);
 
     // Voice Studio State
     const [studioItem, setStudioItem] = useState(null);
@@ -30,6 +34,11 @@ const TeacherDashboard = ({ onBack }) => {
 
     useEffect(() => {
         return () => {
+            if (stopTimerRef.current) clearTimeout(stopTimerRef.current);
+            if (recorderSessionRef.current) {
+                recorderSessionRef.current.abort();
+                recorderSessionRef.current = null;
+            }
             if (previewAudioUrl) {
                 URL.revokeObjectURL(previewAudioUrl);
             }
@@ -76,50 +85,60 @@ const TeacherDashboard = ({ onBack }) => {
     };
 
     const handleStartRecord = async (id, mode = 'main') => {
+        if (stopTimerRef.current) {
+            clearTimeout(stopTimerRef.current);
+            stopTimerRef.current = null;
+        }
+        if (recorderSessionRef.current) {
+            recorderSessionRef.current.abort();
+            recorderSessionRef.current = null;
+        }
+
         setRecordingId(id);
         setCurrentMode(mode);
+        recordingMetaRef.current = { id, mode };
 
         try {
-            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            const mediaRecorder = new MediaRecorder(stream);
-            const audioChunks = [];
-
-            mediaRecorder.ondataavailable = (event) => audioChunks.push(event.data);
-
-            mediaRecorder.onstop = async () => {
-                const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
-
-                if (mode === 'main') {
-                    // Save original recording
-                    await AudioManager.saveRecording(id, audioBlob);
-                    // Also auto-save as the teacher's natural voice variant
-                    const naturalVoice = teacherGender === TEACHER_BASE_GENDERS.MALE ? 'male' : 'female';
-                    await AudioManager.saveRecording(id, audioBlob, naturalVoice);
-                } else {
-                    await AudioManager.saveExplanation(id, audioBlob);
-                }
-
-                setRecordingId(null);
-                setCurrentMode(null);
-                checkRecordings();
-            };
-
-            window.currentRecorder = mediaRecorder;
-            mediaRecorder.start();
+            const session = await startWavRecordingSession();
+            recorderSessionRef.current = session;
         } catch (err) {
             console.error("Mic error:", err);
             alert("Could not access microphone");
             setRecordingId(null);
+            setCurrentMode(null);
+            recordingMetaRef.current = null;
         }
     };
 
     const handleStopRecord = () => {
-        if (window.currentRecorder && window.currentRecorder.state !== 'inactive') {
-            window.currentRecorder.stop();
-            if (window.currentRecorder.stream) {
-                window.currentRecorder.stream.getTracks().forEach(t => t.stop());
+        const session = recorderSessionRef.current;
+        if (!session || stopTimerRef.current) return;
+
+        stopTimerRef.current = setTimeout(async () => {
+            stopTimerRef.current = null;
+            recorderSessionRef.current = null;
+            const meta = recordingMetaRef.current || { id: recordingId, mode: currentMode };
+
+            try {
+                const audioBlob = await session.stop();
+                if (meta.mode === 'main') {
+                    // Save original uncompressed PCM WAV recording
+                    await AudioManager.saveRecording(meta.id, audioBlob);
+                    // Also auto-save as the teacher's natural voice variant
+                    const naturalVoice = teacherGender === TEACHER_BASE_GENDERS.MALE ? 'male' : 'female';
+                    await AudioManager.saveRecording(meta.id, audioBlob, naturalVoice);
+                } else {
+                    await AudioManager.saveExplanation(meta.id, audioBlob);
+                }
+            } catch (err) {
+                console.error("Save recording failed:", err);
+            } finally {
+                setRecordingId(null);
+                setCurrentMode(null);
+                recordingMetaRef.current = null;
+                checkRecordings();
             }
-        }
+        }, 250);
     };
 
     const handleListen = async (id, mode = 'main', defaultAudio = null, voice = null) => {

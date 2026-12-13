@@ -17,6 +17,7 @@ export function getPhraseWords(phrase) {
 
   return arabicWords.map((word, idx) => ({
     id: `${phrase.id}_w${idx + 1}`,
+    ...(phrase?.needsWav2VecCrossCheck && /[ح]/.test(word) ? { needsWav2VecCrossCheck: true } : {}),
     arabic: word,
     transliteration:
       arabicWords.length === translitTokens.length ? translitTokens[idx] : '',

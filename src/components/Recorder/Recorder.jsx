@@ -1,27 +1,120 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { AudioManager } from '../../services/AudioManager';
 import { AudioAnalysisService } from '../../services/AudioAnalysisService';
-import VoiceTransformationService from '../../services/VoiceTransformationService';
+import { startWavRecordingSession } from '../../utils/wavRecorder';
 import './Recorder.css';
 
-const Recorder = ({ phrase, onAnalysisComplete }) => {
-    const [isRecording, setIsRecording] = useState(false);
+const MAX_RECORDING_MS = 20000; // Generous 20s ceiling; always cleared on Stop/Redo
+const STOP_POST_ROLL_MS = 250;  // Protects trailing soft letters (e.g. ـيم)
+
+const Recorder = ({ phrase, onAnalysisComplete, onRecordingCaptured }) => {
+    // Strict state machine: 'idle' | 'recording' | 'review' | 'analyzing' | 'results'
+    const [stage, setStage] = useState('idle');
+    const [isStopping, setIsStopping] = useState(false);
     const [mediaBlobUrl, setMediaBlobUrl] = useState(null);
-    const [analysisStatus, setAnalysisStatus] = useState('idle');
-    const mediaRecorderRef = useRef(null);
-    const audioChunksRef = useRef([]);
+    const [isPlayingPreview, setIsPlayingPreview] = useState(false);
+
+    const recorderSessionRef = useRef(null);
+    const pendingBlobRef = useRef(null);
     const recognitionRef = useRef(null);
     const liveTranscriptRef = useRef('');
+    const previewAudioRef = useRef(null);
+
+    const stopTimerRef = useRef(null);
+    const maxDurationTimerRef = useRef(null);
+    const requestIdRef = useRef(0);
+
+    const clearTimers = () => {
+        if (stopTimerRef.current) {
+            clearTimeout(stopTimerRef.current);
+            stopTimerRef.current = null;
+        }
+        if (maxDurationTimerRef.current) {
+            clearTimeout(maxDurationTimerRef.current);
+            maxDurationTimerRef.current = null;
+        }
+    };
+
+    const stopSpeechRec = () => {
+        if (recognitionRef.current) {
+            try {
+                recognitionRef.current.stop();
+            } catch {
+                // Ignore
+            }
+            recognitionRef.current = null;
+        }
+    };
+
+    const cleanupAudioPreview = () => {
+        if (previewAudioRef.current) {
+            previewAudioRef.current.pause();
+            previewAudioRef.current = null;
+        }
+        setIsPlayingPreview(false);
+    };
+
+    // Reset cleanly whenever phrase changes or component unmounts
+    useEffect(() => {
+        requestIdRef.current += 1;
+        clearTimers();
+        stopSpeechRec();
+        cleanupAudioPreview();
+        if (recorderSessionRef.current) {
+            recorderSessionRef.current.abort();
+            recorderSessionRef.current = null;
+        }
+        pendingBlobRef.current = null;
+        if (onRecordingCaptured) onRecordingCaptured(null);
+        setMediaBlobUrl(prev => {
+            if (prev) URL.revokeObjectURL(prev);
+            return null;
+        });
+        setIsStopping(false);
+        setStage('idle');
+
+        return () => {
+            clearTimers();
+            stopSpeechRec();
+            cleanupAudioPreview();
+            if (recorderSessionRef.current) {
+                recorderSessionRef.current.abort();
+                recorderSessionRef.current = null;
+            }
+        };
+    }, [phrase?.id]);
 
     const startRecording = async () => {
-        try {
-            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            const mediaRecorder = new MediaRecorder(stream);
-            mediaRecorderRef.current = mediaRecorder;
-            audioChunksRef.current = [];
-            liveTranscriptRef.current = '';
+        clearTimers();
+        stopSpeechRec();
+        cleanupAudioPreview();
+        if (recorderSessionRef.current) {
+            recorderSessionRef.current.abort();
+            recorderSessionRef.current = null;
+        }
+        requestIdRef.current += 1;
+        const mySessionId = requestIdRef.current;
 
-            // Optional Web Speech API parallel listener (only used as fallback if Wav2Vec2 Worker fails)
+        pendingBlobRef.current = null;
+        if (mediaBlobUrl) {
+            URL.revokeObjectURL(mediaBlobUrl);
+            setMediaBlobUrl(null);
+        }
+
+        try {
+            const session = await startWavRecordingSession();
+
+            // If user navigated away before permission resolved, abort cleanly
+            if (requestIdRef.current !== mySessionId) {
+                session.abort();
+                return;
+            }
+
+            recorderSessionRef.current = session;
+            liveTranscriptRef.current = '';
+            setIsStopping(false);
+
+            // Optional Web Speech API parallel listener (only used as fallback if Wav2Vec2 fails)
             const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
             if (SpeechRec) {
                 try {
@@ -44,104 +137,193 @@ const Recorder = ({ phrase, onAnalysisComplete }) => {
                 }
             }
 
-            mediaRecorder.ondataavailable = (event) => {
-                if (event.data.size > 0) audioChunksRef.current.push(event.data);
-            };
+            setStage('recording');
 
-            mediaRecorder.onstop = () => {
-                if (recognitionRef.current) {
-                    try {
-                        recognitionRef.current.stop();
-                    } catch {
-                        // Ignore
-                    }
+            // Generous 20s safety cap (cleared immediately when user presses Stop)
+            maxDurationTimerRef.current = setTimeout(() => {
+                if (recorderSessionRef.current === session && requestIdRef.current === mySessionId) {
+                    stopRecording();
                 }
-                const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/wav' });
-                const audioUrl = URL.createObjectURL(audioBlob);
-                setMediaBlobUrl(audioUrl);
-
-                // Brief wait so final SpeechRecognition result can flush if active
-                setTimeout(() => {
-                    performRealAnalysis(audioBlob, liveTranscriptRef.current || null);
-                }, 150);
-            };
-
-            mediaRecorder.start();
-            setIsRecording(true);
-            setAnalysisStatus('idle');
-            setMediaBlobUrl(null);
+            }, MAX_RECORDING_MS);
         } catch (err) {
             console.error("Error accessing microphone:", err);
             window.dispatchEvent(new CustomEvent('toast-notification', {
                 detail: { message: 'Could not access microphone. Please check browser permissions.', type: 'error' }
             }));
+            setStage('idle');
         }
     };
 
     const stopRecording = () => {
-        if (mediaRecorderRef.current) {
-            mediaRecorderRef.current.stop();
-            setIsRecording(false);
-            mediaRecorderRef.current.stream.getTracks().forEach(track => track.stop());
-        }
+        const session = recorderSessionRef.current;
+        if (!session || isStopping) return;
+
+        clearTimers();
+        setIsStopping(true);
+        const mySessionId = requestIdRef.current;
+
+        // 250ms post-roll captures soft trailing consonants/vowels (e.g. ـيم)
+        stopTimerRef.current = setTimeout(async () => {
+            stopTimerRef.current = null;
+            stopSpeechRec();
+            recorderSessionRef.current = null;
+
+            try {
+                const audioBlob = await session.stop();
+                // Stale guard: ignore if user already hit Redo or switched phrase
+                if (requestIdRef.current !== mySessionId) return;
+
+                const audioUrl = URL.createObjectURL(audioBlob);
+                pendingBlobRef.current = audioBlob;
+                setMediaBlobUrl(audioUrl);
+                setIsStopping(false);
+                if (onRecordingCaptured) onRecordingCaptured(audioBlob);
+                // Always enter Review state — NEVER auto-submit!
+                setStage('review');
+            } catch (stopErr) {
+                console.error('Stop recording error:', stopErr);
+                if (requestIdRef.current === mySessionId) {
+                    setIsStopping(false);
+                    setStage('idle');
+                }
+            }
+        }, STOP_POST_ROLL_MS);
     };
 
-    const performRealAnalysis = async (userBlob, liveTranscriptHint = null) => {
-        setAnalysisStatus('analyzing');
+    const handleTogglePreview = () => {
+        if (!mediaBlobUrl) return;
 
-        // 1. Fetch teacher reference audio (custom recording first, fallback to phrase.audio)
+        if (isPlayingPreview && previewAudioRef.current) {
+            previewAudioRef.current.pause();
+            previewAudioRef.current.currentTime = 0;
+            setIsPlayingPreview(false);
+            return;
+        }
+
+        const audio = new Audio(mediaBlobUrl);
+        previewAudioRef.current = audio;
+        audio.onended = () => setIsPlayingPreview(false);
+        audio.onerror = () => setIsPlayingPreview(false);
+        setIsPlayingPreview(true);
+        audio.play().catch(() => setIsPlayingPreview(false));
+    };
+
+    const handleRedo = () => {
+        if (stage === 'analyzing') return;
+        clearTimers();
+        stopSpeechRec();
+        cleanupAudioPreview();
+        requestIdRef.current += 1;
+        pendingBlobRef.current = null;
+        if (mediaBlobUrl) {
+            URL.revokeObjectURL(mediaBlobUrl);
+            setMediaBlobUrl(null);
+        }
+        setIsStopping(false);
+        setStage('idle');
+    };
+
+    const handleSubmitForAnalysis = async () => {
+        const userBlob = pendingBlobRef.current;
+        if (!userBlob || stage !== 'review') return;
+
+        cleanupAudioPreview();
+        requestIdRef.current += 1;
+        const myReqId = requestIdRef.current;
+        setStage('analyzing');
+
+        // Fetch RAW / original un-shifted teacher recording (voice = null) for fair MFCC comparison
         let comparisonSource = null;
         try {
-            const voice = VoiceTransformationService.getStudentVoice();
-            const customBlob = await AudioManager.getRecording(phrase.id, voice);
-            comparisonSource = customBlob || phrase.audio;
+            const rawTeacherBlob = await AudioManager.getRecording(phrase.id, null);
+            comparisonSource = rawTeacherBlob || phrase.audio;
         } catch {
             comparisonSource = phrase.audio;
         }
 
-        // 2. Run Wav2Vec2 + MFCC/DTW + Confusion Matrix analysis
+        const liveHint = liveTranscriptRef.current || null;
         const analysisResult = await AudioAnalysisService.analyzeAudio(
             comparisonSource,
             userBlob,
             phrase,
-            liveTranscriptHint
+            liveHint
         );
 
-        setAnalysisStatus('done');
+        // Stale request guard: discard if user started a new recording or changed phrase
+        if (requestIdRef.current !== myReqId) return;
+
+        setStage('results');
         if (onAnalysisComplete) {
             onAnalysisComplete(analysisResult);
         }
     };
 
     return (
-        <div className="recorder-container">
-            {!isRecording && !mediaBlobUrl && (
-                <button className="record-btn-large" onClick={startRecording}>
+        <div className="recorder-container" data-stage={stage}>
+            {stage === 'idle' && (
+                <button type="button" className="record-btn-large" onClick={startRecording}>
                     <span className="mic-icon">🎤</span> Tap to Record
                 </button>
             )}
 
-            {isRecording && (
+            {stage === 'recording' && (
                 <div className="recording-ui">
                     <div className="pulse-ring"></div>
-                    <p>Listening...</p>
-                    <button className="stop-btn" onClick={stopRecording}>Stop</button>
+                    <p>{isStopping ? 'Finishing...' : 'Listening...'}</p>
+                    <button
+                        type="button"
+                        className="stop-btn"
+                        onClick={stopRecording}
+                        disabled={isStopping}
+                    >
+                        {isStopping ? 'Saving...' : 'Stop'}
+                    </button>
                 </div>
             )}
 
-            {mediaBlobUrl && (
+            {stage === 'review' && (
+                <div className="review-ui">
+                    <p className="review-prompt">Review your recording before checking:</p>
+                    <div className="review-actions-row">
+                        <button
+                            type="button"
+                            className={`review-btn listen-btn ${isPlayingPreview ? 'playing' : ''}`}
+                            onClick={handleTogglePreview}
+                        >
+                            {isPlayingPreview ? '⏸ Stop' : '▶ Listen'}
+                        </button>
+                        <button
+                            type="button"
+                            className="review-btn redo-btn"
+                            onClick={handleRedo}
+                        >
+                            ↻ Redo
+                        </button>
+                        <button
+                            type="button"
+                            className="review-btn submit-btn"
+                            onClick={handleSubmitForAnalysis}
+                        >
+                            Check Pronunciation ✓
+                        </button>
+                    </div>
+                </div>
+            )}
+
+            {stage === 'analyzing' && (
+                <div className="ai-feedback loading">
+                    <span className="sc-spinner">🔄</span> Analyzing Phonetics &amp; Arabic Letters...
+                </div>
+            )}
+
+            {stage === 'results' && mediaBlobUrl && (
                 <div className="result-ui">
                     <audio src={mediaBlobUrl} controls className="user-audio" />
-
                     <div className="re-record-action">
-                        <button className="text-btn" onClick={startRecording}>Record Again</button>
+                        <button type="button" className="text-btn" onClick={handleRedo}>
+                            ↻ Record New Attempt
+                        </button>
                     </div>
-
-                    {analysisStatus === 'analyzing' && (
-                        <div className="ai-feedback loading">
-                            <span className="sc-spinner">🔄</span> Analyzing Phonetics &amp; Arabic Letters...
-                        </div>
-                    )}
                 </div>
             )}
         </div>

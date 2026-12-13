@@ -12,13 +12,140 @@
  *  6. Fair 80% Pass Bar & precision coaching triggered by actual detected mistakes.
  */
 
+import { buildTajweedTarget, evaluateTajweedRecognized } from '../utils/tajweedTargets.js';
+
 const TARGET_SAMPLE_RATE = 16000;
 const WORKER_TIMEOUT_MS = 120000; // Allow up to 120s for first-time ONNX model download/cache
+const WAV2VEC_IDLE_TIMEOUT_MS = 30000; // Unload 95 MB Wav2Vec2 q4 after 30s idle on mobile/iOS
 
 let workerInstance = null;
 let workerFailed = false;
 let pendingRequests = new Map();
 let reqCounter = 0;
+let wav2vecIdleTimer = null;
+
+// Primary Arabic Tajweed phoneme worker (tajweed-v2, 25.9 MB, plain WASM)
+let tajweedWorkerInstance = null;
+let tajweedPendingRequests = new Map();
+let tajweedReqCounter = 0;
+const TAJWEED_WORKER_TIMEOUT_MS = 180000;
+
+function clearWav2VecIdleTimer() {
+  if (wav2vecIdleTimer) {
+    clearTimeout(wav2vecIdleTimer);
+    wav2vecIdleTimer = null;
+  }
+}
+
+export function unloadWav2Vec2Worker() {
+  clearWav2VecIdleTimer();
+  if (!workerInstance) return;
+  for (const [id, pending] of pendingRequests) {
+    clearTimeout(pending.timer);
+    pending.reject(new Error('Wav2Vec2 worker unloaded'));
+    pendingRequests.delete(id);
+  }
+  try {
+    workerInstance.terminate();
+  } catch {
+    // Ignore terminate error
+  }
+  workerInstance = null;
+}
+
+function scheduleWav2VecIdleUnload() {
+  clearWav2VecIdleTimer();
+  wav2vecIdleTimer = setTimeout(() => {
+    // Only auto-unload when idle (zero active jobs) to protect iOS Safari Jetsam RAM
+    if (pendingRequests.size === 0) {
+      unloadWav2Vec2Worker();
+    }
+  }, WAV2VEC_IDLE_TIMEOUT_MS);
+}
+
+function getOrCreateTajweedWorker() {
+  if (tajweedWorkerInstance) return tajweedWorkerInstance;
+
+  const worker = new Worker(
+    new URL('./TajweedV2TestWorker.js', import.meta.url),
+    { type: 'module' }
+  );
+
+  worker.onmessage = (event) => {
+    const msg = event.data || {};
+    if (msg.type === 'tajweed-progress') {
+      window.dispatchEvent(new CustomEvent('tajweed-v2-progress', { detail: msg }));
+      window.dispatchEvent(
+        new CustomEvent('asr-model-progress', {
+          detail: {
+            status: 'downloading',
+            file: 'tajweed-v2',
+            progress: typeof msg.progress === 'number' ? msg.progress : 0,
+            message: msg.message || '',
+          },
+        })
+      );
+      return;
+    }
+
+    const pending = tajweedPendingRequests.get(msg.requestId);
+    if (!pending) return;
+    tajweedPendingRequests.delete(msg.requestId);
+    clearTimeout(pending.timer);
+
+    if (msg.type === 'error') {
+      pending.reject(new Error(msg.error || 'tajweed-v2 worker error'));
+    } else {
+      pending.resolve(msg);
+    }
+  };
+
+  worker.onerror = (err) => {
+    const errMsg = err?.message || 'tajweed-v2 worker crashed or failed to load';
+    for (const [, pending] of tajweedPendingRequests) {
+      clearTimeout(pending.timer);
+      pending.reject(new Error(errMsg));
+    }
+    tajweedPendingRequests.clear();
+    try {
+      worker.terminate();
+    } catch {
+      // Ignore
+    }
+    tajweedWorkerInstance = null;
+  };
+
+  tajweedWorkerInstance = worker;
+  return tajweedWorkerInstance;
+}
+
+function callTajweedWorker(type, payload = {}, transfer = []) {
+  return new Promise((resolve, reject) => {
+    let worker;
+    try {
+      worker = getOrCreateTajweedWorker();
+    } catch (err) {
+      reject(err);
+      return;
+    }
+
+    const requestId = ++tajweedReqCounter;
+    const timer = setTimeout(() => {
+      tajweedPendingRequests.delete(requestId);
+      reject(new Error('tajweed-v2 worker timed out'));
+    }, TAJWEED_WORKER_TIMEOUT_MS);
+
+    tajweedPendingRequests.set(requestId, { resolve, reject, timer });
+
+    try {
+      worker.postMessage({ type, requestId, ...payload }, transfer);
+    } catch (err) {
+      clearTimeout(timer);
+      tajweedPendingRequests.delete(requestId);
+      reject(err);
+    }
+  });
+}
 
 function getOrCreateWorker() {
   if (workerFailed) return null;
@@ -75,6 +202,7 @@ function getOrCreateWorker() {
 }
 
 function callWorker(type, payload = {}, transfer = []) {
+  clearWav2VecIdleTimer();
   return new Promise((resolve, reject) => {
     const worker = getOrCreateWorker();
     if (!worker) {
@@ -85,16 +213,28 @@ function callWorker(type, payload = {}, transfer = []) {
     const requestId = ++reqCounter;
     const timer = setTimeout(() => {
       pendingRequests.delete(requestId);
+      scheduleWav2VecIdleUnload();
       reject(new Error('Wav2Vec2 worker timed out'));
     }, WORKER_TIMEOUT_MS);
 
-    pendingRequests.set(requestId, { resolve, reject, timer });
+    pendingRequests.set(requestId, {
+      resolve: (val) => {
+        scheduleWav2VecIdleUnload();
+        resolve(val);
+      },
+      reject: (err) => {
+        scheduleWav2VecIdleUnload();
+        reject(err);
+      },
+      timer,
+    });
 
     try {
       worker.postMessage({ type, requestId, ...payload }, transfer);
     } catch (err) {
       clearTimeout(timer);
       pendingRequests.delete(requestId);
+      scheduleWav2VecIdleUnload();
       reject(err);
     }
   });
@@ -169,8 +309,16 @@ async function resampleBufferTo16kMono(audioBuffer) {
 }
 
 function trimSilence(samples, sampleRate = TARGET_SAMPLE_RATE) {
+  const rawDurationMs = Math.round(((samples?.length || 0) / sampleRate) * 1000);
   if (!samples || samples.length === 0) {
-    return { trimmed: new Float32Array(0), isSilent: true, duration: 0 };
+    return {
+      trimmed: new Float32Array(0),
+      isSilent: true,
+      duration: 0,
+      rawDurationMs: 0,
+      trimmedDurationMs: 0,
+      maxMidPauseMs: 0,
+    };
   }
 
   const frameLen = Math.floor(sampleRate * 0.01); // 10ms frames
@@ -189,36 +337,141 @@ function trimSilence(samples, sampleRate = TARGET_SAMPLE_RATE) {
   }
 
   // Absolute floor prevents silent mic hiss from passing as speech
-  if (peakRms < 0.008) {
-    return { trimmed: new Float32Array(0), isSilent: true, duration: 0 };
+  if (peakRms < 0.005) {
+    return {
+      trimmed: new Float32Array(0),
+      isSilent: true,
+      duration: 0,
+      rawDurationMs,
+      trimmedDurationMs: 0,
+      maxMidPauseMs: 0,
+    };
   }
 
-  const threshold = Math.max(0.01, peakRms * 0.08);
-  let startFrame = -1;
-  let endFrame = -1;
+  const onsetThreshold = Math.max(0.004, peakRms * 0.035);
 
+  // Group contiguous active frames into speech islands & filter out <60ms (<6 frames) edge clicks
+  const islands = [];
+  let inIsland = false;
+  let islandStart = -1;
   for (let f = 0; f < frameRms.length; f++) {
-    if (frameRms[f] >= threshold) {
-      if (startFrame === -1) startFrame = f;
-      endFrame = f;
+    if (frameRms[f] >= onsetThreshold) {
+      if (!inIsland) {
+        inIsland = true;
+        islandStart = f;
+      }
+    } else if (inIsland) {
+      islands.push({ start: islandStart, end: f - 1, len: f - islandStart });
+      inIsland = false;
+    }
+  }
+  if (inIsland) {
+    islands.push({ start: islandStart, end: frameRms.length - 1, len: frameRms.length - islandStart });
+  }
+
+  // Filter out isolated edge clicks (<60ms) unless that's all there is
+  const sustainedIslands = islands.filter(isl => isl.len >= 6);
+  const activeIslands = sustainedIslands.length > 0 ? sustainedIslands : islands;
+
+  if (activeIslands.length === 0) {
+    return {
+      trimmed: new Float32Array(0),
+      isSilent: true,
+      duration: 0,
+      rawDurationMs,
+      trimmedDurationMs: 0,
+      maxMidPauseMs: 0,
+    };
+  }
+
+  const startFrame = activeIslands[0].start;
+  const lastSustainedEnd = activeIslands[activeIslands.length - 1].end;
+
+  // Measure longest internal silent gap strictly between sustained speech onset & offset
+  const gapThreshold = Math.max(0.006, peakRms * 0.05);
+  let curSilentFrames = 0;
+  let maxSilentFrames = 0;
+  for (let f = startFrame; f <= lastSustainedEnd; f++) {
+    if (frameRms[f] < gapThreshold) {
+      curSilentFrames++;
+      if (curSilentFrames > maxSilentFrames) maxSilentFrames = curSilentFrames;
+    } else {
+      curSilentFrames = 0;
+    }
+  }
+  const maxMidPauseMs = maxSilentFrames * 10;
+
+  // Extend offset smoothly down to 1.5% trailing threshold so quiet endings (e.g. ـيم) never get clipped
+  const tailThreshold = Math.max(0.0025, peakRms * 0.015);
+  let tailEndFrame = lastSustainedEnd;
+  let lowGapCount = 0;
+  const maxTailScan = Math.min(frameRms.length - 1, lastSustainedEnd + 60);
+  for (let f = lastSustainedEnd + 1; f <= maxTailScan; f++) {
+    if (frameRms[f] >= tailThreshold) {
+      tailEndFrame = f;
+      lowGapCount = 0;
+    } else {
+      lowGapCount++;
+      if (lowGapCount > 8) break; // Stop scanning once real silence settles
     }
   }
 
-  if (startFrame === -1) {
-    return { trimmed: new Float32Array(0), isSilent: true, duration: 0 };
-  }
-
-  // 50ms padding (5 frames) preserves gentle onset/offset consonants (ح, هـ, س)
-  const padFrames = 5;
-  const startSample = Math.max(0, (startFrame - padFrames) * frameLen);
-  const endSample = Math.min(samples.length, (endFrame + 1 + padFrames) * frameLen);
+  // Safe 180ms pre-roll (keeps opening soft fricatives like ص unclipped) + 350ms trailing protection
+  const padStartFrames = 18;
+  const padEndFrames = 35;
+  const startSample = Math.max(0, (startFrame - padStartFrames) * frameLen);
+  const endSample = Math.min(samples.length, (tailEndFrame + 1 + padEndFrames) * frameLen);
   const trimmed = samples.slice(startSample, endSample);
+  const trimmedDurationMs = Math.round((trimmed.length / sampleRate) * 1000);
 
   return {
     trimmed,
     isSilent: trimmed.length < sampleRate * 0.08,
     duration: trimmed.length / sampleRate,
+    rawDurationMs,
+    trimmedDurationMs,
+    maxMidPauseMs,
   };
+}
+
+/**
+ * Wrap trimmed speech with a smooth 15ms cosine fade-in/out and 350ms of pure digital zeros (0.0)
+ * on both ends so edge room noise cannot trigger phantom letters and CTC flushes final letters (ـيم).
+ */
+function padWithDigitalSilence(samples, sampleRate = TARGET_SAMPLE_RATE, padMs = 350, fadeMs = 15) {
+  if (!samples || samples.length === 0) return samples;
+  const fadeLen = Math.min(Math.floor(samples.length / 4), Math.round((sampleRate * fadeMs) / 1000));
+  const zeroPadLen = Math.round((sampleRate * padMs) / 1000);
+  const out = new Float32Array(zeroPadLen + samples.length + zeroPadLen);
+
+  out.set(samples, zeroPadLen);
+  for (let i = 0; i < fadeLen; i++) {
+    const gain = 0.5 * (1 - Math.cos((Math.PI * i) / fadeLen));
+    out[zeroPadLen + i] *= gain;
+    out[zeroPadLen + samples.length - 1 - i] *= gain;
+  }
+  return out;
+}
+
+/**
+ * Normalize recording loudness before feeding Wav2Vec2 so quiet vs. loud takes score evenly.
+ */
+function normalizeAudioGain(samples) {
+  if (!samples || samples.length === 0) return samples;
+  let peak = 0;
+  for (let i = 0; i < samples.length; i++) {
+    const abs = Math.abs(samples[i]);
+    if (abs > peak) peak = abs;
+  }
+  if (peak < 1e-4) return samples;
+  const targetPeak = 0.7;
+  const gain = Math.min(12, targetPeak / peak);
+  if (Math.abs(gain - 1) < 0.05) return samples;
+  const out = new Float32Array(samples.length);
+  for (let i = 0; i < samples.length; i++) {
+    out[i] = Math.max(-1, Math.min(1, samples[i] * gain));
+  }
+  return out;
 }
 
 // ── 2. 13-BAND MFCC EXTRACTION + DYNAMIC TIME WARPING (DTW) ────────────────
@@ -457,8 +710,8 @@ function compareMFCC_DTW(teacherMfccs, userMfccs) {
   }
 
   const avgCost = prev[m] / (n + m);
-  // Typical matching utterance has avgCost ~0.06..0.16; poor mismatch > 0.35
-  const score = Math.round(Math.max(35, Math.min(100, 112 - avgCost * 210)));
+  // With CMN, clean speaker-independent matches fall around avgCost ~0.12..0.22; poor mismatch > 0.35
+  const score = Math.round(Math.max(35, Math.min(100, 118 - avgCost * 195)));
   return score;
 }
 
@@ -514,6 +767,21 @@ function normalizeArabicText(text, { preserveHamza = false } = {}) {
     clean = clean.replace(/[أإآ]/g, 'ا');
   }
   return clean.replace(NON_ARABIC_LETTERS_REGEX, '');
+}
+
+/**
+ * Normalize text for fair accuracy scoring while keeping EVERY distinct Arabic consonant
+ * strict (never collapsing ح/هـ, ع/أ, ق/ك, ص/س, ط/ت, ض/د, ذ/ز).
+ */
+function normalizeForSkeleton(text) {
+  let clean = normalizeArabicText(text);
+  // Collapse doubled identical letters (e.g. الله -> اله when comparing CTC duplicates)
+  clean = clean.replace(/(.)\1+/g, '$1');
+  // Normalize common equivalent orthographic ASR forms
+  clean = clean
+    .replace(/بسماله/g, 'بسمله')
+    .replace(/الرحمان/g, 'الرحمن');
+  return clean;
 }
 
 /**
@@ -602,24 +870,28 @@ function alignCharacters(targetStr, actualStr) {
   return { accuracy, distance, substitutions, deletions };
 }
 
-function analyzeArabicConfusion(recognizedRaw, targetArabic) {
+function analyzeArabicConfusion(recognizedRaw, targetArabic, teacherRaw = null) {
   if (!recognizedRaw || !targetArabic) {
     return null;
   }
 
   const recognizedLetters = normalizeArabicText(recognizedRaw);
-  const { phoneticTarget, sunWords, moonWords } = buildPhoneticTarget(targetArabic);
+  const targetLetters = normalizeArabicText(targetArabic);
+  const teacherLetters = teacherRaw ? normalizeArabicText(teacherRaw) : '';
 
   if (!recognizedLetters) {
     return {
       accuracy: 0,
       recognizedLetters: '',
-      targetLetters: phoneticTarget,
+      targetLetters,
+      teacherLetters,
       detectedMistakes: [],
+      specificSwaps: [],
     };
   }
 
-  const alignment = alignCharacters(phoneticTarget, recognizedLetters);
+  // Strict consonant-preserving alignment against canonical target Arabic (normal ال spelling)
+  const alignment = alignCharacters(targetLetters, recognizedLetters);
   const mistakeSet = new Set();
   const specificSwaps = [];
 
@@ -654,29 +926,50 @@ function analyzeArabicConfusion(recognizedRaw, targetArabic) {
     }
   }
 
-  // Check Sun-Letter assimilation mistakes (explicit 'ل' pronounced before a Sun Letter)
-  for (const sw of sunWords) {
-    const stem = sw.clean.slice(2, 5); // e.g., رحم from الرحمن
-    if (stem && recognizedLetters.includes('ل' + stem)) {
-      recordSwap('sun_letter_lam', `${sw.word} (silent ل)`, `ل${stem}`);
+  // Score using skeleton-normalized comparison against BOTH target Arabic AND teacher transcript
+  const recSkel = normalizeForSkeleton(recognizedRaw);
+  const targetSkel = normalizeForSkeleton(targetArabic);
+  const targetSkelAcc = alignCharacters(targetSkel, recSkel).accuracy;
+
+  let teacherSkelAcc = 0;
+  if (teacherRaw) {
+    const teacherSkel = normalizeForSkeleton(teacherRaw);
+    if (teacherSkel) {
+      teacherSkelAcc = alignCharacters(teacherSkel, recSkel).accuracy;
     }
   }
 
-  // Check Moon-Letter Lam omission (missing 'ل' before a Moon Letter)
-  for (const mw of moonWords) {
-    const stem = mw.clean.slice(2, 5); // e.g., حمد from الحمد
-    if (stem && !recognizedLetters.includes('ل' + stem) && recognizedLetters.includes(stem)) {
-      recordSwap('moon_letter_lam', `${mw.word} (clear ل)`, stem);
-    }
-  }
+  const bestAccuracy = Math.max(alignment.accuracy, targetSkelAcc, teacherSkelAcc);
 
   return {
-    accuracy: alignment.accuracy,
+    accuracy: bestAccuracy,
     recognizedLetters,
-    targetLetters: phoneticTarget,
+    targetLetters,
+    teacherLetters,
     detectedMistakes: Array.from(mistakeSet),
     specificSwaps,
   };
+}
+
+/**
+ * Targeted Wav2Vec2 q4 cross-check strictly for ح -> هـ/خ on memorized Quranic phrases
+ * where tajweed-v2 auto-repairs (e.g. الرحمن الرحيم). Ignores unrelated noisy spellings
+ * (such as بشم/بصم) so it never introduces false alarms.
+ */
+function checkWav2VecHaSwapOnly(recognizedRaw, targetArabic) {
+  if (!recognizedRaw || !targetArabic) return null;
+  const recognizedLetters = normalizeArabicText(recognizedRaw);
+  const targetLetters = normalizeArabicText(targetArabic);
+  if (!recognizedLetters || !targetLetters.includes('ح')) return null;
+
+  const alignment = alignCharacters(targetLetters, recognizedLetters);
+  const swaps = [];
+  for (const sub of alignment.substitutions) {
+    if (sub.expected === 'ح' && (sub.actual === 'ه' || sub.actual === 'خ')) {
+      swaps.push({ code: 'ha_confusion', expected: 'ح', actual: sub.actual, source: 'wav2vec2' });
+    }
+  }
+  return swaps.length > 0 ? swaps : null;
 }
 
 // ── 4. OPTIONAL WEB SPEECH API FALLBACK (when Worker unavailable) ───────────
@@ -695,50 +988,168 @@ function buildPrecisionFeedback({
   mfccScore,
   phonemeScore,
   confusionResult,
+  tajweedEval,
+  hasMidPhraseWasl,
   phrase,
   tDur,
   uDur,
+  rawDurationMs,
+  trimmedDurationMs,
+  maxMidPauseMs,
+  studentHeard,
+  wav2vecHeard,
+  expectedCanonical,
   teacherMissing,
   engineUsed,
+  asrDtype,
 }) {
   const details = [];
   const passed = totalScore >= 80;
   const guide = phrase?.feedback_guide || {};
   const mistakes = new Set(confusionResult?.detectedMistakes || []);
-  const hasConfusionData = Boolean(confusionResult);
+  const mistakeDetails = tajweedEval?.mistakeDetails || [];
+  const hasConfusionData = Boolean(confusionResult || tajweedEval);
+  const wordCount = (phrase?.arabic || '').trim().split(/\s+/).filter(Boolean).length;
+  const isStrictWaslPhrase = Boolean(hasMidPhraseWasl);
+  const hasTimedFlowPause = wordCount > 1 && maxMidPauseMs > 430;
+  const hasWaslGlottalBreak = isStrictWaslPhrase && mistakes.has('wasl_break');
+  const showWaslCard = (isStrictWaslPhrase && hasTimedFlowPause) || hasWaslGlottalBreak;
+  const showGentleFlowCard = !isStrictWaslPhrase && (hasTimedFlowPause || mistakes.has('flow_stall'));
 
-  // 1. Word Connection / Wasl & Flow (only show if score < 80 AND rhythm genuinely dipped — never dock points just for pausing)
-  if (!passed && rhythmScore !== null && rhythmScore < 72) {
+  // 1. Word Connection / Hamzat al-Wasl (ONLY when verse actually has mid-phrase Hamzat al-Wasl)
+  if (showWaslCard) {
     if (phrase?.id?.includes('fatiha_1') || phrase?.arabic?.includes('الرَّحْمَٰنِ')) {
       details.push({
         type: 'Word Connection (Hamzat al-Wasl) 🌊',
-        message: 'It sounded like the words were separated instead of gliding smoothly together!',
+        message: hasTimedFlowPause
+          ? `We noticed a ${maxMidPauseMs}ms pause mid-phrase — let the words glide smoothly together on one breath!`
+          : 'We heard a brief stop or glottal break between the connected words — try gliding straight through on one breath!',
         advice:
           'In "Bismil laher RaHmannir RaHeem", the words are not meant to be read as separate units. The connecting Alif becomes silent when you are in the middle of recitation, so you slide straight from one word into the next.\n\nTry saying it like a single smooth phrase flowing out on one breath. Imagine you are pouring water from a jug — steady and continuous, never stopping mid-pour!',
       });
     } else {
       details.push({
-        type: 'Flow & Connection 🌊',
-        message: 'Try letting the words flow smoothly into each other without breaking the connection.',
+        type: 'Flow & Connection (Hamzat al-Wasl) 🌊',
+        message: hasTimedFlowPause
+          ? `A ${maxMidPauseMs}ms pause broke the flow mid-phrase — try letting the connecting words glide smoothly together.`
+          : 'We heard a slight stop between connected words — try letting the words glide smoothly together.',
         advice:
-          'When reciting continuously, connecting Alifs at the start of words become silent so you glide directly from one word into the next.\n\nImagine your voice is a single ribbon being pulled out — it should flow steadily without breaking in the middle!',
+          'When reciting continuously, connecting Alifs (Hamzat al-Wasl) inside a phrase become silent so you slide straight from one word into the next.\n\nImagine your voice is a single ribbon being pulled out — it should flow steadily without breaking across the connection!',
       });
     }
+  } else if (showGentleFlowCard) {
+    const isJarringStall = maxMidPauseMs > 800 || mistakes.has('flow_stall');
+    details.push({
+      type: 'Smooth Recitation Flow 🌊',
+      message: isJarringStall
+        ? `We heard a longer ${maxMidPauseMs}ms pause halfway through — try reciting the phrase in one smooth, steady attempt.`
+        : `Gentle tip: we noticed a brief ${maxMidPauseMs}ms breath pause mid-verse — your prayer recitation is completely valid, and keeping one calm flow will make it feel even smoother!`,
+      advice:
+        'A brief pause between separate clauses does not affect validity, so take your time! When you feel ready, try letting the whole phrase ride gently on one unhurried breath.',
+    });
   }
 
-  // 2. Precision Letter / Tajweed Cards
-  //    - When Wav2Vec2/WebSpeech transcript is available (hasConfusionData), trigger ONLY on actual detected swaps.
-  //    - When in MFCC+DTW fallback mode (!hasConfusionData) and !passed, surface the phrase's relevant Sun/Moon & Two H rules + videos.
+  // 2. Precision Ja'fari & Tajweed Cards (ALL independent detectors — never suppress one for another!)
   const targetedCards = [];
 
-  // 2a. Two H Letters (ح vs هـ)
+  const vowelNameMap = {
+    'َ': 'Fatha ("a")',
+    'ِ': 'Kasrah ("i")',
+    'ُ': 'Dammah ("u")',
+  };
+
+  // 2a. Short Vowels (Harakat: Fatha / Kasrah / Dammah)
+  if (mistakes.has('wrong_harakat')) {
+    const vowelM = mistakeDetails.find((m) => m.code === 'wrong_harakat');
+    const wordHint = vowelM?.word ? ` on "${vowelM.word}"` : '';
+    const swapDetail = vowelM?.expected && vowelM?.actual && vowelNameMap[vowelM.expected] && vowelNameMap[vowelM.actual]
+      ? ` — we heard ${vowelNameMap[vowelM.actual]} where ${vowelNameMap[vowelM.expected]} belongs`
+      : '';
+    targetedCards.push({
+      type: 'Short Vowels (Harakat) 🎯',
+      message: `A short vowel sound shifted${wordHint}${swapDetail}. In prayer Arabic, keeping each short vowel crisp keeps the meaning intact.`,
+      advice:
+        'Arabic uses three tiny vowel marks written above or below letters: Fatha (ـَ sounds like short "a"), Kasrah (ـِ sounds like short "i"), and Dammah (ـُ sounds like short "u"). A small change in one mark can change who is speaking — for example, saying an3am-ta ("You favored") with a Fatha vs. an3am-tu ("I favored") with a Dammah.\n\nTake a calm look at the vowel mark on each syllable and hold it cleanly without letting it drift into "u" or "i".',
+      video_link: {
+        url: 'https://www.youtube.com/results?search_query=arabic+short+vowels+harakat+fatha+kasra+damma+tajweed',
+        title: 'Online Video Bonus: Arabic Short Vowels (Harakat)',
+        isOptionalOnlineBonus: true,
+      },
+    });
+  }
+
+  // 2b. Doubled Letters (Shaddah ّ)
+  if (mistakes.has('dropped_shaddah')) {
+    const shadM = mistakeDetails.find((m) => m.code === 'dropped_shaddah');
+    const wordHint = shadM?.word ? ` in "${shadM.word}"` : '';
+    const letterHint = shadM?.actual
+      ? ` — your "${shadM.actual}" sounded single instead of a firm doubled hold`
+      : '';
+    targetedCards.push({
+      type: 'Doubled Letters (Shaddah ّ) ✨',
+      message: `The doubled letter${wordHint} sounded single${letterHint}. Give the letter with the little "w" mark (ّ) a clear two-beat hold!`,
+      advice:
+        'A Shaddah (ّ) works just like saying the doubled "n" in English "pen knife" or the doubled "t" in "hat trick" — you lean lightly onto the consonant and hold it twice as long before moving to the next vowel.\n\nFor example, say "Iy-yaka" with a calm two-beat hold on the "y" instead of a quick single "I-yaka" so every letter of the verse is preserved.',
+      video_link: {
+        url: 'https://www.youtube.com/results?search_query=how+to+pronounce+shaddah+in+quran+tajweed',
+        title: 'Online Video Bonus: Mastering Doubled Letters (Shaddah)',
+        isOptionalOnlineBonus: true,
+      },
+    });
+  }
+
+  // 2c. Long Vowel Stretch (Binding Madd Lazim on الضَّالِّينَ / Long Madd)
+  if (mistakes.has('short_madd')) {
+    const maddM = mistakeDetails.find((m) => m.code === 'short_madd');
+    const wordHint = maddM?.word ? ` in "${maddM.word}"` : '';
+    targetedCards.push({
+      type: 'Long Vowel Stretch (Madd) 🎵',
+      message: `Your long vowel stretch${wordHint} felt rushed — give that open "aa" sound a calm, steady hold before landing on the doubled letter!`,
+      advice:
+        'When a long stretched vowel runs straight into a doubled letter (like the "aaa" right before the doubled L in "walad-doll-leen"), stretching the vowel steadily for 4 to 6 calm beats prepares your tongue to land firmly on the double L.\n\nImagine pulling a smooth silk ribbon out at one steady speed — unhurried and even, rather than snapping quickly through it.',
+      video_link: {
+        url: 'https://www.youtube.com/results?search_query=madd+lazim+al+fatiha+walad+daalleen+tajweed',
+        title: 'Online Video Bonus: Steady Long Vowel Stretch (Madd)',
+        isOptionalOnlineBonus: true,
+      },
+    });
+  }
+
+  // 2d. Sun vs Moon Letters ('Al-') — directly triggered by tajweed-v2 detecting spoken 'ل' OR MFCC fallback
+  const hasSunLetter =
+    /ال[تثدذرزسشصضطظن]\u0651/.test(phrase?.arabic || '') ||
+    phrase?.arabic?.includes('الرَّحْمَٰنِ') ||
+    phrase?.arabic?.includes('الرَّحِيمِ') ||
+    phrase?.arabic?.includes('الدِّينِ') ||
+    phrase?.arabic?.includes('الصِّرَاطَ') ||
+    phrase?.arabic?.includes('الضَّالِّينَ');
+  const showSunMoonCard =
+    mistakes.has('sun_letter_al') ||
+    (!tajweedEval && !passed && hasSunLetter && (mfccScore !== null ? mfccScore < 72 : !hasConfusionData));
+
+  if (showSunMoonCard) {
+    targetedCards.push({
+      type: "Sun vs Moon Letters Rule ('Al-') ☀️🌙",
+      message: mistakes.has('sun_letter_al')
+        ? "We heard the 'L' sound of 'Al-' before a Sun Letter — remember to skip the 'L' completely and double the next letter!"
+        : "Double-check the Sun & Moon Letters rule for 'Al-' (ال) here — make sure silent Sun 'L's skip cleanly into the next letter!",
+      advice:
+        "Let's keep this super simple:\n\n1️⃣ SUN LETTERS: When a letter after \"Al-\" has a little \"w\" mark (Shaddah ّ) above it, skip the \"L\" completely and double the next letter — just like the silent 'k' in English \"know\" or the silent 'w' in \"write\"! Example: \"Ar-RaHman\" (not \"Al-RaHman\").\n\n2️⃣ MOON LETTERS: These letters are \"friendly\" with the \"L\", so you pronounce \"Al-\" clearly and fully. Example: \"Al-Hamdu\".",
+      video_link: {
+        url: 'https://www.youtube.com/watch?v=uae_6YcB31I',
+        title: 'Sun & Moon Letters Explained — Full Video Lesson',
+      },
+    });
+  }
+
+  // 2e. Two H Letters (ح vs هـ)
   const showHaCard =
     mistakes.has('ha_confusion') ||
     (!hasConfusionData && !passed && (phrase?.arabic?.includes('ح') || phrase?.arabic?.includes('الرَّحْمَٰنِ') || phrase?.arabic?.includes('الرَّحِيمِ') || phrase?.arabic?.includes('الْحَمْدُ')));
 
   if (showHaCard) {
     targetedCards.push({
-      type: passed ? 'Gentle Polish: The Two H Letters (ح vs هـ) 🗣️' : 'The Two H Letters (ح vs هـ) 🗣️',
+      type: 'The Two H Letters (ح vs هـ) 🗣️',
       message: mistakes.has('ha_confusion')
         ? "We noticed your 'ح' (sharp throat H) sounded closer to soft 'هـ' (English h). Let's sharpen that throat friction!"
         : "Watch out for the two H letters here — make sure 'ح' (H) has that warm throat friction rather than sounding like soft 'هـ' (h)!",
@@ -752,14 +1163,14 @@ function buildPrecisionFeedback({
     });
   }
 
-  // 2b. Deep 'Ayn (ع)
+  // 2f. Deep 'Ayn (ع)
   const showAynCard =
     mistakes.has('ayn_confusion') ||
     (!hasConfusionData && !passed && phrase?.arabic?.includes('ع'));
 
   if (showAynCard) {
     targetedCards.push({
-      type: passed ? "Gentle Polish: The Deep 'Ayn (ع / 3) 🎙️" : "Deep 'Ayn (ع / 3) Articulation 🎙️",
+      type: "Deep 'Ayn (ع / 3) Articulation 🎙️",
       message: "The letter 'ع' (3) sounded a little light or skipped — let's give it that rich, warm throat sound!",
       advice:
         "This letter doesn't exist in English, so take it easy on yourself! Instead of saying a plain 'a' vowel, gently tighten the middle of your throat (a touch deeper than ح) so words like '3alameen' and 'na3budu' have a clear, resonant depth.",
@@ -771,33 +1182,8 @@ function buildPrecisionFeedback({
     });
   }
 
-  // 2c. Sun vs Moon Letters (ال)
-  const showSunMoonCard =
-    mistakes.has('sun_letter_lam') ||
-    mistakes.has('moon_letter_lam') ||
-    (!hasConfusionData && !passed && (phrase?.arabic?.includes('ال') || phrase?.arabic?.includes('الرَّحْمَٰنِ') || phrase?.arabic?.includes('الرَّحِيمِ') || phrase?.arabic?.includes('الدِّينِ') || phrase?.arabic?.includes('الْحَمْدُ')));
-
-  if (showSunMoonCard) {
-    const msg = mistakes.has('sun_letter_lam')
-      ? "In your recording, we heard the 'L' sound of 'Al-' coming through — but here it becomes completely silent because of a Sun Letter!"
-      : mistakes.has('moon_letter_lam')
-      ? "Make sure the 'L' sound of 'Al-' comes through clearly here, because it is followed by a Moon Letter!"
-      : "Double-check the Sun & Moon Letters rule for 'Al-' (ال) in this verse — make sure silent 'L's are skipped and Moon 'L's are pronounced clearly!";
-
-    targetedCards.push({
-      type: passed ? "Gentle Polish: Sun vs Moon Letters ('Al-') ☀️🌙" : "Sun vs Moon Letters Rule ('Al-') ☀️🌙",
-      message: msg,
-      advice:
-        "Let's keep this super simple:\n\n1️⃣ SUN LETTERS: When a letter after \"Al-\" has a little \"w\" mark (Shaddah ّ) above it, skip the \"L\" completely and double the next letter — just like the silent 'k' in English \"know\" or the silent 'w' in \"write\"! Example: \"Ar-RaHman\" (not \"Al-RaHman\").\n\n2️⃣ MOON LETTERS: These letters are \"friendly\" with the \"L\", so you pronounce \"Al-\" clearly and fully. Example: \"Al-Hamdu\".",
-      video_link: {
-        url: 'https://www.youtube.com/watch?v=uae_6YcB31I',
-        title: 'Sun & Moon Letters Explained — Full Video Lesson',
-      },
-    });
-  }
-
-  // 2d. Heavy Letters (Tafkheem): ق/ك, ص/س, ض/د, ط/ت, ظ/ذ
-  const heavyMistakes = ['qaf_kaf', 'sad_sin', 'dad_dal', 'ta_ta', 'za_confusion'].filter(m =>
+  // 2g. Heavy & Throat Consonants (Tafkheem / Ghayn): ق/ك, ص/س, ض/د, ط/ت, ظ/ذ, غ/خ
+  const heavyMistakes = ['qaf_kaf', 'sad_sin', 'dad_dal', 'ta_ta', 'za_confusion', 'ghayn_confusion'].filter(m =>
     mistakes.has(m)
   );
   if (heavyMistakes.length > 0) {
@@ -806,24 +1192,23 @@ function buildPrecisionFeedback({
       sad_sin: 'ص sounded closer to a light س (s)',
       dad_dal: 'ض sounded closer to a light د (d)',
       ta_ta: 'ط sounded closer to a light ت (t)',
-      za_confusion: 'ظ sounded closer to a light ذ/ز (z)',
+      za_confusion: 'ظ sounded closer to a light ذ/ب (th/b)',
+      ghayn_confusion: 'غ sounded closer to ك/خ (k/kh)',
     };
     targetedCards.push({
-      type: passed ? 'Gentle Polish: Full-Mouth Letters ⚖️' : 'Full-Mouth Letters (Tafkheem) ⚖️',
-      message: `A heavy letter sounded a little light: ${heavyMistakes.map(m => swapLabels[m]).join('; ')}.`,
+      type: 'Full-Mouth Letters (Tafkheem) ⚖️',
+      message: `A distinct letter slipped: ${heavyMistakes.map(m => swapLabels[m]).join('; ')}.`,
       advice:
-        'Some Arabic letters (like ق, ص, ض, ط, ظ) are "full-mouth" letters — imagine holding a tiny bit of warm air in the back of your mouth and raising the back of your tongue so the sound feels rich and round rather than flat. Every practice session gets you closer! 🧘‍♂️',
+        'Some Arabic letters (like ق, ص, ض, ط, ظ, غ) come from deeper in the mouth or throat — gently round the back of your mouth so each letter stays rich and distinct rather than flattening out. Every practice take brings you closer! 🧘‍♂️',
     });
   }
 
-  // Cap gentle polish cards to 2 when user passed (80%-94%)
-  if (passed && totalScore < 95 && targetedCards.length > 0) {
-    details.push(...targetedCards.slice(0, 2));
-  } else if (!passed) {
+  // Show ALL detected targeted cards together (never suppress simultaneous mistakes)
+  if (targetedCards.length > 0) {
     details.push(...targetedCards);
   }
 
-  // Honest fallback guidance when Wav2Vec2/WebSpeech wasn't available
+  // Honest fallback guidance only when no phoneme model succeeded
   if (!hasConfusionData && !passed) {
     details.push({
       type: 'Let’s Polish the Sound Together 🎯',
@@ -834,12 +1219,12 @@ function buildPrecisionFeedback({
   }
 
   // 3. Pacing / Madd Check
-  if (tDur && uDur && uDur / tDur < 0.72 && !passed) {
+  if (tDur && uDur && uDur / tDur < 0.72 && !passed && !mistakes.has('short_madd')) {
     details.push({
       type: 'Take Your Time with Long Vowels 🏎️',
-      message: 'Whoa, speed racer! Your timing was noticeably faster than the teacher — some vowels need a little more room to breathe.',
+      message: 'Your pacing was noticeably faster than the teacher — give long vowels a calm, unhurried stretch.',
       advice:
-        'Imagine pulling a ribbon slowly through your fingers — give elongated vowels (like "Raaahmaaan" and "RaHeeem") a gentle 2-count stretch so they feel calm and melodic.',
+        'Imagine pulling a ribbon slowly through your fingers — give elongated vowels a steady 2-count stretch so they feel calm and melodic.',
     });
   }
 
@@ -862,14 +1247,14 @@ function buildPrecisionFeedback({
     details.unshift({
       type: 'Mastery Check ✨',
       message:
-        mistakes.size === 0
-          ? "Masha'Allah, simply beautiful! 🎉"
-          : "Masha'Allah, you passed! 🎉 Take a look at the gentle tip below if you'd like to polish it even further.",
+        totalScore >= 90
+          ? "Masha'Allah — Beautifully Recited! 🎉"
+          : "Masha'Allah — Clear & Valid! 🎉",
       advice:
         (guide.key_points?.length ? `You've done a lovely job with: ${guide.key_points.join(' • ')}. ` : '') +
         (teacherMissing
           ? 'Keep up this wonderful momentum!'
-          : 'Your flow and pronunciation are coming together beautifully. Keep up this incredible energy! 🌟'),
+          : 'Your Arabic letters, vowels, and flow are solid. Keep practicing anytime to polish your rhythm even further! 🌟'),
     });
   }
 
@@ -881,19 +1266,31 @@ function buildPrecisionFeedback({
     clarityScore: mfccScore ?? phonemeScore ?? totalScore,
     phonemeScore: phonemeScore ?? null,
     mfccScore: mfccScore ?? null,
-    rawTranscript: confusionResult ? confusionResult.recognizedLetters : null,
+    rawTranscript: studentHeard || confusionResult?.recognizedLetters || null,
     detectedMistakes: Array.from(mistakes),
+    mistakeDetails,
     analysisEngine: engineUsed,
     teacherMissing,
     details,
     debug: {
+      tajweedScore: tajweedEval?.accuracy ?? null,
+      wav2vec2Score: phonemeScore ?? null,
+      mfccScore: mfccScore ?? null,
+      finalScore: totalScore,
       durationScore,
       rhythmScore,
-      mfccScore,
-      phonemeScore,
+      asrDtype: asrDtype || null,
+      rawDurationMs: rawDurationMs ?? null,
+      trimmedDurationMs: trimmedDurationMs ?? null,
+      maxMidPauseMs: maxMidPauseMs ?? 0,
+      studentHeard: studentHeard || null,
+      wav2vecHeard: wav2vecHeard || null,
+      expectedCanonical: expectedCanonical || null,
       mistakes: Array.from(mistakes),
-      recognizedLetters: confusionResult?.recognizedLetters || '',
-      targetLetters: confusionResult?.targetLetters || '',
+      mistakeDetails,
+      detectedSwaps: confusionResult?.specificSwaps || mistakeDetails || [],
+      recognizedLetters: tajweedEval ? (studentHeard || '') : (confusionResult?.recognizedLetters || ''),
+      targetLetters: expectedCanonical || confusionResult?.targetLetters || '',
     },
   };
 }
@@ -902,16 +1299,22 @@ function buildPrecisionFeedback({
 
 export const AudioAnalysisService = {
   /**
-   * Optional lazy pre-loader for the Wav2Vec2 worker (safe to call on PronunciationLab mount).
+   * Warm up ONLY the 25.9 MB tajweed-v2 model on mount (never preloading 95 MB Wav2Vec2 on iPhone).
    */
   warmupModel: async () => {
     try {
-      await callWorker('warmup');
+      await callTajweedWorker('warmup');
       return true;
     } catch {
       return false;
     }
   },
+
+  /**
+   * Immediately terminate the 95 MB Wav2Vec2 q4 worker when leaving a cross-check phrase
+   * to keep iOS Safari per-tab RAM safely below Jetsam limits.
+   */
+  unloadWav2Vec2Worker,
 
   isWebSpeechAvailable: isWebSpeechSupported,
 
@@ -921,7 +1324,7 @@ export const AudioAnalysisService = {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       audioCtx = new AudioCtx();
 
-      // 1. Decode & resample user recording to 16kHz mono + trim silence
+      // 1. Decode & resample user recording to 16kHz mono + trim silence (with 180ms pre-roll)
       const user16k = await decodeTo16kMono(audioCtx, userBlob);
       const userTrim = trimSilence(user16k, TARGET_SAMPLE_RATE);
 
@@ -953,7 +1356,7 @@ export const AudioAnalysisService = {
         teacherMissing = true;
       }
 
-      // 3. Acoustic Comparison (MFCC + DTW) if teacher audio exists
+      // 3. Acoustic Comparison (MFCC + DTW) — strictly un-padded trimmed speech
       let mfccScore = null;
       let rhythmScore = null;
       let durationScore = null;
@@ -966,37 +1369,109 @@ export const AudioAnalysisService = {
         durationScore = compareDuration(teacherTrim.duration, userTrim.duration);
       }
 
-      // 4. Raw Phoneme/Letter Recognition via Wav2Vec2 Web Worker (lazy try/catch)
+      // 4. Primary Phoneme Evaluation via tajweed-v2 (25.9 MB plain WASM, solo by default)
+      const targetMeta = phrase?.arabic ? buildTajweedTarget(phrase.arabic, phrase) : null;
+      let tajweedEval = null;
       let confusionResult = null;
       let phonemeScore = null;
       let engineUsed = 'mfcc+dtw';
+      let asrDtype = null;
       let workerError = null;
+      let studentHeard = null;
+      let wav2vecHeard = null;
+      const mergedMistakes = new Set();
 
-      if (phrase?.arabic && !workerFailed) {
+      if (targetMeta && targetMeta.units.length > 0) {
         try {
-          // Clone trimmed Float32Array so we can transfer cleanly without detaching userTrim
-          const audioCopy = new Float32Array(userTrim.trimmed);
+          const tjCopy = new Float32Array(userTrim.trimmed);
+          const tjRes = await callTajweedWorker('transcribe', { audioData: tjCopy }, [tjCopy.buffer]);
+          if (tjRes?.text !== undefined) {
+            studentHeard = tjRes.text.trim();
+            asrDtype = 'tajweed-v2';
+            tajweedEval = evaluateTajweedRecognized(studentHeard, targetMeta);
+            phonemeScore = tajweedEval.accuracy;
+            tajweedEval.detectedMistakes.forEach((m) => mergedMistakes.add(m));
+            engineUsed = teacherMissing ? 'tajweed-v2-only' : 'tajweed-v2+mfcc';
+          }
+        } catch (err) {
+          workerError = err?.message || 'tajweed-v2 failed';
+          console.warn('[AudioAnalysisService] tajweed-v2 unavailable, falling back:', workerError);
+        }
+      }
+
+      // 4b. Timed pause detector:
+      // - Mid-phrase Hamzat al-Wasl verses (e.g. Bismillah / Al-Hamdu / Rabbil-3alameen): > 430ms triggers strict wasl_break (< 80%)
+      // - Non-Wasl verses (e.g. Fatiha 1:5 Iyyaka na'budu wa iyyaka nasta'een): brief clause breaths <= 800ms do NOT invalidate prayer;
+      //   only a jarring > 800ms stall triggers a flow_stall cap (< 80%), while 431-800ms shows a gentle tip without capping.
+      const wordCount = (targetMeta?.words?.length || (phrase?.arabic || '').trim().split(/\s+/).filter(Boolean).length);
+      const hasMidPhraseWasl = (targetMeta?.waslBoundaries?.length || 0) > 0;
+      if (wordCount > 1 && hasMidPhraseWasl && userTrim.maxMidPauseMs > 430) {
+        mergedMistakes.add('wasl_break');
+      } else if (wordCount > 1 && !hasMidPhraseWasl && userTrim.maxMidPauseMs > 800) {
+        mergedMistakes.add('flow_stall');
+      }
+
+      // 4c. Targeted Sequential Wav2Vec2 q4 Cross-Check ONLY on memorized ح phrases
+      //     (runs even if tajweed-v2 already failed another rule like Al- so BOTH errors trigger;
+      //      skips only if tajweed-v2 already caught ha_confusion itself).
+      if (tajweedEval && phrase?.needsWav2VecCrossCheck && !workerFailed && !mergedMistakes.has('ha_confusion')) {
+        try {
+          const userNormAudio = normalizeAudioGain(userTrim.trimmed);
+          const asrPadded = padWithDigitalSilence(userNormAudio, TARGET_SAMPLE_RATE, 350, 15);
+          const w2Copy = new Float32Array(asrPadded);
+          const w2Res = await callWorker(
+            'transcribe',
+            { audioData: w2Copy, sampleRate: TARGET_SAMPLE_RATE },
+            [w2Copy.buffer]
+          );
+          if (w2Res?.text) {
+            wav2vecHeard = w2Res.text.trim();
+            asrDtype = 'tajweed-v2+q4';
+            engineUsed = teacherMissing ? 'tajweed-v2+wav2vec2' : 'tajweed-v2+wav2vec2+mfcc';
+            const haSwaps = checkWav2VecHaSwapOnly(wav2vecHeard, phrase.arabic);
+            if (haSwaps) {
+              mergedMistakes.add('ha_confusion');
+              tajweedEval.mistakeDetails.push(...haSwaps);
+            }
+          }
+        } catch (w2Err) {
+          // Graceful low-RAM fallback: keep tajweed-v2 + MFCC result intact
+          console.warn('[AudioAnalysisService] Optional Wav2Vec2 cross-check skipped:', w2Err?.message);
+        }
+      } else if (!phrase?.needsWav2VecCrossCheck && workerInstance) {
+        // Free Wav2Vec2 RAM immediately when practicing non-cross-check phrases (like Fatiha 1:7)
+        unloadWav2Vec2Worker();
+      }
+
+      // 4d. Device Fallback if tajweed-v2 was unavailable: try Wav2Vec2 -> Web Speech -> MFCC-only
+      if (!tajweedEval && phrase?.arabic && !workerFailed) {
+        try {
+          const userNormAudio = normalizeAudioGain(userTrim.trimmed);
+          const asrPadded = padWithDigitalSilence(userNormAudio, TARGET_SAMPLE_RATE, 350, 15);
+          const audioCopy = new Float32Array(asrPadded);
           const workerRes = await callWorker(
             'transcribe',
             { audioData: audioCopy, sampleRate: TARGET_SAMPLE_RATE },
             [audioCopy.buffer]
           );
-
           if (workerRes?.text !== undefined) {
-            confusionResult = analyzeArabicConfusion(workerRes.text, phrase.arabic);
+            studentHeard = workerRes.text.trim();
+            asrDtype = workerRes.dtype || 'q4';
+            confusionResult = analyzeArabicConfusion(studentHeard, phrase.arabic, null);
             phonemeScore = confusionResult?.accuracy ?? null;
+            (confusionResult?.detectedMistakes || []).forEach((m) => mergedMistakes.add(m));
             engineUsed = teacherMissing ? 'wav2vec2-only' : 'wav2vec2+mfcc';
           }
         } catch (err) {
           workerError = err?.message || 'Worker failed';
-          console.warn('[AudioAnalysisService] Wav2Vec2 unavailable, using MFCC+DTW fallback:', workerError);
         }
       }
 
-      // 4b. If Wav2Vec2 worker failed/timed out and a Web Speech API live transcript hint was provided, use it!
-      if (confusionResult === null && liveTranscriptHint && phrase?.arabic) {
-        confusionResult = analyzeArabicConfusion(liveTranscriptHint, phrase.arabic);
+      if (!tajweedEval && confusionResult === null && liveTranscriptHint && phrase?.arabic) {
+        studentHeard = liveTranscriptHint.trim();
+        confusionResult = analyzeArabicConfusion(studentHeard, phrase.arabic, null);
         phonemeScore = confusionResult?.accuracy ?? null;
+        (confusionResult?.detectedMistakes || []).forEach((m) => mergedMistakes.add(m));
         engineUsed = teacherMissing ? 'webspeech-only' : 'webspeech+mfcc';
       }
 
@@ -1018,18 +1493,31 @@ export const AudioAnalysisService = {
         };
       }
 
-      // 6. Compute Weighted Score (never dock points for natural pauses!)
+      // 6. Compute Weighted Score + Strict Ja'fari Validity Cap (< 80% on any real mistake)
       let totalScore = 0;
       if (phonemeScore !== null && mfccScore !== null) {
-        // Best mode: Wav2Vec2 Phoneme Recognition (70%) + Teacher MFCC Vocal Match (30%)
-        totalScore = Math.round(phonemeScore * 0.7 + mfccScore * 0.3);
+        totalScore = Math.round(phonemeScore * 0.72 + mfccScore * 0.28);
       } else if (phonemeScore !== null) {
-        // Teacher reference audio missing -> grade directly from Wav2Vec2 phoneme match
         totalScore = phonemeScore;
       } else {
-        // Fallback mode: MFCC + DTW (75%) + Duration (25%) — no pause penalty!
         totalScore = Math.round(mfccScore * 0.75 + durationScore * 0.25);
       }
+
+      const mistakeCount = mergedMistakes.size;
+      if (mistakeCount > 0) {
+        const penalty = Math.min(28, 10 + (mistakeCount - 1) * 7);
+        const maxAllowedCap = Math.max(45, 76 - (mistakeCount - 1) * 5);
+        totalScore = Math.max(25, Math.min(totalScore - penalty, maxAllowedCap));
+      } else if (wordCount > 1 && hasMidPhraseWasl && userTrim.maxMidPauseMs > 430) {
+        totalScore = Math.max(25, Math.min(totalScore - 10, 76));
+      }
+
+      const combinedConfusion = {
+        recognizedLetters: studentHeard || confusionResult?.recognizedLetters || '',
+        targetLetters: targetMeta?.canonicalText || confusionResult?.targetLetters || '',
+        detectedMistakes: Array.from(mergedMistakes),
+        specificSwaps: tajweedEval?.mistakeDetails || confusionResult?.specificSwaps || [],
+      };
 
       const result = buildPrecisionFeedback({
         totalScore,
@@ -1037,12 +1525,21 @@ export const AudioAnalysisService = {
         rhythmScore,
         mfccScore,
         phonemeScore,
-        confusionResult,
+        confusionResult: combinedConfusion,
+        tajweedEval,
+        hasMidPhraseWasl,
         phrase,
         tDur: teacherTrim?.duration || null,
         uDur: userTrim.duration,
+        rawDurationMs: userTrim.rawDurationMs,
+        trimmedDurationMs: userTrim.trimmedDurationMs,
+        maxMidPauseMs: userTrim.maxMidPauseMs,
+        studentHeard,
+        wav2vecHeard,
+        expectedCanonical: targetMeta?.canonicalText || null,
         teacherMissing,
         engineUsed,
+        asrDtype,
       });
       if (workerError) result.debug.workerError = workerError;
       return result;
@@ -1058,6 +1555,78 @@ export const AudioAnalysisService = {
             advice: 'Please ensure microphone permissions are granted and try recording again.',
           },
         ],
+      };
+    } finally {
+      if (audioCtx && audioCtx.state !== 'closed') {
+        audioCtx.close().catch(() => {});
+      }
+    }
+  },
+
+  /**
+   * Superadmin Sandbox: Warm up tajweed-v2 ONNX worker and return config vocabulary.
+   */
+  warmupTajweedV2Sandbox: async () => {
+    return await callTajweedWorker('warmup');
+  },
+
+  /**
+   * Superadmin Sandbox: Run ANY Blob or audio URL through the standalone tajweed-v2
+   * ONNX worker without modifying production Wav2Vec2/MFCC scoring or trimming speech edges.
+   */
+  testTajweedV2Sandbox: async (audioSource) => {
+    let audioCtx = null;
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioCtx();
+      const audio16k = await decodeTo16kMono(audioCtx, audioSource);
+      const copy = new Float32Array(audio16k);
+      return await callTajweedWorker('transcribe', { audioData: copy }, [copy.buffer]);
+    } finally {
+      if (audioCtx && audioCtx.state !== 'closed') {
+        audioCtx.close().catch(() => {});
+      }
+    }
+  },
+
+  /**
+   * Superadmin Sandbox (Phase 1): Run ANY Blob/URL strictly through the existing
+   * Wav2Vec2 q4 worker using the same preprocessing as analyzeAudio, without
+   * altering student-facing scoring.
+   */
+  testWav2Vec2RawSandbox: async (audioSource) => {
+    let audioCtx = null;
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioCtx();
+      const t0 = performance.now();
+      const audio16k = await decodeTo16kMono(audioCtx, audioSource);
+      const trim = trimSilence(audio16k, TARGET_SAMPLE_RATE);
+      if (trim.isSilent) {
+        return {
+          text: '(silent)',
+          dtype: null,
+          rawDurationMs: trim.rawDurationMs,
+          trimmedDurationMs: 0,
+          maxMidPauseMs: 0,
+          inferenceMs: Math.round(performance.now() - t0),
+        };
+      }
+      const normAudio = normalizeAudioGain(trim.trimmed);
+      const asrPadded = padWithDigitalSilence(normAudio, TARGET_SAMPLE_RATE, 350, 15);
+      const copy = new Float32Array(asrPadded);
+      const workerRes = await callWorker(
+        'transcribe',
+        { audioData: copy, sampleRate: TARGET_SAMPLE_RATE },
+        [copy.buffer]
+      );
+      return {
+        text: (workerRes?.text || '').trim() || '(empty)',
+        dtype: workerRes?.dtype || 'q4',
+        rawDurationMs: trim.rawDurationMs,
+        trimmedDurationMs: trim.trimmedDurationMs,
+        maxMidPauseMs: trim.maxMidPauseMs,
+        inferenceMs: Math.round(performance.now() - t0),
       };
     } finally {
       if (audioCtx && audioCtx.state !== 'closed') {

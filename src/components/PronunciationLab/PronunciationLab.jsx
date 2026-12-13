@@ -17,6 +17,39 @@ const KEY_AUDIO_LABELS = {
     translit_key_3: '3 (ع)',
 };
 
+const ALWAYS_SHOW_PROB_TOKENS = new Set(['ح', 'ه', 'غ', 'خ', 'ض', 'د', 'ذ', 'ظ', 'ع', 'ء']);
+const SHORT_VOWELS_SET = new Set(['َ', 'ُ', 'ِ']);
+
+function formatTajweedTroubleProbs(tokenDetails = []) {
+    if (!Array.isArray(tokenDetails) || tokenDetails.length === 0) return '';
+    const parts = [];
+    for (const td of tokenDetails) {
+        const isTargetConsonant = ALWAYS_SHOW_PROB_TOKENS.has(td.token);
+        const isInterestingVowel =
+            SHORT_VOWELS_SET.has(td.token) &&
+            (['ت', 'ه', 'د'].includes(td.prevToken) ||
+                td.top1Pct < 95 ||
+                Boolean(td.runnerUp && td.runnerUp.pct >= 5));
+        const hasCloseRunnerUp = Boolean(td.runnerUp && td.runnerUp.pct >= 5);
+
+        if (!isTargetConsonant && !isInterestingVowel && !hasCloseRunnerUp) continue;
+
+        const prefix = SHORT_VOWELS_SET.has(td.token) && td.prevToken ? `${td.prevToken}:` : '';
+        const peerList = (td.peers || [])
+            .filter(p =>
+                p.pct > 0 ||
+                td.token === 'ح' ||
+                td.token === 'ه' ||
+                ['غ', 'خ', 'ض', 'د', 'ذ'].includes(td.token) ||
+                (SHORT_VOWELS_SET.has(td.token) && ['َ', 'ِ'].includes(p.token))
+            )
+            .slice(0, 3)
+            .map(p => `${p.token}:${p.pct}%`);
+        parts.push(`${prefix}${td.token}(${td.top1Pct}%${peerList.length ? ` | ${peerList.join(' ')}` : ''})`);
+    }
+    return parts.join(' • ');
+}
+
 const PronunciationLab = () => {
     const [selectedSectionId, setSelectedSectionId] = useState(phrasesData.sections[0]?.id || 'takbir');
     const [selectedPhraseId, setSelectedPhraseId] = useState(phrasesData.sections[0]?.phrases[0]?.id || 'takbir_1');
@@ -33,12 +66,43 @@ const PronunciationLab = () => {
     const [modelStatus, setModelStatus] = useState('idle'); // 'idle' | 'downloading' | 'ready' | 'fallback'
     const [modelProgress, setModelProgress] = useState({ progress: 0, file: '' });
 
-    // Superadmin calibration view state
+    // Superadmin calibration view & unified 11-clip Golden Test Suite state
     const [isSuperAdmin, setIsSuperAdmin] = useState(() => AuthService.isSuperAdmin());
+    const [lastRecordedBlob, setLastRecordedBlob] = useState(null);
+    const [devSamplesStatus, setDevSamplesStatus] = useState({});
+    const [savingSlot, setSavingSlot] = useState(null);
+    const [goldenResults, setGoldenResults] = useState(null);
+    const [isRunningGolden, setIsRunningGolden] = useState(false);
+
+    // Superadmin tajweed-v2 live take & vocabulary inspector state
+    const [tajweedCurrentResult, setTajweedCurrentResult] = useState(null);
+    const [isRunningTajweedCurrent, setIsRunningTajweedCurrent] = useState(false);
+    const [tajweedVocabInfo, setTajweedVocabInfo] = useState(null);
+    const [showTajweedVocab, setShowTajweedVocab] = useState(false);
+    const [tajweedProgressMsg, setTajweedProgressMsg] = useState('');
+    const [tajweedErrorMsg, setTajweedErrorMsg] = useState('');
 
     const activeSection = phrasesData.sections.find(s => s.id === selectedSectionId) || phrasesData.sections[0];
     const phrases = activeSection?.phrases || [];
     const activePhrase = phrases.find(p => p.id === selectedPhraseId) || phrases[0];
+
+    const isThreeTimesDhikr = Boolean(
+        activePhrase &&
+        (['ruku_simple_1', 'sujood_simple_1', 'tasbihat_3x'].includes(activePhrase.id) ||
+            /×٣|3 times/i.test(`${activePhrase.arabic || ''} ${activePhrase.transliteration || ''}`))
+    );
+
+    const refreshDevSamplesStatus = async () => {
+        if (!AuthService.isSuperAdmin()) return;
+        const status = await AudioManager.getDevSamplesStatus();
+        setDevSamplesStatus(status || {});
+    };
+
+    useEffect(() => {
+        if (isSuperAdmin) {
+            refreshDevSamplesStatus();
+        }
+    }, [isSuperAdmin]);
 
     // Lazy warmup & model progress listener
     useEffect(() => {
@@ -61,8 +125,19 @@ const PronunciationLab = () => {
             if (mounted) setIsSuperAdmin(AuthService.isSuperAdmin());
         };
 
+        const onTajweedProgress = (e) => {
+            if (!mounted) return;
+            const detail = e.detail || {};
+            if (detail.ready || !detail.message) {
+                setTajweedProgressMsg('');
+            } else {
+                setTajweedProgressMsg(detail.message);
+            }
+        };
+
         window.addEventListener('asr-model-progress', onProgress);
         window.addEventListener('auth-state-change', onAuthChange);
+        window.addEventListener('tajweed-v2-progress', onTajweedProgress);
 
         AudioAnalysisService.warmupModel()
             .then((ok) => {
@@ -70,15 +145,27 @@ const PronunciationLab = () => {
             })
             .catch(() => {
                 if (mounted) setModelStatus('fallback');
+            })
+            .finally(() => {
+                if (mounted) setTajweedProgressMsg('');
             });
 
         return () => {
             mounted = false;
             window.removeEventListener('asr-model-progress', onProgress);
             window.removeEventListener('auth-state-change', onAuthChange);
+            window.removeEventListener('tajweed-v2-progress', onTajweedProgress);
             keyAudioRef.current.pause();
+            AudioAnalysisService.unloadWav2Vec2Worker();
         };
     }, []);
+
+    // Free Wav2Vec2 WASM memory whenever switching onto a non-cross-check phrase
+    useEffect(() => {
+        if (!activePhrase?.needsWav2VecCrossCheck) {
+            AudioAnalysisService.unloadWav2Vec2Worker();
+        }
+    }, [activePhrase?.id, activePhrase?.needsWav2VecCrossCheck]);
 
     // Load Teacher _expl audio when activePhrase changes
     useEffect(() => {
@@ -166,6 +253,7 @@ const PronunciationLab = () => {
             setSelectedPhraseId(section.phrases[0].id);
         }
         setAnalysisResult(null);
+        setTajweedCurrentResult(null);
     };
 
     const handleAnalysisComplete = (result) => {
@@ -173,6 +261,312 @@ const PronunciationLab = () => {
         if (result.passed) {
             ProgressionManager.addHasanat(25, 'pronunciation_lab_pass');
             ProgressService.markPhraseComplete(activeSection.id, activePhrase.id);
+        }
+    };
+
+    const UNIFIED_GOLDEN_SLOTS = [
+        {
+            slot: 'perfect',
+            phraseId: 'fatiha_1',
+            phraseLabel: 'Fatiha 1:1',
+            label: '1. Clean / Perfect',
+            expectation: 'Pass ≥ 80%, no Wasl/Sun/H mistakes (Fatiha 1:1)',
+            evaluate: (res) => {
+                const m = new Set(res.detectedMistakes || []);
+                const pauseOk = (res.debug?.maxMidPauseMs ?? 0) <= 430;
+                return Boolean(res.passed && !m.has('ha_confusion') && !m.has('wasl_break') && !m.has('sun_letter_al') && pauseOk);
+            },
+        },
+        {
+            slot: 'wrong_al_pause',
+            phraseId: 'fatiha_1',
+            phraseLabel: 'Fatiha 1:1',
+            label: '2. Al- + Wasl Pause',
+            expectation: 'Fail < 80%, Wasl + Sun/Moon triggered (Fatiha 1:1)',
+            evaluate: (res, cards) => {
+                const m = new Set(res.detectedMistakes || []);
+                const hasWasl = m.has('wasl_break') || cards.some(c => c.includes('Connection'));
+                const hasSunMoon = m.has('sun_letter_al') || cards.some(c => c.includes('Sun vs Moon'));
+                return Boolean(!res.passed && hasWasl && hasSunMoon);
+            },
+        },
+        {
+            slot: 'wrong_h',
+            phraseId: 'fatiha_1',
+            phraseLabel: 'Fatiha 1:1',
+            label: '3. Wrong ح → هـ',
+            expectation: 'Fail < 80%, Two H Letters triggered (no false Sun-Letter alarm)',
+            evaluate: (res, cards) => {
+                const m = new Set(res.detectedMistakes || []);
+                const hasHa = m.has('ha_confusion') || cards.some(c => c.includes('Two H Letters'));
+                const noFalseSun = !m.has('sun_letter_al') && !cards.some(c => c.includes('Sun vs Moon'));
+                return Boolean(!res.passed && hasHa && noFalseSun);
+            },
+        },
+        {
+            slot: 'both_h_al_wrong',
+            phraseId: 'fatiha_1',
+            phraseLabel: 'Fatiha 1:1',
+            label: '4. Bismillah: Both ح→هـ + Al- Wrong',
+            expectation: 'Fail < 80%, BOTH Two H Letters & Sun/Wasl triggered',
+            evaluate: (res, cards) => {
+                const m = new Set(res.detectedMistakes || []);
+                const hasHa = m.has('ha_confusion') || cards.some(c => c.includes('Two H Letters'));
+                const hasAlOrWasl =
+                    m.has('sun_letter_al') ||
+                    m.has('wasl_break') ||
+                    cards.some(c => c.includes('Sun vs Moon') || c.includes('Connection'));
+                return Boolean(!res.passed && hasHa && hasAlOrWasl);
+            },
+        },
+        {
+            slot: 'fatiha_7_clean',
+            phraseId: 'fatiha_7',
+            phraseLabel: 'Fatiha 1:7',
+            label: '5. Fatiha 1:7 Clean (أَنْعَمْتَ + full Madd)',
+            expectation: 'Pass ≥ 80% (Fatiha 1:7)',
+            evaluate: (res) => Boolean(res.passed),
+        },
+        {
+            slot: 'fatiha_7_wrong_harakat',
+            phraseId: 'fatiha_7',
+            phraseLabel: 'Fatiha 1:7',
+            label: '6. Fatiha 1:7 Wrong Harakat (أَنْعَمْتُ instead of أَنْعَمْتَ)',
+            expectation: 'Fail < 80%, Short Vowels (Harakat) triggered (Fatiha 1:7)',
+            evaluate: (res, cards) => {
+                const m = new Set(res.detectedMistakes || []);
+                return Boolean(!res.passed && (m.has('wrong_harakat') || cards.some(c => c.includes('Harakat'))));
+            },
+        },
+        {
+            slot: 'fatiha_7_short_madd',
+            phraseId: 'fatiha_7',
+            phraseLabel: 'Fatiha 1:7',
+            label: '7. Fatiha 1:7 Short Madd (الضالين rushed)',
+            expectation: 'Fail < 80%, Long Vowel Stretch (Madd) triggered (Fatiha 1:7)',
+            evaluate: (res, cards) => {
+                const m = new Set(res.detectedMistakes || []);
+                return Boolean(!res.passed && (m.has('short_madd') || cards.some(c => c.includes('Madd'))));
+            },
+        },
+        {
+            slot: 'fatiha_5_clean',
+            phraseId: 'fatiha_5',
+            phraseLabel: 'Fatiha 1:5',
+            label: '8. Fatiha 1:5 Clean (إِيَّاكَ with Shaddah)',
+            expectation: 'Pass ≥ 80% (Fatiha 1:5)',
+            evaluate: (res) => Boolean(res.passed),
+        },
+        {
+            slot: 'fatiha_5_dropped_shaddah',
+            phraseId: 'fatiha_5',
+            phraseLabel: 'Fatiha 1:5',
+            label: '9. Fatiha 1:5 Dropped Shaddah (إِيَاكَ)',
+            expectation: 'Fail < 80%, Doubled Letters (Shaddah ّ) triggered (Fatiha 1:5)',
+            evaluate: (res, cards) => {
+                const m = new Set(res.detectedMistakes || []);
+                return Boolean(!res.passed && (m.has('dropped_shaddah') || cards.some(c => c.includes('Shaddah'))));
+            },
+        },
+        {
+            slot: 'ruku_clean',
+            phraseId: 'ruku_1',
+            phraseLabel: 'Ruku 1',
+            label: '10. Ruku Dhikr Clean (سُبْحَانَ رَبِّيَ الْعَظِيمِ وَبِحَمْدِهِ)',
+            expectation: 'Pass ≥ 80% (Rukoo → Subhana Rabbiyal Adheem)',
+            evaluate: (res) => Boolean(res.passed),
+        },
+        {
+            slot: 'ruku_wrong',
+            phraseId: 'ruku_1',
+            phraseLabel: 'Ruku 1',
+            label: '11. Ruku Dhikr Wrong (mispronounced ع or ظ)',
+            expectation: 'Fail < 80%, Ayn or Tafkheem (ظ) or Ha triggered',
+            evaluate: (res, cards) => {
+                const m = new Set(res.detectedMistakes || []);
+                const hasExpected =
+                    m.has('ayn_confusion') ||
+                    m.has('za_confusion') ||
+                    m.has('ha_confusion') ||
+                    cards.some(c => c.includes('Ayn') || c.includes('Tafkheem') || c.includes('Two H Letters'));
+                return Boolean(!res.passed && hasExpected);
+            },
+        },
+    ];
+
+    const findPhraseById = (phraseId) => {
+        for (const section of phrasesData.sections || []) {
+            const found = (section.phrases || []).find(p => p.id === phraseId);
+            if (found) return found;
+        }
+        return activePhrase;
+    };
+
+    const handleSaveGoldenSlot = async (slot) => {
+        if (!lastRecordedBlob) return;
+        setSavingSlot(slot);
+        try {
+            const res = await AudioManager.saveDevSample(slot, lastRecordedBlob);
+            if (res?.success) {
+                await refreshDevSamplesStatus();
+                window.dispatchEvent(new CustomEvent('toast-notification', {
+                    detail: { message: `Saved take to Golden Slot: ${slot}.wav`, type: 'success' }
+                }));
+            } else {
+                window.dispatchEvent(new CustomEvent('toast-notification', {
+                    detail: { message: `Could not save ${slot}.wav (check Superadmin login)`, type: 'error' }
+                }));
+            }
+        } finally {
+            setSavingSlot(null);
+        }
+    };
+
+    const handleRunGoldenSuite = async () => {
+        if (isRunningGolden || isRunningTajweedCurrent) return;
+        setIsRunningGolden(true);
+        setTajweedErrorMsg('');
+        setGoldenResults([]);
+
+        try {
+            const teacherSrcCache = {};
+            const getTeacherSrc = async (phraseObj) => {
+                if (!phraseObj?.id) return null;
+                if (teacherSrcCache[phraseObj.id] !== undefined) return teacherSrcCache[phraseObj.id];
+                let src = phraseObj.audio || null;
+                try {
+                    const rawTeacherBlob = await AudioManager.getRecording(phraseObj.id, null);
+                    if (rawTeacherBlob) src = rawTeacherBlob;
+                } catch {
+                    // Use fallback audio path
+                }
+                teacherSrcCache[phraseObj.id] = src;
+                return src;
+            };
+
+            const rows = [];
+            for (const meta of UNIFIED_GOLDEN_SLOTS) {
+                if (!devSamplesStatus?.[meta.slot]?.exists) {
+                    rows.push({
+                        slot: meta.slot,
+                        label: meta.label,
+                        phraseLabel: meta.phraseLabel,
+                        status: 'MISSING',
+                        finalScore: '—',
+                        tierLabel: '—',
+                        cards: ['No sample saved yet'],
+                        tajweedHeard: '',
+                        wav2vecHeard: '',
+                        maxPause: '—',
+                        ok: null,
+                    });
+                    continue;
+                }
+
+                const targetPhrase = findPhraseById(meta.phraseId);
+                const teacherSrc = await getTeacherSrc(targetPhrase);
+
+                try {
+                    const sampleBlob = await AudioManager.getDevSampleBlob(meta.slot);
+                    const res = await AudioAnalysisService.analyzeAudio(teacherSrc, sampleBlob, targetPhrase, null);
+                    const cards = (res.details || [])
+                        .map(d => d.type)
+                        .filter(t => !t.startsWith('Teacher Tip') && !t.startsWith('Mastery Check'));
+                    const ok = meta.evaluate(res, cards);
+                    const score = res.score ?? 0;
+                    const tierLabel = score >= 90
+                        ? 'Beautiful (90%+)'
+                        : res.passed
+                        ? 'Clear & Valid (80-89%)'
+                        : 'So Close (<80%)';
+
+                    rows.push({
+                        slot: meta.slot,
+                        label: meta.label,
+                        phraseLabel: meta.phraseLabel,
+                        status: ok ? 'PASS' : 'FAIL',
+                        finalScore: score,
+                        tierLabel,
+                        cards: cards.length > 0 ? cards : (res.passed ? ['Clean Pass'] : ['None']),
+                        tajweedHeard: res.debug?.studentHeard || res.rawTranscript || '',
+                        wav2vecHeard: res.debug?.wav2vecHeard || '',
+                        maxPause: `${res.debug?.maxMidPauseMs ?? 0}ms`,
+                        ok,
+                    });
+                } catch (err) {
+                    rows.push({
+                        slot: meta.slot,
+                        label: meta.label,
+                        phraseLabel: meta.phraseLabel,
+                        status: 'ERROR',
+                        finalScore: '—',
+                        tierLabel: '—',
+                        cards: [err?.message || 'Error'],
+                        tajweedHeard: '',
+                        wav2vecHeard: '',
+                        maxPause: '—',
+                        ok: false,
+                    });
+                }
+            }
+            setGoldenResults(rows);
+            setTajweedProgressMsg('');
+        } finally {
+            setIsRunningGolden(false);
+        }
+    };
+
+    const syncTajweedVocab = (res) => {
+        if (!res) return;
+        if (Array.isArray(res.phonemes) && res.phonemes.length > 0) {
+            setTajweedVocabInfo({
+                modelSource: res.modelSource || 'tajweed-v2',
+                phonemes: res.phonemes,
+                riwayat: res.riwayat || [],
+            });
+        }
+    };
+
+    const handleLoadTajweedVocab = async () => {
+        setTajweedErrorMsg('');
+        setTajweedProgressMsg('Loading tajweed-v2 config & model...');
+        try {
+            const info = await AudioAnalysisService.warmupTajweedV2Sandbox();
+            syncTajweedVocab(info);
+            setTajweedProgressMsg('');
+            setShowTajweedVocab(true);
+        } catch (err) {
+            setTajweedProgressMsg('');
+            setTajweedErrorMsg(err?.message || 'Could not load tajweed-v2 model.');
+        }
+    };
+
+    const handleTestCurrentTajweed = async () => {
+        if (!lastRecordedBlob || isRunningTajweedCurrent || isRunningGolden) return;
+        setIsRunningTajweedCurrent(true);
+        setTajweedErrorMsg('');
+
+        try {
+            const res = await AudioAnalysisService.testTajweedV2Sandbox(lastRecordedBlob);
+            syncTajweedVocab(res);
+            setTajweedProgressMsg('');
+            setTajweedCurrentResult({
+                phraseId: activePhrase?.id || 'custom',
+                phraseTitle: activePhrase?.transliteration || activePhrase?.id || 'Current Phrase',
+                phraseArabic: activePhrase?.arabic || '',
+                rawText: res.text || '(empty)',
+                spacedTokens: res.spacedTokens || '',
+                troubleProbsLine: formatTajweedTroubleProbs(res.tokenDetails),
+                inferenceMs: res.inferenceMs ?? 0,
+                melFrames: res.melFrames ?? 0,
+                outFrames: res.outFrames ?? 0,
+                modelSource: res.modelSource || 'tajweed-v2',
+            });
+        } catch (err) {
+            setTajweedProgressMsg('');
+            setTajweedErrorMsg(err?.message || 'Failed to test recording on tajweed-v2');
+        } finally {
+            setIsRunningTajweedCurrent(false);
         }
     };
 
@@ -242,6 +636,7 @@ const PronunciationLab = () => {
                             onChange={(e) => {
                                 setSelectedPhraseId(e.target.value);
                                 setAnalysisResult(null);
+                                setTajweedCurrentResult(null);
                             }}
                         >
                             {phrases.map((p, i) => (
@@ -302,11 +697,19 @@ const PronunciationLab = () => {
                             <p>Recite the phrase clearly into your microphone to receive instant phoneme &amp; Tajweed feedback.</p>
                         </div>
 
+                        {isThreeTimesDhikr && (
+                            <div className="repeat-dhikr-hint" role="note">
+                                <span className="material-symbols-outlined">repeat</span>
+                                <span>Recite once clearly here so we can check your Arabic — remember to say it 3 times in prayer!</span>
+                            </div>
+                        )}
+
                         <div className="record-widget-wrap">
                             {activePhrase && (
                                 <Recorder
                                     phrase={activePhrase}
                                     onAnalysisComplete={handleAnalysisComplete}
+                                    onRecordingCaptured={setLastRecordedBlob}
                                 />
                             )}
                         </div>
@@ -320,8 +723,20 @@ const PronunciationLab = () => {
                             <div className="bg-glow"></div>
                             <div className="feedback-header">
                                 <div>
-                                    <h3 className="font-headline">{analysisResult.passed ? "Masha'Allah!" : "AI Evaluation"}</h3>
-                                    <p className="last-attempt-label">{analysisResult.passed ? "Passed (≥ 80%)" : "Needs Practice (< 80%)"}</p>
+                                    <h3 className="font-headline">
+                                        {analysisResult.score >= 90
+                                            ? "Masha'Allah — Beautifully Recited!"
+                                            : analysisResult.passed
+                                            ? "Masha'Allah — Clear & Valid!"
+                                            : "Great Effort — You're So Close!"}
+                                    </h3>
+                                    <p className="last-attempt-label">
+                                        {analysisResult.score >= 90
+                                            ? 'Near-Native Polish (90%+)'
+                                            : analysisResult.passed
+                                            ? 'Valid Prayer Recitation (80%–89%)'
+                                            : "You're doing wonderfully — every practice attempt strengthens your prayer! Let's polish a quick detail together:"}
+                                    </p>
                                 </div>
                                 <div className="feedback-halo">
                                     <svg viewBox="0 0 80 80">
@@ -365,7 +780,11 @@ const PronunciationLab = () => {
                                         <div key={idx} className="improvement-item">
                                             <div className="icon-box">
                                                 <span className="material-symbols-outlined">
-                                                    {item.video_link ? 'ondemand_video' : item.explanationPhraseId ? 'record_voice_over' : 'school'}
+                                                    {item.video_link && !item.video_link.isOptionalOnlineBonus
+                                                        ? 'ondemand_video'
+                                                        : item.explanationPhraseId
+                                                        ? 'record_voice_over'
+                                                        : 'school'}
                                                 </span>
                                             </div>
                                             <div style={{ flex: 1 }}>
@@ -439,30 +858,283 @@ const PronunciationLab = () => {
                             <div className="calibration-header">
                                 <span className="material-symbols-outlined">build</span>
                                 <strong>Superadmin Calibration Debug</strong>
-                                <span className="calibration-engine-tag">{analysisResult.analysisEngine || 'unknown'}</span>
+                                <span className="calibration-engine-tag">
+                                    {analysisResult.analysisEngine || 'unknown'}
+                                    {analysisResult.debug?.asrDtype ? ` (${analysisResult.debug.asrDtype})` : ''}
+                                </span>
                             </div>
                             <div className="calibration-rows">
                                 <div>
-                                    <span className="cal-label">Raw Transcript:</span>{' '}
+                                    <span className="cal-label">Scores:</span>{' '}
+                                    <code>
+                                        tajweed-v2: {analysisResult.debug?.tajweedScore ?? 'N/A'}% | W2V2: {analysisResult.debug?.wav2vec2Score ?? 'N/A'}% | MFCC: {analysisResult.debug?.mfccScore ?? 'N/A'}% | Final: {analysisResult.debug?.finalScore ?? analysisResult.score}%
+                                    </code>
+                                </div>
+                                <div>
+                                    <span className="cal-label">Duration (raw &rarr; trimmed):</span>{' '}
+                                    <code>
+                                        {analysisResult.debug?.rawDurationMs ?? '?'}ms &rarr; {analysisResult.debug?.trimmedDurationMs ?? '?'}ms
+                                    </code>{' '}
+                                    | <span className="cal-label">Max mid-pause:</span>{' '}
+                                    <code>{analysisResult.debug?.maxMidPauseMs ?? analysisResult.debug?.maxPauseMs ?? 0}ms</code>
+                                </div>
+                                <div>
+                                    <span className="cal-label">Student Heard (tajweed-v2):</span>{' '}
                                     <span className="cal-arabic" dir="rtl">
-                                        {analysisResult.rawTranscript || '(none)'}
+                                        {analysisResult.debug?.studentHeard || analysisResult.rawTranscript || '(none)'}
+                                    </span>
+                                </div>
+                                {analysisResult.debug?.wav2vecHeard && (
+                                    <div>
+                                        <span className="cal-label">Wav2Vec2 Cross-Check Heard:</span>{' '}
+                                        <span className="cal-arabic" dir="rtl">
+                                            {analysisResult.debug.wav2vecHeard}
+                                        </span>
+                                    </div>
+                                )}
+                                <div>
+                                    <span className="cal-label">Expected Target:</span>{' '}
+                                    <span className="cal-arabic" dir="rtl">
+                                        {analysisResult.debug?.expectedCanonical || analysisResult.debug?.targetLetters || '(none)'}
                                     </span>
                                 </div>
                                 <div>
-                                    <span className="cal-label">Target Phonetic:</span>{' '}
-                                    <span className="cal-arabic" dir="rtl">
-                                        {analysisResult.debug?.targetLetters || '(none)'}
-                                    </span>
-                                </div>
-                                <div>
-                                    <span className="cal-label">Detected Mistakes:</span>{' '}
+                                    <span className="cal-label">Detected Mistakes / Swaps:</span>{' '}
                                     <code>
                                         {analysisResult.detectedMistakes?.length
                                             ? analysisResult.detectedMistakes.join(', ')
+                                            : analysisResult.debug?.detectedSwaps?.length
+                                            ? analysisResult.debug.detectedSwaps.map(s => `${s.expected}→${s.actual}`).join(', ')
                                             : 'None'}
                                     </code>
                                 </div>
+                                {analysisResult.debug?.workerError && (
+                                    <div>
+                                        <span className="cal-label">Worker Note:</span>{' '}
+                                        <code>{analysisResult.debug.workerError}</code>
+                                    </div>
+                                )}
                             </div>
+                        </div>
+                    )}
+
+                    {/* Superadmin-Only Unified 11-Clip Hybrid Golden Audio Test Suite */}
+                    {isSuperAdmin && (
+                        <div className="golden-suite-box" aria-label="Golden Audio Test Suite">
+                            <div className="golden-suite-header">
+                                <span className="material-symbols-outlined">science</span>
+                                <div>
+                                    <strong>Golden Audio Test Suite (11 Hybrid Checks)</strong>
+                                    <div className="golden-suite-sub">
+                                        Runs Option A Hybrid (tajweed-v2 + selective Wav2Vec2 q4 + MFCC) across Fatiha &amp; Rukoo
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="golden-slots-list">
+                                {UNIFIED_GOLDEN_SLOTS.map((meta) => {
+                                    const slotInfo = devSamplesStatus?.[meta.slot];
+                                    const hasClip = Boolean(slotInfo?.exists);
+                                    return (
+                                        <div key={meta.slot} className="golden-slot-row">
+                                            <div className="golden-slot-info">
+                                                <div className="golden-slot-title">
+                                                    <span>{meta.label}</span>
+                                                    <span className={`golden-badge ${hasClip ? 'saved' : 'empty'}`}>
+                                                        {hasClip ? `Saved (${Math.round((slotInfo.size || 0) / 1024)} KB)` : 'Empty'}
+                                                    </span>
+                                                </div>
+                                                <div className="golden-slot-exp">{meta.expectation}</div>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                className="golden-save-btn"
+                                                disabled={!lastRecordedBlob || savingSlot === meta.slot}
+                                                onClick={() => handleSaveGoldenSlot(meta.slot)}
+                                                title={lastRecordedBlob ? `Save your latest recorded take into ${meta.slot}.wav` : 'Record a take first, then save it here'}
+                                            >
+                                                {savingSlot === meta.slot ? 'Saving...' : 'Save Current Take'}
+                                            </button>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+
+                            <div className="tajweed-sandbox-actions">
+                                <button
+                                    type="button"
+                                    className="golden-run-btn"
+                                    onClick={handleRunGoldenSuite}
+                                    disabled={isRunningGolden || isRunningTajweedCurrent}
+                                >
+                                    <span className="material-symbols-outlined">play_arrow</span>
+                                    <span>
+                                        {isRunningGolden
+                                            ? 'Running All 11 Golden Tests...'
+                                            : 'Run All 11 Golden Tests'}
+                                    </span>
+                                </button>
+
+                                <button
+                                    type="button"
+                                    className="golden-save-btn tajweed-current-btn"
+                                    onClick={handleTestCurrentTajweed}
+                                    disabled={!lastRecordedBlob || isRunningTajweedCurrent || isRunningGolden}
+                                    title={
+                                        lastRecordedBlob
+                                            ? 'Run your latest captured recording (Review or Results) on raw tajweed-v2'
+                                            : 'Record a take first on any phrase (works right in Review mode)'
+                                    }
+                                >
+                                    <span className="material-symbols-outlined">record_voice_over</span>
+                                    <span>
+                                        {isRunningTajweedCurrent
+                                            ? 'Testing Take on tajweed-v2...'
+                                            : 'Test Current Recording on tajweed-v2'}
+                                    </span>
+                                </button>
+                            </div>
+
+                            {tajweedProgressMsg && (
+                                <div className="tajweed-progress-note" role="status">
+                                    {tajweedProgressMsg}
+                                </div>
+                            )}
+
+                            {tajweedErrorMsg && (
+                                <div className="tajweed-error-note" role="alert">
+                                    <strong>tajweed-v2 load/run error:</strong> {tajweedErrorMsg}
+                                </div>
+                            )}
+
+                            {/* Unified 11-Clip Hybrid Benchmark Table */}
+                            {goldenResults && goldenResults.length > 0 && (
+                                <div className="golden-results-table-wrap">
+                                    <table className="golden-results-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Clip Name</th>
+                                                <th>Phrase</th>
+                                                <th>Score %</th>
+                                                <th>Tier</th>
+                                                <th>Cards Triggered</th>
+                                                <th>Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {goldenResults.map((row) => (
+                                                <tr key={row.slot}>
+                                                    <td>
+                                                        <div>{row.label}</div>
+                                                        {(row.tajweedHeard || row.wav2vecHeard) && (
+                                                            <div className="golden-debug-sub">
+                                                                {row.tajweedHeard && (
+                                                                    <span>
+                                                                        v2: <span className="cal-arabic" dir="rtl">{row.tajweedHeard}</span>
+                                                                    </span>
+                                                                )}
+                                                                {row.wav2vecHeard && (
+                                                                    <span>
+                                                                        {' '}| W2V2: <span className="cal-arabic" dir="rtl">{row.wav2vecHeard}</span>
+                                                                    </span>
+                                                                )}
+                                                                {row.maxPause && row.maxPause !== '—' && (
+                                                                    <span> | pause {row.maxPause}</span>
+                                                                )}
+                                                            </div>
+                                                        )}
+                                                    </td>
+                                                    <td style={{ whiteSpace: 'nowrap' }}>{row.phraseLabel}</td>
+                                                    <td>
+                                                        <strong>
+                                                            {typeof row.finalScore === 'number' ? `${row.finalScore}%` : row.finalScore}
+                                                        </strong>
+                                                    </td>
+                                                    <td style={{ whiteSpace: 'nowrap' }}>{row.tierLabel}</td>
+                                                    <td className="golden-cards-cell">{row.cards.join(' • ')}</td>
+                                                    <td>
+                                                        <span className={`golden-status-pill ${row.status.toLowerCase()}`}>
+                                                            {row.status}
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            )}
+
+                            {/* Collapsible Raw Phoneme Vocabulary & Current Take Inspector */}
+                            <div className="tajweed-vocab-wrap" style={{ marginTop: '4px' }}>
+                                <button
+                                    type="button"
+                                    className="tajweed-vocab-toggle"
+                                    onClick={() => {
+                                        if (!tajweedVocabInfo && !isRunningGolden && !isRunningTajweedCurrent) {
+                                            handleLoadTajweedVocab();
+                                        } else {
+                                            setShowTajweedVocab(prev => !prev);
+                                        }
+                                    }}
+                                >
+                                    <span>
+                                        {tajweedVocabInfo
+                                            ? `${showTajweedVocab ? 'Hide' : 'Show'} tajweed-v2 Phoneme Vocabulary (${tajweedVocabInfo.phonemes.length} phonemes + blank)`
+                                            : 'Load & Inspect tajweed-v2 Phoneme Vocabulary (config.json)'}
+                                    </span>
+                                    <span className="material-symbols-outlined">
+                                        {showTajweedVocab ? 'expand_less' : 'expand_more'}
+                                    </span>
+                                </button>
+
+                                {showTajweedVocab && tajweedVocabInfo && (
+                                    <div className="tajweed-vocab-box">
+                                        <div className="tajweed-vocab-meta">
+                                            <span><strong>Source:</strong> {tajweedVocabInfo.modelSource}</span>
+                                            {tajweedVocabInfo.riwayat?.length > 0 && (
+                                                <span><strong>Riwayat:</strong> {tajweedVocabInfo.riwayat.join(', ')}</span>
+                                            )}
+                                        </div>
+                                        <div className="tajweed-vocab-chips" dir="rtl">
+                                            <span className="tajweed-token-chip blank" title="CTC Blank (id 0)">0: &lt;blank&gt;</span>
+                                            {tajweedVocabInfo.phonemes.map((tok, i) => (
+                                                <span key={i} className="tajweed-token-chip">
+                                                    {i + 1}: {tok === ' ' ? '␠(space)' : tok}
+                                                </span>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+
+                            {tajweedCurrentResult && (
+                                <div className="tajweed-current-card">
+                                    <div className="tajweed-current-header">
+                                        <strong>Current Take ({tajweedCurrentResult.phraseTitle})</strong>
+                                        <span>{tajweedCurrentResult.inferenceMs}ms • {tajweedCurrentResult.melFrames}→{tajweedCurrentResult.outFrames} frames</span>
+                                    </div>
+                                    {tajweedCurrentResult.phraseArabic && (
+                                        <div className="tajweed-row-line">
+                                            <span className="cal-label">Expected:</span>{' '}
+                                            <span className="cal-arabic" dir="rtl">{tajweedCurrentResult.phraseArabic}</span>
+                                        </div>
+                                    )}
+                                    <div className="tajweed-row-line">
+                                        <span className="cal-label">Phonemes Heard:</span>{' '}
+                                        <span className="cal-arabic" dir="rtl">{tajweedCurrentResult.rawText}</span>
+                                    </div>
+                                    {tajweedCurrentResult.spacedTokens && (
+                                        <div className="tajweed-tokens-line" dir="rtl">
+                                            {tajweedCurrentResult.spacedTokens}
+                                        </div>
+                                    )}
+                                    {tajweedCurrentResult.troubleProbsLine && (
+                                        <div className="tajweed-probs-line">
+                                            <code>{tajweedCurrentResult.troubleProbsLine}</code>
+                                        </div>
+                                    )}
+                                </div>
+                            )}
                         </div>
                     )}
 

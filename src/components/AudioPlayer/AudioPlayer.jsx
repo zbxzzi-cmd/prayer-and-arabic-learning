@@ -30,6 +30,8 @@ const AudioPlayer = ({ src, initialSpeed = 1.0, phraseId, onEnded }) => {
     useEffect(() => {
         let objectUrl = null;
         let isMounted = true;
+        setIsPlaying(false);
+        setProgress(0);
 
         const loadAudio = async () => {
             setLoading(true);
@@ -138,10 +140,18 @@ const AudioPlayer = ({ src, initialSpeed = 1.0, phraseId, onEnded }) => {
         <div className={`audio-player ${isCustom ? 'custom-active' : ''}`}>
             <audio
                 ref={audioRef}
-                src={activeSrc}
+                src={activeSrc || undefined}
                 onTimeUpdate={handleTimeUpdate}
                 onEnded={handleEndedInternal}
-                onError={(e) => console.error("Audio tag error:", e)}
+                onError={(e) => {
+                    const mediaErr = e?.currentTarget?.error;
+                    if (mediaErr?.code === 1) return; // Ignore expected abort on rapid section/phrase switch
+                    if (!isCustom) {
+                        setActiveSrc(null); // Graceful fallback when optional default .mp3 isn't bundled yet
+                        return;
+                    }
+                    console.warn('[AudioPlayer] Audio could not be decoded:', mediaErr?.message || mediaErr?.code || 'unknown');
+                }}
             />
 
             <button className="play-btn" onClick={togglePlay} disabled={loading || !activeSrc}>
