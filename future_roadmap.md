@@ -234,3 +234,17 @@
 
 ### 4.6 Grounded Shia Scholarly Library Workflow ("Mode Maker" from Inkling Kit — Phase 3)
 - Use `yt-dlp` caption extraction + structured episode notes + strict quote-provenance rules (quote only exact lines with source/timestamp, mark unverified details `[check]`, never invent Hadith or speak as a scholar) to organize teachings from Al-Islam.org, Sheikh Panahian, Sheikh Habib al-Kadhimi, Ayatollah Misbah Yazdi (*Ascension to Infinity*), Sheikh Mohammad Shomali, and Sayyid Muhammad Baqir Qazwini for the Prayer Companion and Treasure Chests.
+
+
+## Mistake-Specific Teacher Audio Explanations + Synced Visual Letter Callouts (Phase 3)
+- **Goal:** Upgrade the single generic `_expl` audio per phrase into tailored, mistake-specific teacher voice explanations paired with lightweight animated visual callouts (circling or highlighting the exact *shaddah*, *harakat*, *Madd*, Sun-letter `ل`, or *Hamzat al-Wasl* `ا` in sync with the audio—achieving a live tutor "pointing at the mushaf" experience without heavy video screen recordings).
+- **2-Tier Audio Playback (Phrase-Specific Priority + General Safety Net):**
+  1. **Priority #1 — Phrase-Specific Custom Recording (`{phraseId}_{ruleId}`):** Always check first for a tailored teacher recording specific to that exact phrase and mistake (e.g., `fatiha_5_shaddah` explaining *"stress on the ya — iyyaka, not iyaka"*, or `fatiha_7_harakat` explaining *"fatha adds an 'a' — an'amta, not an'amtu"*).
+  2. **Priority #2 — General Rule Backup (`rule_{ruleId}`):** Only if a phrase-specific recording has not been recorded yet, seamlessly fall back to a general teacher explanation for that rule (`shaddah`, `madd`, `harakat`, `sun_moon`, `wasl`, `two_h`, `ayn`, `tafkheem`) so no coaching card ever lacks offline audio while recordings are being added.
+- **Mobile Storage & UX Guardrails (Zero Bloat / Zero RAM Impact):**
+  - **Voice compression:** Auto-compress saved explanation clips on the server/recorder into lightweight mono **48–64 kbps `.mp3`/`.m4a`** (~90–120 KB per 15s clip, ~10× smaller than raw `.wav`, so even 150+ clips stay around ~15 MB total).
+  - **On-demand loading + single-voice filtering:** Never bundle all 150+ clips into initial app load; fetch a clip on demand when its card is played and cache it offline (with an optional *"Download all voice tips"* toggle in Settings), loading only the user's selected Brother OR Sister voice.
+- **Lightweight Synced Visual Animations (Zero-Video Alternative to Screen Recordings):**
+  - While a mistake-specific explanation audio plays, drive smooth CSS/SVG animations synced to `audio.currentTime` using tiny JSON cue points (e.g., circling the exact `ّ` *shaddah* mark, circling the silent `ا` of *Hamzat al-Wasl* or silent Sun-letter `ل`, pulsing a missed short vowel like `أَنْعَمْتَ`, or animating a stretch underline under a *Madd* vowel like `الضَّالِّينَ`).
+  - **Arabic Cursive-Joining Safeguard:** Render animated circles/arrows/highlights using an SVG/bounding-box overlay (rather than naive inline spans that can break Arabic cursive letter joining on iOS Safari).
+  - **Superadmin / Teacher Recording UI:** Auto-list only the applicable mistake-rule slots for each phrase (derived from `tajweedTargets.js`), support Sister & Brother tracks, and include an easy visual cue-marking flow (tap/click the target letter/diacritic during playback to save animation start/end timestamps without manually editing JSON).
