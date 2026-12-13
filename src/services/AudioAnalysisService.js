@@ -989,6 +989,7 @@ function buildPrecisionFeedback({
   phonemeScore,
   confusionResult,
   tajweedEval,
+  noSpeechOrTooNoisy = false,
   hasMidPhraseWasl,
   phrase,
   tDur,
@@ -1011,10 +1012,10 @@ function buildPrecisionFeedback({
   const hasConfusionData = Boolean(confusionResult || tajweedEval);
   const wordCount = (phrase?.arabic || '').trim().split(/\s+/).filter(Boolean).length;
   const isStrictWaslPhrase = Boolean(hasMidPhraseWasl);
-  const hasTimedFlowPause = wordCount > 1 && maxMidPauseMs > 430;
-  const hasWaslGlottalBreak = isStrictWaslPhrase && mistakes.has('wasl_break');
-  const showWaslCard = (isStrictWaslPhrase && hasTimedFlowPause) || hasWaslGlottalBreak;
-  const showGentleFlowCard = !isStrictWaslPhrase && (hasTimedFlowPause || mistakes.has('flow_stall'));
+  const hasTimedFlowPause = !noSpeechOrTooNoisy && wordCount > 1 && maxMidPauseMs > 430;
+  const hasWaslGlottalBreak = !noSpeechOrTooNoisy && isStrictWaslPhrase && mistakes.has('wasl_break');
+  const showWaslCard = !noSpeechOrTooNoisy && ((isStrictWaslPhrase && hasTimedFlowPause) || hasWaslGlottalBreak);
+  const showGentleFlowCard = !noSpeechOrTooNoisy && !isStrictWaslPhrase && (hasTimedFlowPause || mistakes.has('flow_stall'));
 
   // 1. Word Connection / Hamzat al-Wasl (ONLY when verse actually has mid-phrase Hamzat al-Wasl)
   if (showWaslCard) {
@@ -1204,12 +1205,21 @@ function buildPrecisionFeedback({
   }
 
   // Show ALL detected targeted cards together (never suppress simultaneous mistakes)
-  if (targetedCards.length > 0) {
+  if (!noSpeechOrTooNoisy && targetedCards.length > 0) {
     details.push(...targetedCards);
   }
 
-  // Honest fallback guidance only when no phoneme model succeeded
-  if (!hasConfusionData && !passed) {
+  // Calm Mic / Noise Check when no clear Arabic recitation was heard (< 30% or empty)
+  if (noSpeechOrTooNoisy) {
+    details.push({
+      type: 'Quiet Room / Mic Check 🎙️',
+      message:
+        "We couldn't catch the verse clearly — if a fan or TV is nearby, try moving a little closer to your mic, or listen to the teacher once more and try again!",
+      advice:
+        'Take a calm breath, hold your mic comfortably close, and recite steadily when you feel ready.',
+    });
+  } else if (!hasConfusionData && !passed) {
+    // Honest fallback guidance only when no phoneme model succeeded
     details.push({
       type: 'Let’s Polish the Sound Together 🎯',
       message: 'We compared the melody and mouth-shape of your recording with the teacher, and there is just a little room to tighten it up!',
@@ -1219,7 +1229,7 @@ function buildPrecisionFeedback({
   }
 
   // 3. Pacing / Madd Check
-  if (tDur && uDur && uDur / tDur < 0.72 && !passed && !mistakes.has('short_madd')) {
+  if (!noSpeechOrTooNoisy && tDur && uDur && uDur / tDur < 0.72 && !passed && !mistakes.has('short_madd')) {
     details.push({
       type: 'Take Your Time with Long Vowels 🏎️',
       message: 'Your pacing was noticeably faster than the teacher — give long vowels a calm, unhurried stretch.',
@@ -1271,12 +1281,14 @@ function buildPrecisionFeedback({
     mistakeDetails,
     analysisEngine: engineUsed,
     teacherMissing,
+    noSpeechOrTooNoisy,
     details,
     debug: {
       tajweedScore: tajweedEval?.accuracy ?? null,
       wav2vec2Score: phonemeScore ?? null,
       mfccScore: mfccScore ?? null,
       finalScore: totalScore,
+      noSpeechOrTooNoisy,
       durationScore,
       rhythmScore,
       asrDtype: asrDtype || null,
@@ -1332,6 +1344,7 @@ export const AudioAnalysisService = {
         return {
           score: 0,
           passed: false,
+          noSpeechOrTooNoisy: true,
           durationScore: 0,
           rhythmScore: 0,
           clarityScore: 0,
@@ -1399,22 +1412,29 @@ export const AudioAnalysisService = {
         }
       }
 
+      const noSpeechOrTooNoisy = Boolean(
+        tajweedEval && (!studentHeard || studentHeard === '(none)' || studentHeard === '(empty)' || (tajweedEval.accuracy ?? 0) < 30)
+      );
+      if (noSpeechOrTooNoisy) {
+        mergedMistakes.clear();
+      }
+
       // 4b. Timed pause detector:
       // - Mid-phrase Hamzat al-Wasl verses (e.g. Bismillah / Al-Hamdu / Rabbil-3alameen): > 430ms triggers strict wasl_break (< 80%)
       // - Non-Wasl verses (e.g. Fatiha 1:5 Iyyaka na'budu wa iyyaka nasta'een): brief clause breaths <= 800ms do NOT invalidate prayer;
       //   only a jarring > 800ms stall triggers a flow_stall cap (< 80%), while 431-800ms shows a gentle tip without capping.
       const wordCount = (targetMeta?.words?.length || (phrase?.arabic || '').trim().split(/\s+/).filter(Boolean).length);
       const hasMidPhraseWasl = (targetMeta?.waslBoundaries?.length || 0) > 0;
-      if (wordCount > 1 && hasMidPhraseWasl && userTrim.maxMidPauseMs > 430) {
+      if (!noSpeechOrTooNoisy && wordCount > 1 && hasMidPhraseWasl && userTrim.maxMidPauseMs > 430) {
         mergedMistakes.add('wasl_break');
-      } else if (wordCount > 1 && !hasMidPhraseWasl && userTrim.maxMidPauseMs > 800) {
+      } else if (!noSpeechOrTooNoisy && wordCount > 1 && !hasMidPhraseWasl && userTrim.maxMidPauseMs > 800) {
         mergedMistakes.add('flow_stall');
       }
 
       // 4c. Targeted Sequential Wav2Vec2 q4 Cross-Check ONLY on memorized ح phrases
       //     (runs even if tajweed-v2 already failed another rule like Al- so BOTH errors trigger;
-      //      skips only if tajweed-v2 already caught ha_confusion itself).
-      if (tajweedEval && phrase?.needsWav2VecCrossCheck && !workerFailed && !mergedMistakes.has('ha_confusion')) {
+      //      skips if noSpeechOrTooNoisy or if tajweed-v2 already caught ha_confusion itself).
+      if (!noSpeechOrTooNoisy && tajweedEval && phrase?.needsWav2VecCrossCheck && !workerFailed && !mergedMistakes.has('ha_confusion')) {
         try {
           const userNormAudio = normalizeAudioGain(userTrim.trimmed);
           const asrPadded = padWithDigitalSilence(userNormAudio, TARGET_SAMPLE_RATE, 350, 15);
@@ -1504,11 +1524,11 @@ export const AudioAnalysisService = {
       }
 
       const mistakeCount = mergedMistakes.size;
-      if (mistakeCount > 0) {
+      if (!noSpeechOrTooNoisy && mistakeCount > 0) {
         const penalty = Math.min(28, 10 + (mistakeCount - 1) * 7);
         const maxAllowedCap = Math.max(45, 76 - (mistakeCount - 1) * 5);
         totalScore = Math.max(25, Math.min(totalScore - penalty, maxAllowedCap));
-      } else if (wordCount > 1 && hasMidPhraseWasl && userTrim.maxMidPauseMs > 430) {
+      } else if (!noSpeechOrTooNoisy && wordCount > 1 && hasMidPhraseWasl && userTrim.maxMidPauseMs > 430) {
         totalScore = Math.max(25, Math.min(totalScore - 10, 76));
       }
 
@@ -1516,7 +1536,7 @@ export const AudioAnalysisService = {
         recognizedLetters: studentHeard || confusionResult?.recognizedLetters || '',
         targetLetters: targetMeta?.canonicalText || confusionResult?.targetLetters || '',
         detectedMistakes: Array.from(mergedMistakes),
-        specificSwaps: tajweedEval?.mistakeDetails || confusionResult?.specificSwaps || [],
+        specificSwaps: noSpeechOrTooNoisy ? [] : (tajweedEval?.mistakeDetails || confusionResult?.specificSwaps || []),
       };
 
       const result = buildPrecisionFeedback({
@@ -1527,6 +1547,7 @@ export const AudioAnalysisService = {
         phonemeScore,
         confusionResult: combinedConfusion,
         tajweedEval,
+        noSpeechOrTooNoisy,
         hasMidPhraseWasl,
         phrase,
         tDur: teacherTrim?.duration || null,

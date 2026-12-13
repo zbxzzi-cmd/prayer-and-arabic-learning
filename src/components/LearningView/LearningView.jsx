@@ -223,14 +223,18 @@ const FeedbackCard = ({ feedback, phraseId, onNext, onRetry }) => {
                 </div>
                 <div className="feedback-summary">
                     <h4>
-                        {feedback.score >= 90
+                        {feedback.noSpeechOrTooNoisy
+                            ? "Couldn't Hear Your Recitation Clearly"
+                            : feedback.score >= 90
                             ? "Masha'Allah — Beautifully Recited!"
                             : feedback.passed
                             ? "Masha'Allah — Clear & Valid!"
                             : "Great Effort — You're So Close!"}
                     </h4>
                     <p>
-                        {feedback.score >= 90
+                        {feedback.noSpeechOrTooNoisy
+                            ? "No clear Arabic recitation detected — let's try one more calm take:"
+                            : feedback.score >= 90
                             ? "Near-native polish — your Arabic letters, vowels, and flow shine."
                             : feedback.passed
                             ? "Your prayer recitation is clear and valid! Take a calm look below if you'd like to polish any detail."

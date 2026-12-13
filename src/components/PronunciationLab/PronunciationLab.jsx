@@ -724,14 +724,18 @@ const PronunciationLab = () => {
                             <div className="feedback-header">
                                 <div>
                                     <h3 className="font-headline">
-                                        {analysisResult.score >= 90
+                                        {analysisResult.noSpeechOrTooNoisy
+                                            ? "Couldn't Hear Your Recitation Clearly"
+                                            : analysisResult.score >= 90
                                             ? "Masha'Allah — Beautifully Recited!"
                                             : analysisResult.passed
                                             ? "Masha'Allah — Clear & Valid!"
                                             : "Great Effort — You're So Close!"}
                                     </h3>
                                     <p className="last-attempt-label">
-                                        {analysisResult.score >= 90
+                                        {analysisResult.noSpeechOrTooNoisy
+                                            ? 'No clear Arabic recitation detected — let’s try one more calm take:'
+                                            : analysisResult.score >= 90
                                             ? 'Near-Native Polish (90%+)'
                                             : analysisResult.passed
                                             ? 'Valid Prayer Recitation (80%–89%)'
