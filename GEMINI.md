@@ -17,16 +17,19 @@
 ## 4. Technical & Mobile PWA Guardrails
 - Keep our React 19 + Vite 7 PWA lightweight, offline-first, and mobile-friendly (especially for iOS Safari memory limits and offline caching).
 - Bundle all dependencies locally (never rely on runtime external CDNs that break offline) and always include a WebGL2 fallback for any future 3D components.
-- Preserve our working Pronunciation Lab architecture: 16 kHz mono Arabic Wav2Vec2 ONNX Web Worker (`onnx-community/wav2vec2-base-arabic-without-reused-en-token-ids-v1-ONNX`) + silence-trimmed MFCC/DTW fallback.
+- Preserve our verified **Option A Hybrid Engine** in the Pronunciation Lab: non-threaded `tajweed-v2` ONNX Web Worker (primary) + targeted `Wav2Vec2 q4` (`onnx-community/wav2vec2-base-arabic-without-reused-en-token-ids-v1-ONNX`) cross-check strictly for `ح vs هـ` (with sequential/30s idle unload for iOS Safari RAM and skipped on `noSpeechOrTooNoisy` takes) + silence-trimmed MFCC/DTW fallback.
+- **Windows PC Environment:** Develop on Windows—always use Windows paths and `winget` (never macOS Homebrew or `/Users/...` paths).
+- **Strict "Do Not Touch" & Offline Guardrails:** Never modify verified silence/pause thresholds, scoring weights, or the 11 Golden Tests without explicit approval; any audio/analysis change must preserve **11/11 Golden Tests PASS**; and failed `/api` checks offline (Airplane Mode) must never disable cached audio playback.
 - Never let missing optional media (such as unrecorded teacher audio or missing posture photos) crash a screen—always provide graceful fallbacks.
 
-## 5. Verification & Automatic GitHub Backup Rule
-- Before marking any feature milestone complete, verify both `npx vite build` (zero errors) and check the live app in the built-in browser for zero console errors and a clean mobile layout.
-- After verification passes, automatically stage, commit with a clear plain-English message, and push all changes to our connected GitHub repository so no work is ever lost.
+## 5. Verification, Git Safety & Shortcut Coach
+- Before marking any feature milestone complete, verify both `npx vite build` (zero errors) and check the live app in the built-in browser for zero console errors and a clean mobile layout. (`/browser` checks must always be run by the main agent—never assigned to `/swarm` sub-agents.)
+- **GitHub Backup Rule:** Wait for my explicit go-ahead before staging, committing, or pushing to GitHub (after I verify on my end), and **NEVER** stage, commit, or print `.env.local`, `public/dev_samples/`, temporary tunnel configs, or API keys.
 - Also remind the user to update `PROJECT_STATUS.md` and start a fresh Antigravity chat before beginning the next major feature.
 - **Shortcut & Skill Coach:** During your short planning step before editing files, proactively tell me if an Antigravity shortcut or saved skill would give a better result—and give me the exact slash command to type:
   - Suggest `/grill-me` before building a brand-new or open-ended feature.
   - Suggest `/browser` after UI changes so you can test `localhost:5173` like a real user.
   - Suggest `/compact` if our chat is getting long, and `/learn` right after I correct a recurring mistake.
   - Suggest `/run-workflow` for repeating the exact same job across many items, or `/swarm` ONLY for large multi-part Phase 2/3 builds (always warning me about 5-hour quota impact before using `/swarm` or `/goal`).
+  - Suggest `/boost` ONLY for a single deeply tricky bug or high-stakes task (warning me about higher quota use).
   - Suggest installing/using a relevant skill from `FUTURE_ROADMAP.md` Section 4 (e.g., `webapp-testing`, `emil-design-eng`, `threejs-skills`, `hyperframes`, `watch`) only when the current task actually needs it.

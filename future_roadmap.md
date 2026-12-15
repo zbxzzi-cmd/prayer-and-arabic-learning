@@ -248,3 +248,22 @@
   - While a mistake-specific explanation audio plays, drive smooth CSS/SVG animations synced to `audio.currentTime` using tiny JSON cue points (e.g., circling the exact `ّ` *shaddah* mark, circling the silent `ا` of *Hamzat al-Wasl* or silent Sun-letter `ل`, pulsing a missed short vowel like `أَنْعَمْتَ`, or animating a stretch underline under a *Madd* vowel like `الضَّالِّينَ`).
   - **Arabic Cursive-Joining Safeguard:** Render animated circles/arrows/highlights using an SVG/bounding-box overlay (rather than naive inline spans that can break Arabic cursive letter joining on iOS Safari).
   - **Superadmin / Teacher Recording UI:** Auto-list only the applicable mistake-rule slots for each phrase (derived from `tajweedTargets.js`), support Sister & Brother tracks, and include an easy visual cue-marking flow (tap/click the target letter/diacritic during playback to save animation start/end timestamps without manually editing JSON).
+
+
+## Playbook-Backed Engineering & Media Upgrades (Planned by Phase)
+
+### Phase 3: Mistake-Specific Teacher Audio & Synced Visual Callouts
+- **Shared Contract First (`src/contract.js`):** Before coding multi-file Phase 3 features, lock one shared contract file defining exact mistake IDs, teacher audio slots, timing structures, and SVG callout props so frontend and backend snap together cleanly.
+- **Audio Compression & Loudness Leveling (`FFmpeg`):** Install `FFmpeg` (`winget install Gyan.FFmpeg`) so teacher recordings automatically convert from large `.wav` files into lightweight mobile `.m4a`/`.mp3` clips normalized to `-14 LUFS` (consistent volume across every verse and mistake tip).
+- **Zero-Drift Audio-to-Visual Sync:** Slave SVG letter/diacritic highlight animations directly to `audioEl.currentTime` using saved millisecond timing maps (eliminating JS timer drift so visual callouts stay locked to spoken explanations).
+- **Calm Editorial Style Spec (`STYLE_BIBLE.md` + Preview Gate):** Define a warm, calm motion grammar (Vox-inspired highlighter sweeps, clean leader lines, zero bouncy springs) and approve a static visual preview before coding animations.
+- **Automated Mobile Visual QA (`webapp-testing`):** Add the free Playwright `webapp-testing` skill to automatically inspect `390×844` mobile screenshots for overlapping Arabic text, clipped buttons, or console errors.
+- **Asset Generation Fallback Rule:** Whenever generating custom icons or illustrations with `Nano Banana 3`, include an automatic fallback to clean inline vector SVGs if Google's image server returns HTTP 503.
+
+### Post-Phase 3: Interactive Scenarios, Scaling & Launch Media
+- **Lock Hard-Won Fixes via `/learn`:** After completing major stability milestones (such as iOS Safari mic/audio playback), run `/learn` so Antigravity saves those exact rules globally across future sessions.
+- **Batch Phrase Audits via `/run-workflow`:** Once the Phase 3 SVG callout & coaching template is finalized on one verse, use `/run-workflow` on a lighter model to batch-audit or generate consistent metadata across all 20+ prayer phrases.
+- **Interactive Prayer Scenarios (Live Web Motion, Not Heavy MP4s):** Build prayer posture/scenario guides as lightweight, self-paced React/SVG editorial cards (keeping offline PWA storage small for iOS Safari) rather than bundling large MP4 files in the Service Worker cache.
+- **Welcome Explainer & Launch Reels (Playbook 2 Video Loop):**
+  - *Optional in-app welcome clip:* Maximum 1 short (20–30s) intro video, compressed for mobile web (`< 3 MB`) or streamed online-only—using real human voiceover (never `edge-tts`).
+  - *External launch videos:* Use Playbook 2's 7-step loop (Vox editorial or SaaS Launch style + own voiceover) to create 30–60s promo and "How It Works" Shorts for landing pages and social media.(maybe)
