@@ -57,10 +57,11 @@ export default defineConfig({
       },
 
       workbox: {
-        // Precache the app shell (JS bundles, CSS, HTML, fonts, static icons/images).
-        // Dynamic audio files in /custom_audio/ are NOT covered here — they're handled
-        // via runtimeCaching below so new teacher recordings are always picked up.
-        globPatterns: ['**/*.{js,css,html,ico,svg,woff,woff2,png}'],
+        // Precache the app shell + teacher phrase .wav clips (excluding large _expl clips)
+        // so all verses stay playable offline even before being opened online.
+        globPatterns: ['**/*.{js,css,html,ico,svg,woff,woff2,png}', 'custom_audio/rec_*.wav'],
+        globIgnores: ['**/*_expl*'],
+        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
 
         // SPA shell fallback for client-side routing.
         // /api/* is explicitly excluded — never let the SW intercept Express responses.
@@ -110,6 +111,15 @@ export default defineConfig({
             options: {
               cacheName: 'teacher-audio',
               networkTimeoutSeconds: 5,
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+          // Local ONNX Runtime WASM binaries — CacheFirst so offline PWA never loses AI engine
+          {
+            urlPattern: ({ url }) => url.pathname.endsWith('.wasm'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'ort-wasm-assets',
               cacheableResponse: { statuses: [0, 200] },
             },
           },

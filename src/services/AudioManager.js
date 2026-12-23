@@ -43,29 +43,104 @@ export const AudioManager = {
         }
     },
 
-    // Check recording info including available voices
+    // Check recording info including available voices (with offline Cache/localStorage fallback)
     getRecordingDetails: async (phraseId, voice = null) => {
+        const voiceNorm = voice === null ? null : normalizeVoice(voice);
+        const cacheKey = `salat-audio-meta-${phraseId}-${voiceNorm || 'raw'}`;
+
         try {
-            const voiceNorm = normalizeVoice(voice) || (VoiceTransformationService.getStudentVoice() === VOICE_TYPES.SISTER ? 'female' : 'male');
-            const url = `/api/check-audio/${phraseId}?voice=${voiceNorm}`;
+            const query = voiceNorm ? `?voice=${voiceNorm}` : '';
+            const url = `/api/check-audio/${phraseId}${query}`;
             const response = await fetch(url);
-            return await response.json();
+            if (response.ok) {
+                const data = await response.json();
+                try {
+                    localStorage.setItem(cacheKey, JSON.stringify(data));
+                } catch {
+                    // Ignore storage quota errors
+                }
+                return data;
+            }
         } catch (err) {
-            console.error("Check details failed:", err);
-            return { exists: false, availableVoices: { original: false, male: false, female: false } };
+            console.warn("Check details network fallback (offline/server unavailable):", err?.message || err);
         }
+
+        // Offline / server-unreachable fallback: 1) cached metadata, 2) Cache API match on known filenames
+        try {
+            const cachedMetaRaw = localStorage.getItem(cacheKey);
+            if (cachedMetaRaw) {
+                const parsed = JSON.parse(cachedMetaRaw);
+                if (parsed?.exists && parsed?.url) return parsed;
+            }
+        } catch {
+            // Ignore malformed localStorage entry
+        }
+
+        const candidateUrls = voiceNorm
+            ? [
+                { url: `/custom_audio/rec_${phraseId}_${voiceNorm}.wav`, isFallback: false },
+                { url: `/custom_audio/rec_${phraseId}.wav`, isFallback: true },
+              ]
+            : [
+                { url: `/custom_audio/rec_${phraseId}.wav`, isFallback: false },
+                { url: `/custom_audio/rec_${phraseId}_female.wav`, isFallback: true },
+                { url: `/custom_audio/rec_${phraseId}_male.wav`, isFallback: true },
+              ];
+
+        if (typeof caches !== 'undefined') {
+            for (const cand of candidateUrls) {
+                try {
+                    const match = await caches.match(cand.url);
+                    if (match && match.ok) {
+                        return {
+                            exists: true,
+                            url: cand.url,
+                            isFallback: cand.isFallback,
+                            availableVoices: {
+                                original: cand.isFallback,
+                                male: voiceNorm === 'male' && !cand.isFallback,
+                                female: voiceNorm === 'female' && !cand.isFallback,
+                            },
+                        };
+                    }
+                } catch {
+                    // Ignore Cache API errors
+                }
+            }
+        }
+
+        // Last offline/static-dist fallback: probe static/precached /custom_audio/* directly
+        for (const cand of candidateUrls) {
+            try {
+                const probeRes = await fetch(cand.url, { method: 'HEAD' });
+                const contentType = (probeRes.headers.get('content-type') || '').toLowerCase();
+                if (probeRes.ok && !contentType.includes('text/html')) {
+                    return {
+                        exists: true,
+                        url: cand.url,
+                        isFallback: cand.isFallback,
+                        availableVoices: {
+                            original: cand.isFallback,
+                            male: voiceNorm === 'male' && !cand.isFallback,
+                            female: voiceNorm === 'female' && !cand.isFallback,
+                        },
+                    };
+                }
+            } catch {
+                // Offline and not cached — continue checking next candidate
+            }
+        }
+
+        return { exists: false, availableVoices: { original: false, male: false, female: false } };
     },
 
-    // Get Audio Blob from Backend
+    // Get Audio Blob from Backend (with offline cache/fallback via getRecordingDetails)
     getRecording: async (phraseId, voice = null) => {
         try {
-            const voiceNorm = normalizeVoice(voice);
-            const query = voiceNorm ? `?voice=${voiceNorm}` : '';
-            const response = await fetch(`/api/check-audio/${phraseId}${query}`);
-            const data = await response.json();
-
-            if (data.exists && data.url) {
-                return fetch(data.url).then(r => r.blob());
+            const data = await AudioManager.getRecordingDetails(phraseId, voice);
+            if (data?.exists && data?.url) {
+                const res = await fetch(data.url);
+                if (res.ok) return await res.blob();
             }
             return null;
         } catch (err) {
@@ -168,7 +243,7 @@ export const AudioManager = {
         const res = await fetch(`/api/dev-samples/${slot}/audio?t=${Date.now()}`, {
             headers: token ? { Authorization: `Bearer ${token}` } : {}
         });
-        if (!res.ok) throw new Error(`Golden clip "${slot}" not found`);
+        if (!res.ok) throw new Error(`Golden clip "${slot}" not found (HTTP ${res.status})`);
         return await res.blob();
     }
 };

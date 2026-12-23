@@ -198,16 +198,20 @@ const FeedbackCard = ({ feedback, phraseId, onNext, onRetry }) => {
 
     useEffect(() => {
         let isMounted = true;
+        let createdUrl = null;
+        setExplanationUrl(null);
+
         const loadExpl = async () => {
             const blob = await AudioManager.getExplanation(phraseId);
             if (blob && isMounted) {
-                setExplanationUrl(URL.createObjectURL(blob));
+                createdUrl = URL.createObjectURL(blob);
+                setExplanationUrl(createdUrl);
             }
         };
         if (feedback.score < 100) loadExpl();
         return () => {
             isMounted = false;
-            if (explanationUrl) URL.revokeObjectURL(explanationUrl);
+            if (createdUrl) URL.revokeObjectURL(createdUrl);
         };
     }, [feedback, phraseId]);
 
@@ -250,7 +254,7 @@ const FeedbackCard = ({ feedback, phraseId, onNext, onRetry }) => {
                             <span className="material-symbols-outlined">headphones</span>
                             <span>Listen to Teacher&apos;s Explanation</span>
                         </div>
-                        <audio controls src={explanationUrl} className="teacher-expl-audio" style={{ width: '100%' }} />
+                        <audio controls playsInline preload="auto" src={explanationUrl} className="teacher-expl-audio" style={{ width: '100%' }} />
                     </div>
                 )}
                 {feedback.details.map((item, idx) => (
@@ -302,7 +306,7 @@ const FeedbackCard = ({ feedback, phraseId, onNext, onRetry }) => {
                     <div>
                         <strong>Debug ({feedback.analysisEngine || 'unknown'}):</strong>{' '}
                         <code>
-                            tajweed-v2: {feedback.debug?.tajweedScore ?? 'N/A'}% | W2V2: {feedback.debug?.wav2vec2Score ?? 'N/A'}% | MFCC: {feedback.debug?.mfccScore ?? 'N/A'}% | Final: {feedback.debug?.finalScore ?? feedback.score}%
+                            tajweed-v2: {feedback.debug?.tajweedScore ?? 'N/A'}% | W2V2: {feedback.debug?.wav2vecStatus ?? 'N/A'} | MFCC: {feedback.debug?.mfccScore ?? 'N/A'}% | Final: {feedback.debug?.finalScore ?? feedback.score}%
                         </code>
                     </div>
                     <div>
@@ -310,6 +314,23 @@ const FeedbackCard = ({ feedback, phraseId, onNext, onRetry }) => {
                         <code>{feedback.debug?.rawDurationMs ?? '?'}ms &rarr; {feedback.debug?.trimmedDurationMs ?? '?'}ms</code> |{' '}
                         <strong>Max mid-pause:</strong> <code>{feedback.debug?.maxMidPauseMs ?? feedback.debug?.maxPauseMs ?? 0}ms</code>
                     </div>
+                    {feedback.debug?.pauseDebug && (
+                        <div>
+                            <strong>Pause Window:</strong>{' '}
+                            <code>
+                                peak: {feedback.debug.pauseDebug.peakRms} | floor: {feedback.debug.pauseDebug.pauseFloor} | gap: {feedback.debug.pauseDebug.startMs}&ndash;{feedback.debug.pauseDebug.endMs}ms
+                            </code>
+                        </div>
+                    )}
+                    {feedback.debug?.recorderMode && (
+                        <div>
+                            <strong>Recorder:</strong>{' '}
+                            <code>
+                                {feedback.debug.recorderMode}
+                                {feedback.debug?.capturedMs != null ? ` (${feedback.debug.capturedMs}ms)` : ''}
+                            </code>
+                        </div>
+                    )}
                     <div>
                         <strong>Student Heard (tajweed-v2):</strong> <span dir="rtl">{feedback.debug?.studentHeard || feedback.rawTranscript || '(none)'}</span>
                     </div>

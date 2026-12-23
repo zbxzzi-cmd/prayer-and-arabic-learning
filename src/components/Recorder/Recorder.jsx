@@ -48,8 +48,12 @@ const Recorder = ({ phrase, onAnalysisComplete, onRecordingCaptured }) => {
 
     const cleanupAudioPreview = () => {
         if (previewAudioRef.current) {
-            previewAudioRef.current.pause();
-            previewAudioRef.current = null;
+            try {
+                previewAudioRef.current.pause();
+                previewAudioRef.current.currentTime = 0;
+            } catch {
+                // Ignore
+            }
         }
         setIsPlayingPreview(false);
     };
@@ -170,6 +174,8 @@ const Recorder = ({ phrase, onAnalysisComplete, onRecordingCaptured }) => {
 
             try {
                 const audioBlob = await session.stop();
+                // Allow iOS Safari ~150ms to release PlayAndRecord earpiece route back to loudspeaker
+                await new Promise((r) => setTimeout(r, 150));
                 // Stale guard: ignore if user already hit Redo or switched phrase
                 if (requestIdRef.current !== mySessionId) return;
 
@@ -190,22 +196,25 @@ const Recorder = ({ phrase, onAnalysisComplete, onRecordingCaptured }) => {
         }, STOP_POST_ROLL_MS);
     };
 
-    const handleTogglePreview = () => {
-        if (!mediaBlobUrl) return;
+    const handleTogglePreview = async () => {
+        const audio = previewAudioRef.current;
+        if (!mediaBlobUrl || !audio) return;
 
-        if (isPlayingPreview && previewAudioRef.current) {
-            previewAudioRef.current.pause();
-            previewAudioRef.current.currentTime = 0;
+        if (isPlayingPreview) {
+            audio.pause();
+            audio.currentTime = 0;
             setIsPlayingPreview(false);
             return;
         }
 
-        const audio = new Audio(mediaBlobUrl);
-        previewAudioRef.current = audio;
-        audio.onended = () => setIsPlayingPreview(false);
-        audio.onerror = () => setIsPlayingPreview(false);
-        setIsPlayingPreview(true);
-        audio.play().catch(() => setIsPlayingPreview(false));
+        try {
+            audio.volume = 1.0;
+            audio.currentTime = 0;
+            setIsPlayingPreview(true);
+            await audio.play();
+        } catch {
+            setIsPlayingPreview(false);
+        }
     };
 
     const handleRedo = () => {
@@ -316,9 +325,18 @@ const Recorder = ({ phrase, onAnalysisComplete, onRecordingCaptured }) => {
                 </div>
             )}
 
+            <audio
+                ref={previewAudioRef}
+                src={mediaBlobUrl || undefined}
+                playsInline
+                preload="auto"
+                onEnded={() => setIsPlayingPreview(false)}
+                onError={() => setIsPlayingPreview(false)}
+                style={{ display: 'none' }}
+            />
             {stage === 'results' && mediaBlobUrl && (
                 <div className="result-ui">
-                    <audio src={mediaBlobUrl} controls className="user-audio" />
+                    <audio src={mediaBlobUrl} controls playsInline className="user-audio" />
                     <div className="re-record-action">
                         <button type="button" className="text-btn" onClick={handleRedo}>
                             ↻ Record New Attempt

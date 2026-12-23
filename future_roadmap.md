@@ -160,6 +160,10 @@
   - `/browser`: Main agent opens `localhost:5173`, clicks buttons, and catches UI/console bugs like a real user. (*Gotcha:* Swarm helper workers cannot open `/browser`—only the main agent can.)
   - `/swarm` & `/run-workflow`: Save for big Phase 2/3 builds (always use `workspace: "share"` + separate worker folders + retire the swarm and back up `./Backup/r01/` before surgical polish in one chat).
   - `/goal`: Loops with **no iteration cap** until every deliverable passes—keep strictly scoped to one small task on the student quota.
+- **Antigravity 4X Quota Habits (AI with Surya):** Preserve Gemini's prompt cache by keeping one focused task per chat, never switching models mid-chat, toggling off unused MCP servers between chats, using `/usage`, `/context`, `/effort`, and `/btw` for side questions, and keeping `GEMINI.md` lean. (`https://www.youtube.com/watch?v=Xj8qsdO79SU`)
+- **Gemini Helium (Dec 2026 Default for Routine Edits):** Use Gemini Helium at the start of fresh chats for ~40% fewer tokens and 2× faster turns; pair with Antigravity `v2.42.0` Browser Picker (`Add to Chat`) and Image Pinch Zoom for Arabic diacritic QA.
+- **UI Overhaul "First Screen Only" Rule + `SlopMonster`:** Redesign and approve ONE screen (Home) before rolling styles out to other screens; run `ItsssssJack/SlopMonster` (`python3 tools/deslop.py`, MIT, `$0`) before launch to remove robotic AI phrasing from revert copy.
+- **Empathy-Centred UX Principle:** Keep onboarding validating, palettes calm, offline privacy explicit, and prayer consistency tracking non-punitive.
 - **Vaibhav's 5 Core Habits + Logan's Score-and-Fix Loop:**
   1. Spell out exact "done" criteria + output folder; 2. Require visual/browser self-checks; 3. Give swarm workers separate folders; 4. Route simple repeat work cleanly; 5. Fix bugs via screenshots or **30-second voice-over screen recordings** (`watch` skill).
   - **Score-and-Fix Loop:** On big features or games, prompt: *"Score this out of 100 against top apps in its category, list what costs the most points, fix the top 3, and re-score until the score stops climbing."*
@@ -168,6 +172,7 @@
 - **Google Stitch + REA (UI & Interactive 3D Patterns):**
   - **Google Stitch** (free UI screen designer): Design studio-grade mobile screens and connect via Stitch MCP (`https://stitch.googleapis.com/mcp`) or **Export -> `.zip`** (HTML + Tailwind) directly into Antigravity.
   - **REA — Reverse Engineer Anything** (`https://github.com/morluto/rea`, free/open-source): Study real UX layouts, spacing, and loading/empty/error states before building.
+  - **Google AI Studio Build Mode (Ready Now / Phase 2):** React-first visual prototyping sandbox (on the Antigravity Agent harness) with Plan & Annotation modes and clean ZIP or two-way GitHub export. Use strictly to mock up calm, non-boxy Home/Learning screens and Phase 2 Fiqh cards before wiring into our local offline codebase (never migrate the local ONNX app into AI Studio). (`https://aistudio.google.com/docs/aistudio-build-mode`)
   - **Interactive 3D Textbook Pattern:** Turn structured manuals (Wudu, Salat postures, Shia Fiqh scenarios) into browser 3D step-by-step guides where users spin models, pull apart layers, and tap labeled parts.
 - **Free Antigravity Skills to Install On Demand:**
   - *Phase 1 Polish:* `webapp-testing` (`npx skills add https://github.com/anthropics/skills --skill webapp-testing`) and Emil Kowalski's UI motion skill `emil-design-eng` (`npx skills@latest add emilkowalski/skills --skill emil-design-eng`).
@@ -185,7 +190,7 @@
 ### 4.2 Dan Kieft's Step-by-Step Filmmaking & Animation System (Adapted to $0 No-Higgsfield Stack)
 - **Prompting Brains (Use in Gemini / Dedicated Gem — NOT inside `GEMINI.md`):**
   - `Film-Director-Brain.md`: 3-step pipeline — (1) Story -> `script.html`, (2) Neutral-grey Facial Lock -> 3-panel Character Sheet -> 3/4 Location Plates, (3) Locked Shot Prompts (`@tag` definitions -> Scene context -> Technical block -> CUTs -> RULES; positive color names only; exhaustive POV body-part exclusions; explicit non-reaction guards).
-  - `Image Prompt Engineer v3`: 60–140 word cinematic prose prompts, Anti-Bokeh deep-focus stack for realism, and model routing (Nano Banana Pro for multi-subject/text vs. Nano Banana 2 for fast close-ups/realism).
+  - `Image Prompt Engineer v3`: 60–140 word cinematic prose prompts, Anti-Bokeh deep-focus stack for realism, using **Nano Banana 3 (included on AI Pro)** as our primary image engine.
   - `cartoon-master-style` + 4 Supporting Skills: Master visual style guide + character sheets (3-panel G-panel), empty location plates, prop sheets, and animation prompts.
 - **Step-by-Step Asset & Consistency Rules (Preserved Exact Techniques):**
   - *Face Lock First:* Generate dead-on facial close-up on flat **18% neutral grey** with shadow-free clinical light (never white, which overexposes; frame neck-up when needed to avoid false content flags).
@@ -203,11 +208,11 @@
 
 ### 4.3 Complete Free & Student AI Tool Directory (Zero-Higgsfield Stack)
 - **Free Chinese & Open Image Generators / Upscalers / Layer Tools:**
-  - `https://perchance.org/ai-text-to-image-generator` — Free, unlimited, no-signup text-to-image brainstorming.
-  - **Nano Banana** (via Google AI Pro Student Plan / Antigravity) — Primary hero illustrations, textures, and layer cutouts.
-  - **Hugging Face Spaces** (`https://huggingface.co/spaces`) — Free browser-hosted open models: `MiniMax-H3-Image` (multi-image editing), `Ideogram 4.6`, `Krea 2 Turbo`, `Omni Image Editor`, `Kandinsky ImageSR 2.0` (1-step super-resolution upscaler replacing Magnific AI), `Ming Image Layer Decomposition Studio` (peels flat art into RGBA layers for 3D parallax), and `Unlimited SVG`.
+  - **Nano Banana 3 (Google DeepMind — AI Pro, Primary All-in-One):** Handles character sheets, location plates, native 4-channel RGBA transparent PNGs, automatic layer splitting with inpainting, exact hex-code color locking, 8K upscaling, and live editable SVGs in one place—replacing separate Hugging Face upscalers, layer-peelers, and SVG converters. (`https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/`)
+  - **Overflow Backups Only:** Keep `https://perchance.org/ai-text-to-image-generator` (unlimited brainstorming) and `https://huggingface.co/spaces` (free open image/video backup only if daily quotas run out).
 - **Free AI Video Generators & Directories:**
-  - **Google Flow (Veo 3.1 Lite)** — 50 free daily credits on Google account for short cinematic clips.
+  - **Google Flow (Veo 3.1 Lite & Gemini Omni Flash 1.2)** — 50 free daily credits for start/end frame transitions with built-in audio (keeping Hugging Face video Spaces strictly as overflow backup).
+  - **Google Vids 25 Free AI Videos Promo (Deadline Jan 31, 2027):** Personal Google accounts get 25 free Omni 2.1 Flash + Lyria 3.5 videos through **Jan 31, 2027** (`https://blog.google/products-and-platforms/products/workspace/vids-25-videos-offer/`) — use in January to draft Pre-Journey Overview clips at `$0`.
   - **Hugging Face Video Spaces** (`https://huggingface.co/spaces`): `Wan2.2 14B Fast`, `Wan 2.2 Studio · AI Scene Planner` (image-to-video + audio), `MiniMax-H3 Turbo Fusion`, `pi-H3`, and `CodecOPSD H3 Ref2VA` (reference-to-video with audio).
   - **Additional Free Video/Web/Audio Tools:** `https://digen.ai/`, **Kling** (free credits for start/end frame animation), **Google Vids** (`https://docs.google.com/videos/u/0/`), **`https://theresanaiforthat.com/`** & **`https://theresanaiforthat.com/@taaft/video-generator/?ref=header`** (AI directory with free image/video filters), **Ronin Editor** (`https://ronineditor.com/` — free local AI video editor for Phase 3 Arabic lessons), **Fuzz Puppy** (`https://www.fuzzpuppy.com/` — free background music remover for AI videos), and **Jade M's local Qwen 4 (`Ollama`/`Atomic Chat`/`llama.cpp` 16GB setup) + `Crimson` faceless-short skill** (for $0 offline short-form reels).
 - **Free 3D Web Design Inspiration (Viktor Oddy Workflow):**
@@ -221,8 +226,10 @@
 ### 4.5 3-Layer Mobile Animation Architecture & Mission-Aligned Gamification (Jason Lee Workflows — Adapted for React 19 PWA)
 - **Stay on React 19 + Vite 7 PWA** (no need for Claude Code, React Native, or Expo right now; all 3 layers run smoothly on mobile Safari/Chrome):
   1. **Layer 1 — UI Micro-Motion & Physics ($0 forever):** Pure code (CSS/Motion springs guided by `emil-design-eng` + Browser Gyroscope API) for wiggling next-step buttons, fluid progress meters, and phone-tilt responsiveness.
+     - **CSSVG (`https://cssvg.com/`):** Free visual SVG timeline editor exporting **0 KB runtime** CSS `@keyframes`, SMIL, or React JSX (~1.5 KB files) for breathing rings, lantern glows, and checkmarks without loading Lottie.
   2. **Layer 2 — Dynamic Theme-Aware Celebrations ($0 forever, zero watermark):** Download free **Lottie JSON (`.json`)** files from `https://lottiefiles.com/free-animations` into `public/animations/` without manually recoloring them on the site. Build a reusable `<ThemedLottie />` React wrapper that reads our active CSS theme variables (supporting **all preset themes AND user-created custom themes**) and dynamically swaps the JSON's RGB color arrays at runtime so every sparkle, checkmark, and confetti burst matches the user's exact theme.
   3. **Layer 3 — Interactive Mascot & Growing World (Phase 2/3):** **Rive CLI** + `@rive-app/react-canvas` (MIT runtime; free local CLI builds; $9/mo annual tier only needed at public launch to remove Rive splash screen) so interactive characters stay tiny, crisp at any size, and respond to touch/cursor instead of bloating the PWA with dozens of heavy AI videos.
+     - **Rive CLI + RML (Rive Markup Language):** Lets Antigravity write, data-bind, and Git-version interactive Rive state machines as plain text; revisit in Phase 2 whether Rive alone can replace `<ThemedLottie />` (Layer 2) to keep the offline iOS Safari bundle leaner. (`https://www.youtube.com/watch?v=G2TGQF57eoY`)
 - **Preserved Mission-Aligned Gamification Concepts (Phase 2 & 3):**
   - **"Unroll Your Prayer Mat" Interactive Onboarding:** New reverts pick woven Prayer Mat (*Sajjadah*) colors, tap 3 times to unroll it with themed Lottie sparkles, and gently place a *Turbah* on top.
   - **Phone-Tilt Serene Courtyard Welcome Screen:** Crisp SVG lantern or Prayer Mat gently floating over rippling water/starlight driven by the phone's gyroscope + touch ripples.
@@ -267,3 +274,24 @@
 - **Welcome Explainer & Launch Reels (Playbook 2 Video Loop):**
   - *Optional in-app welcome clip:* Maximum 1 short (20–30s) intro video, compressed for mobile web (`< 3 MB`) or streamed online-only—using real human voiceover (never `edge-tts`).
   - *External launch videos:* Use Playbook 2's 7-step loop (Vox editorial or SaaS Launch style + own voiceover) to create 30–60s promo and "How It Works" Shorts for landing pages and social media.(maybe)
+
+### Additional Tool & Asset Notes (by Phase)
+- **Post-Phase 1 UI Polish & Phase 2:**
+  - **UI UX Pro Max Skill (`ui-ux-pro-max-cli`, `uipro init --ai antigravity`) + `3Dviz Pro Max`:** Free MIT design skill with updated RTL/Arabic support and accessibility checklists for a dedicated UI modernization pass after mobile audio stability is finalized (and `3Dviz` for Phase 2 Three.js scenes). Repo: `https://github.com/nextlevelbuilder/ui-ux-pro-max-skill`
+- **Phase 2 Visuals & 3D Assets:**
+  - **Rami AI Photo Motion:** Free, 100% offline Chrome tool (ONNX Runtime Web + Depth Anything V2 Small) to turn single static illustrations (Masjid, Lantern of Noor, Wudu steps) into gentle 4-second 2.5D parallax clips with $0 API cost.
+  - **Peter Yang `/video-explainer` Skill (`petergyang/video-explainer`):** MIT-licensed HyperFrames skill with automated QA checks and frame-pinned browser review for Phase 2/launch explainers (paired with our own human voiceover rather than TTS).
+  - **Hunyuan 3D 3.6 & Google Flow (`Gemini Omni Flash 1.2`):** Free options for crisp low-poly `.glb` assets (Turbah, Lantern) and external launch/storyboard video drafts (never bundle heavy MP4s into the offline iOS cache).
+  - **Lightweight 3D Assets:** Use `hoainho/img2threejs` (Apache-2.0) to generate tiny procedural Three.js code props (Turbah/Lantern) with zero heavy `.glb` files, and `microsoft/TRELLIS.2-4B` (MIT, via free Hugging Face Spaces only) for translucent PBR lantern materials.
+  - **Mobile WebGL2 Guardrails:** Reference `zakky8/web-optimization` (MIT, `<120` draw calls) + R3F Mobile Lite Mode (Matcap materials, DPR caps, off-screen pausing, poster-first loading) and alpha-WebP cutouts over minimal fog/lighting (inspired conceptually by 2.5D layered scenes—never copy unlicensed repo code).
+- **Phase 3 Synced Visual Callouts & Tracing:**
+  - **Motion SVG Path-Drawing (`motion.path` + `pathLength`):** Animate open-centerline SVG strokes over Arabic letters/diacritics in sync with `audioEl.currentTime`—strictly as an **overlay layer** so iOS Safari never breaks cursive Arabic letter joining, and reusable for guided Arabic Alphabet tracing. Docs: `https://motion.dev/docs/react-svg-animation`
+  - **Pofton Arabic RTL SVG Animation (Niche Static Use):** Free browser tool for letter-by-letter Arabic RTL SVG/Lottie reveals without breaking cursive letter joining (great for static hero headers like an animated Bismillah; keep React + Motion SVG overlays for dynamic audio-synced Tajweed callouts). (`https://www.youtube.com/watch?v=58vkJe-t5Uc`)
+- **Post-Phase 1 / Phase 2 Engine Upgrades:**
+  - **Word-Boundary Hamzat al-Wasl Pause Detection:** Use `tajweed-v2` frame timestamps (`TajweedV2TestWorker.js` + `AudioAnalysisService.js`) so strict `>430ms` Wasl pause checks fire only on actual Hamzat al-Wasl junctions while allowing natural breaths after `عَلَيْهِمْ` on long verses like `Fatiha 1:7`.
+- **iOS Safari PWA Storage, Push & Gyroscope Guardrails:**
+  - Save progress immediately to `idb-keyval` (iOS lacks Background Sync and can evict unvisited browser caches after 7 days), gently prompt **Add to Home Screen** before Phase 3 reminders, and call `DeviceOrientationEvent.requestPermission()` inside the direct *"Unroll Your Prayer Mat"* tap over HTTPS to unlock phone-tilt parallax on iPhones.
+
+### Next Up — Mobile UI Overhaul (Carry-Over Notes)
+- Extend the reassuring *"your letters and vowels were clear and valid — the remaining points only reflect natural voice tone, pace, or mic acoustics (`MFCC`)"* note to all error-free `80–95%` passes.
+- Replace the native `<audio controls>` bar on Teacher's Explanation (`LearningView.jsx`) with a clean custom Play button matching `AudioPlayer` so iOS Safari never needs a manual scrub-to-play nudge.

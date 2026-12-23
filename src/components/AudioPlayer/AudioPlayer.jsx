@@ -5,6 +5,9 @@ import './AudioPlayer.css';
 
 const AudioPlayer = ({ src, initialSpeed = 1.0, phraseId, onEnded }) => {
     const audioRef = useRef(null);
+    const hasCompletedPlayRef = useRef(false);
+    const onEndedRef = useRef(onEnded);
+    onEndedRef.current = onEnded;
     const [isPlaying, setIsPlaying] = useState(false);
     const [progress, setProgress] = useState(0);
     const [speed, setSpeed] = useState(String(initialSpeed));
@@ -26,10 +29,12 @@ const AudioPlayer = ({ src, initialSpeed = 1.0, phraseId, onEnded }) => {
         return () => window.removeEventListener('reciter-voice-change', handler);
     }, []);
 
-    // 1. Load Audio Source (Prioritize Custom Voice Recording)
+    // 1. Load Audio Source (Prioritize Custom Voice Recording; load as in-memory Blob URL for iOS Safari reliability)
     useEffect(() => {
         let objectUrl = null;
         let isMounted = true;
+        const abortCtrl = new AbortController();
+        hasCompletedPlayRef.current = false;
         setIsPlaying(false);
         setProgress(0);
 
@@ -40,6 +45,8 @@ const AudioPlayer = ({ src, initialSpeed = 1.0, phraseId, onEnded }) => {
                     const voiceKey = studentVoice === VOICE_TYPES.SISTER ? 'female' : 'male';
                     const details = await AudioManager.getRecordingDetails(phraseId, voiceKey);
 
+                    if (!isMounted) return;
+
                     if (details.exists && details.url) {
                         // Check if on-the-fly client-side voice conversion is needed
                         // (e.g. if student wants sister voice, but only male/original is saved on server)
@@ -49,23 +56,44 @@ const AudioPlayer = ({ src, initialSpeed = 1.0, phraseId, onEnded }) => {
                             (studentVoice === VOICE_TYPES.BROTHER && !details.availableVoices?.male && teacherBase === 'female')
                         );
 
-                        if (needsTransformation) {
-                            try {
-                                const rawBlob = await fetch(details.url).then(r => r.blob());
-                                const transformed = await VoiceTransformationService.transformVoice(rawBlob, {
-                                    targetVoice: studentVoice,
-                                    sourceGender: teacherBase
-                                });
+                        try {
+                            const audioRes = await fetch(details.url, { signal: abortCtrl.signal });
+                            if (audioRes.ok) {
+                                const rawBlob = await audioRes.blob();
+                                if (!isMounted) return;
+
+                                if (needsTransformation) {
+                                    try {
+                                        const transformed = await VoiceTransformationService.transformVoice(rawBlob, {
+                                            targetVoice: studentVoice,
+                                            sourceGender: teacherBase
+                                        });
+                                        if (isMounted) {
+                                            objectUrl = transformed.url;
+                                            setActiveSrc(objectUrl);
+                                            setIsCustom(true);
+                                            setLoading(false);
+                                            return;
+                                        }
+                                        URL.revokeObjectURL(transformed.url);
+                                        return;
+                                    } catch (dspErr) {
+                                        console.warn('[AudioPlayer] Client DSP transformation fallback to raw audio:', dspErr);
+                                    }
+                                }
+
                                 if (isMounted) {
-                                    objectUrl = transformed.url;
+                                    // Play from local Blob URL so iOS Safari never stalls on HTTP 206 byte-range requests
+                                    objectUrl = URL.createObjectURL(rawBlob);
                                     setActiveSrc(objectUrl);
                                     setIsCustom(true);
                                     setLoading(false);
                                     return;
                                 }
-                            } catch (dspErr) {
-                                console.warn('[AudioPlayer] Client DSP transformation fallback to raw audio:', dspErr);
                             }
+                        } catch (blobErr) {
+                            if (blobErr?.name === 'AbortError' || !isMounted) return;
+                            console.warn('[AudioPlayer] Blob fetch fallback to direct URL:', blobErr);
                         }
 
                         if (isMounted) {
@@ -77,6 +105,7 @@ const AudioPlayer = ({ src, initialSpeed = 1.0, phraseId, onEnded }) => {
                     }
                 }
             } catch (e) {
+                if (e?.name === 'AbortError' || !isMounted) return;
                 console.warn("Error checking custom audio:", e);
             }
 
@@ -92,6 +121,7 @@ const AudioPlayer = ({ src, initialSpeed = 1.0, phraseId, onEnded }) => {
 
         return () => {
             isMounted = false;
+            abortCtrl.abort();
             if (objectUrl) URL.revokeObjectURL(objectUrl);
         };
     }, [src, phraseId, studentVoice]);
@@ -104,15 +134,52 @@ const AudioPlayer = ({ src, initialSpeed = 1.0, phraseId, onEnded }) => {
     }, [speed]);
 
     // 3. Playback Logic
+    const completePlaybackOnce = () => {
+        if (hasCompletedPlayRef.current) return;
+        hasCompletedPlayRef.current = true;
+        const audio = audioRef.current;
+        if (audio) {
+            try {
+                audio.pause();
+                audio.currentTime = 0;
+            } catch {
+                // Ignore seek/pause error on unready media
+            }
+        }
+        setIsPlaying(false);
+        setProgress(0);
+        if (onEndedRef.current) onEndedRef.current();
+    };
+
+    // 150ms iOS Safari end-of-track watchdog (catches 2nd/3rd listens when Safari skips 'ended')
+    useEffect(() => {
+        if (!isPlaying) return;
+        const timer = setInterval(() => {
+            const audio = audioRef.current;
+            if (!audio) return;
+            if (audio.ended || (audio.duration > 0 && audio.currentTime >= audio.duration - 0.15)) {
+                completePlaybackOnce();
+            }
+        }, 150);
+        return () => clearInterval(timer);
+    }, [isPlaying]);
+
     const togglePlay = async () => {
-        if (!audioRef.current || !activeSrc) return;
+        const audio = audioRef.current;
+        if (!audio || !activeSrc) return;
 
         try {
-            if (audioRef.current.paused) {
-                await audioRef.current.play();
+            if (audio.paused) {
+                hasCompletedPlayRef.current = false;
+                if (audio.ended || (audio.duration > 0 && audio.currentTime >= audio.duration - 0.15)) {
+                    audio.currentTime = 0;
+                }
+                audio.volume = 1.0;
+                audio.playbackRate = parseFloat(speed);
+                await audio.play();
                 setIsPlaying(true);
             } else {
-                audioRef.current.pause();
+                audio.pause();
                 setIsPlaying(false);
             }
         } catch (err) {
@@ -123,17 +190,35 @@ const AudioPlayer = ({ src, initialSpeed = 1.0, phraseId, onEnded }) => {
     };
 
     const handleTimeUpdate = () => {
-        const current = audioRef.current.currentTime;
-        const duration = audioRef.current.duration;
+        if (hasCompletedPlayRef.current) return;
+        const audio = audioRef.current;
+        if (!audio) return;
+        const current = audio.currentTime;
+        const duration = audio.duration;
         if (duration > 0) {
             setProgress((current / duration) * 100);
+            if (current >= duration - 0.15 && audio.paused) {
+                completePlaybackOnce();
+            }
+        }
+    };
+
+    const handlePauseInternal = () => {
+        const audio = audioRef.current;
+        if (!audio) {
+            setIsPlaying(false);
+            return;
+        }
+        // iOS Safari sometimes pauses at the very end without dispatching 'ended'
+        if (audio.ended || (audio.duration > 0 && audio.currentTime >= audio.duration - 0.15)) {
+            completePlaybackOnce();
+        } else {
+            setIsPlaying(false);
         }
     };
 
     const handleEndedInternal = () => {
-        setIsPlaying(false);
-        setProgress(0);
-        if (onEnded) onEnded();
+        completePlaybackOnce();
     };
 
     return (
@@ -141,7 +226,10 @@ const AudioPlayer = ({ src, initialSpeed = 1.0, phraseId, onEnded }) => {
             <audio
                 ref={audioRef}
                 src={activeSrc || undefined}
+                playsInline
+                preload="auto"
                 onTimeUpdate={handleTimeUpdate}
+                onPause={handlePauseInternal}
                 onEnded={handleEndedInternal}
                 onError={(e) => {
                     const mediaErr = e?.currentTarget?.error;
@@ -154,8 +242,17 @@ const AudioPlayer = ({ src, initialSpeed = 1.0, phraseId, onEnded }) => {
                 }}
             />
 
-            <button className="play-btn" onClick={togglePlay} disabled={loading || !activeSrc}>
-                {isPlaying ? '⏸' : '▶'}
+            <button className="play-btn" onClick={togglePlay} disabled={loading || !activeSrc} aria-label={isPlaying ? 'Pause' : 'Play'}>
+                {isPlaying ? (
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <rect x="6" y="5" width="4" height="14" rx="1" />
+                        <rect x="14" y="5" width="4" height="14" rx="1" />
+                    </svg>
+                ) : (
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <polygon points="8,5 19,12 8,19" />
+                    </svg>
+                )}
             </button>
 
             <div className="progress-bar-container">

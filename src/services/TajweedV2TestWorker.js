@@ -57,6 +57,7 @@ function configureOrtWasm() {
   if (ort.env?.wasm) {
     ort.env.wasm.numThreads = 1;
     ort.env.wasm.proxy = false;
+    ort.env.wasm.simd = true;
     const resolvedWasmUrl = new URL(ortWasmUrl, self.location.origin).href;
     ort.env.wasm.wasmPaths = { wasm: resolvedWasmUrl };
   }
@@ -329,6 +330,7 @@ async function fetchWithCacheBytes(url, label, { asJson = false } = {}) {
       bytes.set(chunk, offset);
       offset += chunk.byteLength;
     }
+    chunks.length = 0;
   } else {
     const ab = await res.arrayBuffer();
     bytes = new Uint8Array(ab);
@@ -338,7 +340,7 @@ async function fetchWithCacheBytes(url, label, { asJson = false } = {}) {
     try {
       await cache.put(
         url,
-        new Response(bytes.slice().buffer, {
+        new Response(bytes, {
           status: 200,
           headers: {
             'Content-Type': asJson ? 'application/json' : 'application/octet-stream',

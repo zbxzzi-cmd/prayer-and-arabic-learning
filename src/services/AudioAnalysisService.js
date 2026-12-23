@@ -101,7 +101,13 @@ function getOrCreateTajweedWorker() {
   };
 
   worker.onerror = (err) => {
-    const errMsg = err?.message || 'tajweed-v2 worker crashed or failed to load';
+    const detail =
+      err?.error?.message ||
+      err?.message ||
+      (err?.filename ? `${err.filename}:${err.lineno || 0}` : '');
+    const errMsg = detail
+      ? `tajweed-v2 worker failed: ${detail}`
+      : 'tajweed-v2 worker crashed or failed to load';
     for (const [, pending] of tajweedPendingRequests) {
       clearTimeout(pending.timer);
       pending.reject(new Error(errMsg));
@@ -177,11 +183,12 @@ function getOrCreateWorker() {
     };
 
     worker.onerror = (err) => {
-      console.warn('[AudioAnalysisService] Worker error, switching to MFCC+DTW fallback:', err);
-      workerFailed = true;
+      const detail = err?.error?.message || err?.message || 'Worker crashed or blocked';
+      console.warn('[AudioAnalysisService] Wav2Vec2 worker error (will retry fresh on next take):', detail);
+      // Do NOT permanently lock workerFailed = true; terminate & null so next take gets a fresh worker
       for (const [, pending] of pendingRequests) {
         clearTimeout(pending.timer);
-        pending.reject(new Error('Worker crashed or blocked'));
+        pending.reject(new Error(detail));
       }
       pendingRequests.clear();
       try {
@@ -196,7 +203,6 @@ function getOrCreateWorker() {
     return workerInstance;
   } catch (err) {
     console.warn('[AudioAnalysisService] Could not initialize Web Worker:', err);
-    workerFailed = true;
     return null;
   }
 }
@@ -390,16 +396,30 @@ function trimSilence(samples, sampleRate = TARGET_SAMPLE_RATE) {
   // Measure longest internal silent gap strictly between sustained speech onset & offset
   const gapThreshold = Math.max(0.006, peakRms * 0.05);
   let curSilentFrames = 0;
+  let curSilentStart = startFrame;
   let maxSilentFrames = 0;
+  let maxPauseStartFrame = startFrame;
+  let maxPauseEndFrame = startFrame;
   for (let f = startFrame; f <= lastSustainedEnd; f++) {
     if (frameRms[f] < gapThreshold) {
+      if (curSilentFrames === 0) curSilentStart = f;
       curSilentFrames++;
-      if (curSilentFrames > maxSilentFrames) maxSilentFrames = curSilentFrames;
+      if (curSilentFrames > maxSilentFrames) {
+        maxSilentFrames = curSilentFrames;
+        maxPauseStartFrame = curSilentStart;
+        maxPauseEndFrame = f + 1;
+      }
     } else {
       curSilentFrames = 0;
     }
   }
   const maxMidPauseMs = maxSilentFrames * 10;
+  const pauseDebug = {
+    peakRms: Number(peakRms.toFixed(4)),
+    pauseFloor: Number(gapThreshold.toFixed(4)),
+    startMs: maxPauseStartFrame * 10,
+    endMs: maxPauseEndFrame * 10,
+  };
 
   // Extend offset smoothly down to 1.5% trailing threshold so quiet endings (e.g. ـيم) never get clipped
   const tailThreshold = Math.max(0.0025, peakRms * 0.015);
@@ -431,6 +451,7 @@ function trimSilence(samples, sampleRate = TARGET_SAMPLE_RATE) {
     rawDurationMs,
     trimmedDurationMs,
     maxMidPauseMs,
+    pauseDebug,
   };
 }
 
@@ -990,6 +1011,7 @@ function buildPrecisionFeedback({
   confusionResult,
   tajweedEval,
   noSpeechOrTooNoisy = false,
+  isLongMultiClauseVerse = false,
   hasMidPhraseWasl,
   phrase,
   tDur,
@@ -1011,9 +1033,9 @@ function buildPrecisionFeedback({
   const mistakeDetails = tajweedEval?.mistakeDetails || [];
   const hasConfusionData = Boolean(confusionResult || tajweedEval);
   const wordCount = (phrase?.arabic || '').trim().split(/\s+/).filter(Boolean).length;
-  const isStrictWaslPhrase = Boolean(hasMidPhraseWasl);
-  const hasTimedFlowPause = !noSpeechOrTooNoisy && wordCount > 1 && maxMidPauseMs > 430;
-  const hasWaslGlottalBreak = !noSpeechOrTooNoisy && isStrictWaslPhrase && mistakes.has('wasl_break');
+  const isStrictWaslPhrase = Boolean(hasMidPhraseWasl) && !isLongMultiClauseVerse;
+  const hasTimedFlowPause = !noSpeechOrTooNoisy && wordCount > 1 && maxMidPauseMs > (isLongMultiClauseVerse ? 1700 : 430);
+  const hasWaslGlottalBreak = !noSpeechOrTooNoisy && Boolean(hasMidPhraseWasl) && mistakes.has('wasl_break');
   const showWaslCard = !noSpeechOrTooNoisy && ((isStrictWaslPhrase && hasTimedFlowPause) || hasWaslGlottalBreak);
   const showGentleFlowCard = !noSpeechOrTooNoisy && !isStrictWaslPhrase && (hasTimedFlowPause || mistakes.has('flow_stall'));
 
@@ -1039,9 +1061,9 @@ function buildPrecisionFeedback({
       });
     }
   } else if (showGentleFlowCard) {
-    const isJarringStall = maxMidPauseMs > 800 || mistakes.has('flow_stall');
+    const isJarringStall = maxMidPauseMs > (isLongMultiClauseVerse ? 1700 : 800) || mistakes.has('flow_stall');
     details.push({
-      type: 'Smooth Recitation Flow 🌊',
+      type: 'Smooth Flow & Pacing 🌊',
       message: isJarringStall
         ? `We heard a longer ${maxMidPauseMs}ms pause halfway through — try reciting the phrase in one smooth, steady attempt.`
         : `Gentle tip: we noticed a brief ${maxMidPauseMs}ms breath pause mid-verse — your prayer recitation is completely valid, and keeping one calm flow will make it feel even smoother!`,
@@ -1254,6 +1276,10 @@ function buildPrecisionFeedback({
 
   // 5. Mastery Banner when passed (>= 80%)
   if (passed) {
+    const acousticNote =
+      totalScore < 90 && !teacherMissing && mfccScore !== null && mfccScore < 80
+        ? ' Your Arabic letters and rules passed cleanly — extra steadiness on tone/rhythm (or a quieter room) will lift this into the 90%+ tier!'
+        : '';
     details.unshift({
       type: 'Mastery Check ✨',
       message:
@@ -1264,7 +1290,8 @@ function buildPrecisionFeedback({
         (guide.key_points?.length ? `You've done a lovely job with: ${guide.key_points.join(' • ')}. ` : '') +
         (teacherMissing
           ? 'Keep up this wonderful momentum!'
-          : 'Your Arabic letters, vowels, and flow are solid. Keep practicing anytime to polish your rhythm even further! 🌟'),
+          : 'Your Arabic letters, vowels, and flow are solid. Keep practicing anytime to polish your rhythm even further! 🌟') +
+        acousticNote,
     });
   }
 
@@ -1348,6 +1375,13 @@ export const AudioAnalysisService = {
           durationScore: 0,
           rhythmScore: 0,
           clarityScore: 0,
+          debug: {
+            rawDurationMs: userTrim.rawDurationMs ?? 0,
+            trimmedDurationMs: 0,
+            maxMidPauseMs: 0,
+            recorderMode: userBlob?.recorderMode || (userBlob?.type ? `blob (${userBlob.type})` : null),
+            capturedMs: userBlob?.capturedMs ?? userTrim.rawDurationMs ?? 0,
+          },
           details: [
             {
               type: 'No Speech Detected 🎙️',
@@ -1425,8 +1459,11 @@ export const AudioAnalysisService = {
       //   only a jarring > 800ms stall triggers a flow_stall cap (< 80%), while 431-800ms shows a gentle tip without capping.
       const wordCount = (targetMeta?.words?.length || (phrase?.arabic || '').trim().split(/\s+/).filter(Boolean).length);
       const hasMidPhraseWasl = (targetMeta?.waslBoundaries?.length || 0) > 0;
-      if (!noSpeechOrTooNoisy && wordCount > 1 && hasMidPhraseWasl && userTrim.maxMidPauseMs > 430) {
+      const isLongMultiClauseVerse = wordCount >= 8;
+      if (!noSpeechOrTooNoisy && wordCount > 1 && hasMidPhraseWasl && !isLongMultiClauseVerse && userTrim.maxMidPauseMs > 430) {
         mergedMistakes.add('wasl_break');
+      } else if (!noSpeechOrTooNoisy && wordCount > 1 && isLongMultiClauseVerse && userTrim.maxMidPauseMs > 1700) {
+        mergedMistakes.add('flow_stall');
       } else if (!noSpeechOrTooNoisy && wordCount > 1 && !hasMidPhraseWasl && userTrim.maxMidPauseMs > 800) {
         mergedMistakes.add('flow_stall');
       }
@@ -1434,29 +1471,41 @@ export const AudioAnalysisService = {
       // 4c. Targeted Sequential Wav2Vec2 q4 Cross-Check ONLY on memorized ح phrases
       //     (runs even if tajweed-v2 already failed another rule like Al- so BOTH errors trigger;
       //      skips if noSpeechOrTooNoisy or if tajweed-v2 already caught ha_confusion itself).
-      if (!noSpeechOrTooNoisy && tajweedEval && phrase?.needsWav2VecCrossCheck && !workerFailed && !mergedMistakes.has('ha_confusion')) {
-        try {
-          const userNormAudio = normalizeAudioGain(userTrim.trimmed);
-          const asrPadded = padWithDigitalSilence(userNormAudio, TARGET_SAMPLE_RATE, 350, 15);
-          const w2Copy = new Float32Array(asrPadded);
-          const w2Res = await callWorker(
-            'transcribe',
-            { audioData: w2Copy, sampleRate: TARGET_SAMPLE_RATE },
-            [w2Copy.buffer]
-          );
-          if (w2Res?.text) {
-            wav2vecHeard = w2Res.text.trim();
-            asrDtype = 'tajweed-v2+q4';
-            engineUsed = teacherMissing ? 'tajweed-v2+wav2vec2' : 'tajweed-v2+wav2vec2+mfcc';
-            const haSwaps = checkWav2VecHaSwapOnly(wav2vecHeard, phrase.arabic);
-            if (haSwaps) {
-              mergedMistakes.add('ha_confusion');
-              tajweedEval.mistakeDetails.push(...haSwaps);
+      let wav2vecStatus = 'N/A';
+      if (!noSpeechOrTooNoisy && tajweedEval && phrase?.needsWav2VecCrossCheck) {
+        if (mergedMistakes.has('ha_confusion')) {
+          wav2vecStatus = 'Skipped (v2 caught ح)';
+        } else {
+          try {
+            const userNormAudio = normalizeAudioGain(userTrim.trimmed);
+            const asrPadded = padWithDigitalSilence(userNormAudio, TARGET_SAMPLE_RATE, 350, 15);
+            const w2Copy = new Float32Array(asrPadded);
+            const w2Res = await callWorker(
+              'transcribe',
+              { audioData: w2Copy, sampleRate: TARGET_SAMPLE_RATE },
+              [w2Copy.buffer]
+            );
+            const w2Text = (w2Res?.text || '').trim();
+            if (w2Text) {
+              wav2vecHeard = w2Text;
+              asrDtype = 'tajweed-v2+q4';
+              engineUsed = teacherMissing ? 'tajweed-v2+wav2vec2' : 'tajweed-v2+wav2vec2+mfcc';
+              const haSwaps = checkWav2VecHaSwapOnly(wav2vecHeard, phrase.arabic);
+              if (haSwaps) {
+                mergedMistakes.add('ha_confusion');
+                tajweedEval.mistakeDetails.push(...haSwaps);
+                wav2vecStatus = 'Flagged (ح→هـ)';
+              } else {
+                wav2vecStatus = 'Clean';
+              }
+            } else {
+              wav2vecStatus = 'Empty';
             }
+          } catch (w2Err) {
+            const reason = w2Err?.message || 'worker error';
+            wav2vecStatus = `Skipped (${reason})`;
+            console.warn('[AudioAnalysisService] Optional Wav2Vec2 cross-check skipped:', reason);
           }
-        } catch (w2Err) {
-          // Graceful low-RAM fallback: keep tajweed-v2 + MFCC result intact
-          console.warn('[AudioAnalysisService] Optional Wav2Vec2 cross-check skipped:', w2Err?.message);
         }
       } else if (!phrase?.needsWav2VecCrossCheck && workerInstance) {
         // Free Wav2Vec2 RAM immediately when practicing non-cross-check phrases (like Fatiha 1:7)
@@ -1528,7 +1577,7 @@ export const AudioAnalysisService = {
         const penalty = Math.min(28, 10 + (mistakeCount - 1) * 7);
         const maxAllowedCap = Math.max(45, 76 - (mistakeCount - 1) * 5);
         totalScore = Math.max(25, Math.min(totalScore - penalty, maxAllowedCap));
-      } else if (!noSpeechOrTooNoisy && wordCount > 1 && hasMidPhraseWasl && userTrim.maxMidPauseMs > 430) {
+      } else if (!noSpeechOrTooNoisy && wordCount > 1 && hasMidPhraseWasl && !isLongMultiClauseVerse && userTrim.maxMidPauseMs > 430) {
         totalScore = Math.max(25, Math.min(totalScore - 10, 76));
       }
 
@@ -1548,6 +1597,7 @@ export const AudioAnalysisService = {
         confusionResult: combinedConfusion,
         tajweedEval,
         noSpeechOrTooNoisy,
+        isLongMultiClauseVerse,
         hasMidPhraseWasl,
         phrase,
         tDur: teacherTrim?.duration || null,
@@ -1563,6 +1613,11 @@ export const AudioAnalysisService = {
         asrDtype,
       });
       if (workerError) result.debug.workerError = workerError;
+      result.debug.wav2vecStatus = wav2vecStatus;
+      result.debug.pauseDebug = userTrim.pauseDebug || null;
+      result.debug.recorderMode =
+        userBlob?.recorderMode || (userBlob?.type ? `blob (${userBlob.type})` : null);
+      result.debug.capturedMs = userBlob?.capturedMs ?? userTrim.rawDurationMs ?? null;
       return result;
     } catch (err) {
       console.error('[AudioAnalysisService] Analysis failed:', err);

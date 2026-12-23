@@ -444,9 +444,19 @@ const PronunciationLab = () => {
                 return src;
             };
 
+            let activeDevStatus = devSamplesStatus;
+            const hasAnySaved = UNIFIED_GOLDEN_SLOTS.some(m => activeDevStatus?.[m.slot]?.exists);
+            if (!hasAnySaved) {
+                const freshStatus = await AudioManager.getDevSamplesStatus();
+                if (freshStatus && typeof freshStatus === 'object') {
+                    activeDevStatus = freshStatus;
+                    setDevSamplesStatus(freshStatus);
+                }
+            }
+
             const rows = [];
             for (const meta of UNIFIED_GOLDEN_SLOTS) {
-                if (!devSamplesStatus?.[meta.slot]?.exists) {
+                if (!activeDevStatus?.[meta.slot]?.exists) {
                     rows.push({
                         slot: meta.slot,
                         label: meta.label,
@@ -871,7 +881,7 @@ const PronunciationLab = () => {
                                 <div>
                                     <span className="cal-label">Scores:</span>{' '}
                                     <code>
-                                        tajweed-v2: {analysisResult.debug?.tajweedScore ?? 'N/A'}% | W2V2: {analysisResult.debug?.wav2vec2Score ?? 'N/A'}% | MFCC: {analysisResult.debug?.mfccScore ?? 'N/A'}% | Final: {analysisResult.debug?.finalScore ?? analysisResult.score}%
+                                        tajweed-v2: {analysisResult.debug?.tajweedScore ?? 'N/A'}% | W2V2: {analysisResult.debug?.wav2vecStatus ?? 'N/A'} | MFCC: {analysisResult.debug?.mfccScore ?? 'N/A'}% | Final: {analysisResult.debug?.finalScore ?? analysisResult.score}%
                                     </code>
                                 </div>
                                 <div>
@@ -882,6 +892,23 @@ const PronunciationLab = () => {
                                     | <span className="cal-label">Max mid-pause:</span>{' '}
                                     <code>{analysisResult.debug?.maxMidPauseMs ?? analysisResult.debug?.maxPauseMs ?? 0}ms</code>
                                 </div>
+                                {analysisResult.debug?.pauseDebug && (
+                                    <div>
+                                        <span className="cal-label">Pause Window:</span>{' '}
+                                        <code>
+                                            peak: {analysisResult.debug.pauseDebug.peakRms} | floor: {analysisResult.debug.pauseDebug.pauseFloor} | gap: {analysisResult.debug.pauseDebug.startMs}&ndash;{analysisResult.debug.pauseDebug.endMs}ms
+                                        </code>
+                                    </div>
+                                )}
+                                {analysisResult.debug?.recorderMode && (
+                                    <div>
+                                        <span className="cal-label">Recorder Capture:</span>{' '}
+                                        <code>
+                                            {analysisResult.debug.recorderMode}
+                                            {analysisResult.debug?.capturedMs != null ? ` (${analysisResult.debug.capturedMs}ms)` : ''}
+                                        </code>
+                                    </div>
+                                )}
                                 <div>
                                     <span className="cal-label">Student Heard (tajweed-v2):</span>{' '}
                                     <span className="cal-arabic" dir="rtl">

@@ -447,7 +447,6 @@ export function buildTajweedTarget(arabicText, phraseMeta = null) {
         nextBare === 'له';
 
       const isDualConsonantTargetMaghdubDhad = isMaghdubWord && lt.base === 'ض';
-      const isMaghdubGhayn = isMaghdubWord && lt.base === 'غ';
 
       const cIdx = pushUnit({
         char: actualConsonant,
@@ -456,8 +455,8 @@ export function buildTajweedTarget(arabicText, phraseMeta = null) {
         wordArabic: word,
         optional: isOptionalCrossWordIdghamNun,
         allowFinalTaAlso: isFinalTaMarbutah,
-        isMaghdubCluster: isDualConsonantTargetMaghdubDhad || isMaghdubGhayn,
-        clusterRole: isDualConsonantTargetMaghdubDhad ? 'ض' : isMaghdubGhayn ? 'غ' : null,
+        isMaghdubCluster: isDualConsonantTargetMaghdubDhad,
+        clusterRole: isDualConsonantTargetMaghdubDhad ? 'ض' : null,
       });
 
       // Shaddah doubling (ّ) -> emit second identical consonant
@@ -589,7 +588,6 @@ function isUnitMatchedByChar(unit, actualChar) {
   if (unit.allowFinalTaAlso && actualChar === 'ت') return true;
   if (unit.isMaghdubCluster) {
     if (unit.clusterRole === 'ض' && ['ط', 'د', 'ذ'].includes(actualChar)) return true;
-    if (unit.clusterRole === 'غ' && actualChar === 'خ') return true;
   }
   return false;
 }
@@ -835,9 +833,7 @@ export function evaluateTajweedRecognized(recognizedText, targetMeta, opts = {})
         addMistake('ta_ta', { word: unit.wordArabic, expected: 'ط', actual: 'ت' });
       } else if (unit.char === 'ظ' && actual && ['ذ', 'ز', 'د', 'ب', 'ض'].includes(actual)) {
         addMistake('za_confusion', { word: unit.wordArabic, expected: 'ظ', actual });
-      } else if (unit.char === 'غ' && !unit.isMaghdubCluster && ['خ', 'ك', 'ق'].includes(actual)) {
-        addMistake('ghayn_confusion', { word: unit.wordArabic, expected: 'غ', actual });
-      } else if (unit.char === 'غ' && unit.isMaghdubCluster && ['ك', 'ق'].includes(actual)) {
+      } else if (unit.char === 'غ' && ['خ', 'ك', 'ق'].includes(actual)) {
         addMistake('ghayn_confusion', { word: unit.wordArabic, expected: 'غ', actual });
       }
     }
