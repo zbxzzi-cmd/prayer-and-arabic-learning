@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import Avatar from '../Avatar/Avatar';
+import ThemeSwitcher from '../ThemeSwitcher/ThemeSwitcher';
 import '../AccessibilityToggle/AccessibilityToggle.css';
 
 const TopNavBar = ({
@@ -64,6 +65,7 @@ const TopNavBar = ({
                 >
                     <span className="nav-a11y-label">Aa</span>
                 </button>
+                <ThemeSwitcher inHeader />
                 <button className="nav-icon-btn" aria-label="Notifications">
                     <span className="material-symbols-outlined">notifications</span>
                 </button>
@@ -145,6 +147,7 @@ const TopNavBar = ({
                     font-weight: 800;
                     color: var(--color-primary);
                     flex-shrink: 0;
+                    white-space: nowrap;
                 }
 
                 /* Desktop nav links — hidden on mobile */
@@ -227,16 +230,53 @@ const TopNavBar = ({
                 .nav-a11y-btn--on:hover { background: var(--color-primary) !important; filter: brightness(1.08); }
                 .nav-a11y-label { pointer-events: none; line-height: 1; }
 
-                /* Mobile: hide desktop links, keep brand + icons */
+                /* Mobile: hide desktop links, tighten spacing so everything fits on 1 line at 390px */
                 @media (max-width: 768px) {
                     .top-nav {
-                        padding: 0 16px;
+                        padding: 0 12px;
+                        gap: 8px;
+                    }
+                    .nav-left {
+                        gap: 8px;
+                        min-width: 0;
+                    }
+                    .menu-toggle-btn {
+                        padding: 6px 8px;
+                        border-radius: 10px;
+                    }
+                    .nav-brand {
+                        font-size: 1.15rem;
+                        letter-spacing: -0.02em;
+                    }
+                    .nav-actions {
+                        gap: 2px;
+                    }
+                    .nav-icon-btn,
+                    .ts-fab--header {
+                        width: 36px;
+                        height: 36px;
+                    }
+                    .nav-a11y-btn {
+                        font-size: 0.9rem;
                     }
                     .nav-desktop-links {
                         display: none;
                     }
+                    .menu-toggle-btn {
+                        display: none;
+                    }
                     .menu-toggle-label {
                         display: none;
+                    }
+                }
+                @media (max-width: 380px) {
+                    .nav-brand {
+                        font-size: 1.02rem;
+                    }
+                    .nav-icon-btn,
+                    .ts-fab--header {
+                        width: 32px;
+                        height: 32px;
                     }
                 }
             `}</style>

@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { AudioManager } from '../../services/AudioManager';
 import { AudioAnalysisService } from '../../services/AudioAnalysisService';
 import { startWavRecordingSession } from '../../utils/wavRecorder';
+import InlineAudioBar from '../AudioPlayer/InlineAudioBar';
 import './Recorder.css';
 
 const MAX_RECORDING_MS = 20000; // Generous 20s ceiling; always cleared on Stop/Redo
@@ -271,7 +272,13 @@ const Recorder = ({ phrase, onAnalysisComplete, onRecordingCaptured }) => {
         <div className="recorder-container" data-stage={stage}>
             {stage === 'idle' && (
                 <button type="button" className="record-btn-large" onClick={startRecording}>
-                    <span className="mic-icon">🎤</span> Tap to Record
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <rect x="9" y="2" width="6" height="12" rx="3" />
+                        <path d="M5 10a7 7 0 0 0 14 0" />
+                        <line x1="12" y1="17" x2="12" y2="21" />
+                        <line x1="8" y1="21" x2="16" y2="21" />
+                    </svg>
+                    <span>Tap to Recite</span>
                 </button>
             )}
 
@@ -321,7 +328,8 @@ const Recorder = ({ phrase, onAnalysisComplete, onRecordingCaptured }) => {
 
             {stage === 'analyzing' && (
                 <div className="ai-feedback loading">
-                    <span className="sc-spinner">🔄</span> Analyzing Phonetics &amp; Arabic Letters...
+                    <span className="rec-ring-spinner" aria-hidden="true"></span>
+                    <span>Analyzing Phonetics &amp; Arabic Letters...</span>
                 </div>
             )}
 
@@ -336,10 +344,18 @@ const Recorder = ({ phrase, onAnalysisComplete, onRecordingCaptured }) => {
             />
             {stage === 'results' && mediaBlobUrl && (
                 <div className="result-ui">
-                    <audio src={mediaBlobUrl} controls playsInline className="user-audio" />
+                    <InlineAudioBar
+                        src={mediaBlobUrl}
+                        label="Your Recording"
+                        showSpeed={false}
+                    />
                     <div className="re-record-action">
-                        <button type="button" className="text-btn" onClick={handleRedo}>
-                            ↻ Record New Attempt
+                        <button type="button" className="re-record-pill-btn" onClick={handleRedo}>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                                <polyline points="3 3 3 8 8 8" />
+                            </svg>
+                            <span>Record New Attempt</span>
                         </button>
                     </div>
                 </div>

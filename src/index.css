@@ -129,8 +129,8 @@ h1, h2, h3, h4, .font-headline {
 @media (max-width: 768px) {
   .main-canvas {
     margin-left: 0;
-    padding: 24px;
-    padding-bottom: 120px;
+    padding: 16px;
+    padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
   }
 }
 
@@ -154,12 +154,12 @@ h1, h2, h3, h4, .font-headline {
 .hide-scrollbar::-webkit-scrollbar { display: none; }
 .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-/* ── Shaddah (doubled stressed letters in transliteration) ─────────────── */
+/* ── Shaddah (doubled stressed letters in transliteration — bold accent color only) ── */
 .shaddah-highlight {
   font-weight: 900;
   color: var(--color-secondary, #8C6400);
-  background: color-mix(in srgb, var(--color-secondary-container, #E5C04A) 26%, transparent);
-  border-bottom: 2px solid var(--color-secondary-container, #E5C04A);
-  padding: 0 3px;
-  border-radius: 5px;
+  background: transparent;
+  border-bottom: none;
+  padding: 0;
+  border-radius: 0;
 }

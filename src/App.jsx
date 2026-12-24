@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import './App.css';
 import ProgressService from './services/ProgressService';
 import AuthService from './services/AuthService';
-import ThemeSwitcher from './components/ThemeSwitcher/ThemeSwitcher';
 import TopNavBar from './components/Navigation/TopNavBar';
 import SideNavBar from './components/Navigation/SideNavBar';
 import BottomNavBar from './components/Navigation/BottomNavBar';
@@ -112,6 +111,8 @@ function App() {
     }
   };
 
+  const isLearningView = currentActivity === 'learn';
+
   const renderContent = () => {
     if (isTeacherMode && currentUser?.role === 'superadmin') {
       return <TeacherDashboard onBack={() => setIsTeacherMode(false)} />;
@@ -124,13 +125,15 @@ function App() {
     if (currentSection) {
       if (currentActivity) {
         return (
-          <div className="activity-view">
-            <div className="activity-top-bar">
-              <button className="back-link" onClick={handleBackToHub}>
-                <span className="material-symbols-outlined">arrow_back</span>
-                Back to {currentSection.title}
-              </button>
-            </div>
+          <div className={`activity-view ${isLearningView ? 'activity-view--focus' : ''}`}>
+            {!isLearningView && (
+              <div className="activity-top-bar">
+                <button className="back-link" onClick={handleBackToHub}>
+                  <span className="material-symbols-outlined">arrow_back</span>
+                  Back to {currentSection.title}
+                </button>
+              </div>
+            )}
             {renderActivity()}
           </div>
         );
@@ -183,6 +186,8 @@ function App() {
             section={currentSection}
             layoutOption={layoutOption}
             setLayoutOption={setLayoutOption}
+            onBack={handleBackToHub}
+            onOpenTeacherMode={currentUser?.role === 'superadmin' ? handleOpenTeacherMode : undefined}
             onComplete={() => handleActivityComplete('learn')}
           />
         );
@@ -219,42 +224,46 @@ function App() {
     }
   };
 
-  // Determine if canvas should adjust for learning view focus/mini-rail
-  const isLearningView = currentActivity === 'learn';
+  // Determine if canvas should adjust for learning view focus mode
   let canvasClass = 'main-canvas';
   if (isLearningView) {
-    canvasClass += ` canvas-${layoutOption}`;
+    canvasClass += ` canvas-focus canvas-${layoutOption}`;
   }
 
   return (
     <div className={`app-container layout-${layoutOption} ${isLearningView ? 'is-learning-mode' : ''}`}>
-      <SideNavBar
-        activeTab={activeTab}
-        onTabChange={handleTabChange}
-        layoutOption={layoutOption}
-        isLearningView={isLearningView}
-        isSidebarOpen={isSidebarOpen}
-        onCloseSidebar={() => setIsSidebarOpen(false)}
-      />
-
-      <div className="main-wrapper">
-        <TopNavBar
+      {!isLearningView && (
+        <SideNavBar
           activeTab={activeTab}
           onTabChange={handleTabChange}
-          isLearningView={isLearningView}
           layoutOption={layoutOption}
-          onToggleSidebar={() => setIsSidebarOpen(prev => !prev)}
-          currentUser={currentUser}
+          isLearningView={isLearningView}
+          isSidebarOpen={isSidebarOpen}
+          onCloseSidebar={() => setIsSidebarOpen(false)}
         />
+      )}
+
+      <div className="main-wrapper">
+        {!isLearningView && (
+          <TopNavBar
+            activeTab={activeTab}
+            onTabChange={handleTabChange}
+            isLearningView={isLearningView}
+            layoutOption={layoutOption}
+            onToggleSidebar={() => setIsSidebarOpen(prev => !prev)}
+            currentUser={currentUser}
+          />
+        )}
         
         <main className={canvasClass}>
           {renderContent()}
         </main>
       </div>
 
-      <BottomNavBar activeTab={activeTab} onTabChange={handleTabChange} />
+      {!isLearningView && (
+        <BottomNavBar activeTab={activeTab} onTabChange={handleTabChange} />
+      )}
       
-      <ThemeSwitcher />
       <ToastNotification />
       <AuthModal />
       <AvatarCustomizerModal />
@@ -313,24 +322,26 @@ function App() {
           transform: translateX(-5px);
         }
 
-        /* ── Canvas adjustments in Learning View ── */
-        .main-canvas.canvas-optionA {
-          padding: 24px 40px;
-          max-width: 1080px;
-          margin: var(--header-height) auto 0 !important;
+        /* ── Canvas adjustments in Learning View (True Focus Mode) ── */
+        .app-container.is-learning-mode {
+          padding-bottom: 0;
+          background:
+            radial-gradient(ellipse 85% 42% at 50% 28%, color-mix(in srgb, var(--color-primary) 9%, transparent) 0%, transparent 72%),
+            linear-gradient(180deg, color-mix(in srgb, var(--color-primary) 5%, var(--color-background)) 0%, var(--color-background) 55%, color-mix(in srgb, var(--color-surface-container-low) 75%, var(--color-background)) 100%);
         }
 
-        .main-canvas.canvas-optionB {
-          margin-left: 72px !important;
-          padding: 24px 32px;
+        .main-canvas.canvas-focus {
+          margin: 0 auto !important;
+          padding: 0 24px 48px;
+          max-width: 760px;
+          width: 100%;
         }
 
         @media (max-width: 768px) {
-          .main-canvas.canvas-optionA,
-          .main-canvas.canvas-optionB {
-            margin-left: 0 !important;
-            padding: 16px;
-            padding-bottom: 110px;
+          .main-canvas.canvas-focus {
+            margin: 0 !important;
+            padding: 0 20px calc(24px + env(safe-area-inset-bottom, 0px));
+            max-width: 100%;
           }
         }
       `}</style>

@@ -165,7 +165,7 @@ const loadCustomThemes = () => {
 };
 
 // ── component ────────────────────────────────────────────────────────────────
-const ThemeSwitcher = () => {
+const ThemeSwitcher = ({ inHeader = false }) => {
     const [isOpen,       setIsOpen]       = useState(false);
     const [activeId,     setActiveId]     = useState(() => localStorage.getItem('app-theme') || 'emerald');
     const [customThemes, setCustomThemes] = useState(loadCustomThemes);
@@ -199,17 +199,23 @@ const ThemeSwitcher = () => {
 
     const applyVars = (vars) => Object.entries(vars).forEach(([k,v]) => document.documentElement.style.setProperty(k,v));
 
+    const emitThemeChange = (id) => {
+        window.dispatchEvent(new CustomEvent('app-theme-change', { detail: { themeId: id } }));
+    };
+
     const selectPreset = (p) => {
         setActiveId(p.id);
         applyVars(p.vars);
         localStorage.setItem('app-theme', p.id);
         setEditingId(null);
+        emitThemeChange(p.id);
     };
 
     const selectCustomTheme = (ct) => {
         setActiveId(ct.id);
         applyVars(buildCustomVars(ct));
         localStorage.setItem('app-theme', ct.id);
+        emitThemeChange(ct.id);
     };
 
     // live preview as user drags colour pickers
@@ -287,17 +293,29 @@ const ThemeSwitcher = () => {
     ];
 
     return (
-        <div className="ts-root">
+        <div className={`ts-root ${inHeader ? 'ts-root--header' : ''}`}>
             <style>{`
                 .ts-root{position:fixed;bottom:44px;right:32px;z-index:300;}
                 @media(max-width:768px){.ts-root{bottom:160px;right:20px;}}
+                .ts-root--header{position:relative;bottom:auto;right:auto;z-index:320;display:flex;align-items:center;}
 
-                .ts-fab{width:52px;height:52px;border-radius:50%;border:none;background:var(--color-primary);color:var(--color-on-primary);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,0.20);transition:all .3s cubic-bezier(.4,0,.2,1);}
-                .ts-fab:hover{transform:scale(1.08);}
-                .ts-fab:active{transform:scale(0.94);}
+                .ts-fab{width:52px;height:52px;border-radius:50%;border:none;background:var(--color-primary);color:var(--color-on-primary);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,0.20);transition:transform 160ms cubic-bezier(0.23,1,0.32,1),background-color 160ms ease;}
+                .ts-fab--header{width:40px;height:40px;background:transparent;color:var(--color-primary);box-shadow:none;}
+                .ts-fab--header .material-symbols-outlined{font-size:1.3rem;}
+                @media (hover: hover) and (pointer: fine) {
+                    .ts-fab:hover{transform:scale(1.06);}
+                    .ts-fab--header:hover{transform:none;background:var(--color-surface-container-low);}
+                }
+                .ts-fab:active{transform:scale(0.92);}
 
-                .ts-panel{position:absolute;bottom:calc(100% + 12px);right:0;width:288px;background:var(--color-surface-container-lowest);border-radius:1.5rem;box-shadow:0 24px 56px rgba(0,0,0,0.18);overflow:hidden;animation:ts-up .22s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;max-height:80vh;}
-                @keyframes ts-up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+                .ts-panel{position:absolute;bottom:calc(100% + 12px);right:0;width:288px;background:var(--color-surface-container-lowest);border-radius:1.5rem;box-shadow:0 24px 56px rgba(0,0,0,0.18);overflow:hidden;animation:ts-up .22s cubic-bezier(.23,1,.32,1);display:flex;flex-direction:column;max-height:80vh;transform-origin:bottom right;}
+                .ts-root--header .ts-panel{bottom:auto;top:calc(100% + 10px);right:-4px;transform-origin:top right;max-height:calc(100vh - 80px);}
+                .is-learning-mode .ts-root--header .ts-panel{top:calc(100% + 8px);right:0;}
+                @media(max-width:480px){
+                    .ts-root--header .ts-panel{position:fixed;top:calc(var(--header-height) - 4px);right:12px;left:auto;width:min(300px, calc(100vw - 24px));max-height:calc(100dvh - var(--header-height) - 20px);}
+                    .is-learning-mode .ts-root--header .ts-panel{top:calc(52px + env(safe-area-inset-top, 0px));right:12px;max-height:calc(100dvh - 76px - env(safe-area-inset-top, 0px));}
+                }
+                @keyframes ts-up{from{opacity:0;transform:scale(0.96) translateY(-4px)}to{opacity:1;transform:scale(1) translateY(0)}}
 
                 .ts-head{display:flex;align-items:center;gap:8px;padding:14px 18px;background:var(--color-primary);color:var(--color-on-primary);flex-shrink:0;}
                 .ts-head-title{flex:1;font-family:var(--font-headline);font-weight:800;font-size:.9375rem;}
@@ -352,7 +370,15 @@ const ThemeSwitcher = () => {
                 .ts-cancel-btn:hover{background:var(--color-surface-container-highest);}
             `}</style>
 
-            <button ref={fabRef} className="ts-fab" onClick={() => setIsOpen(o => !o)} title="Change colour theme" aria-label="Open colour theme switcher">
+            <button
+                ref={fabRef}
+                type="button"
+                className={`ts-fab ${inHeader ? 'ts-fab--header' : ''}`}
+                onClick={() => setIsOpen(o => !o)}
+                title="Change colour theme"
+                aria-label="Open colour theme switcher"
+                aria-expanded={isOpen}
+            >
                 <span className="material-symbols-outlined fill-icon">palette</span>
             </button>
 

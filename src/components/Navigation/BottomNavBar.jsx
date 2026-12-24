@@ -45,7 +45,7 @@ const BottomNavBar = ({ activeTab, onTabChange }) => {
                     right: 0;
                     justify-content: space-around;
                     align-items: center;
-                    padding: 12px 16px 28px; /* 28px covers iOS safe area */
+                    padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px));
                     background: var(--glass-bg);
                     backdrop-filter: var(--glass-blur);
                     -webkit-backdrop-filter: var(--glass-blur);
