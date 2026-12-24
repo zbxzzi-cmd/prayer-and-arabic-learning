@@ -13,6 +13,7 @@ dist-ssr
 *.local
 .env.local
 public/dev_samples/
+server/users_store.json
 
 # Editor directories and files
 .vscode/*
