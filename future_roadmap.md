@@ -295,3 +295,9 @@
 ### Next Up — Mobile UI Overhaul (Carry-Over Notes)
 - Extend the reassuring *"your letters and vowels were clear and valid — the remaining points only reflect natural voice tone, pace, or mic acoustics (`MFCC`)"* note to all error-free `80–95%` passes.
 - Replace the native `<audio controls>` bar on Teacher's Explanation (`LearningView.jsx`) with a clean custom Play button matching `AudioPlayer` so iOS Safari never needs a manual scrub-to-play nudge.
+
+
+### Deferred Guided Repetition Upgrades (Step 3 / Future Polish)
+- **Karaoke-style active verse highlighting on multi-verse steps (`link`, `milestone`, `full`):** Dynamically highlight/border whichever verse card is actively being recited during teacher audio playback so non-Arabic readers can visually follow along instead of staring at static cards.
+  - *Implementation note:* Transitions are already exact when playing separate verse clips back-to-back. For single continuous recordings uploaded in `TeacherDashboard` (`_link_`, `_milestone_1_3`, `_full`), add a lightweight *"Tap to mark verse start"* timestamp marker tool rather than rough word-count estimates so highlights never drift out of sync.
+- **Sunlit Courtyard directional link connector (Step 3 UI pass):** Replace the plain `↓` arrow between stacked verses in `GuidedRepetition` with a soft, theme-tinted Sunlit Courtyard directional connector (e.g., delicate hairline + subtle downward chevron/botanical motif) that elevates the design while keeping unmistakable downward flow.
