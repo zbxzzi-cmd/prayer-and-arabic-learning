@@ -236,11 +236,40 @@ function markLevel2Mastered(sectionId) {
 }
 
 /**
- * Check whether a section's Level 2 (Word Mastery) badge has been earned.
- * Guards against stale pre-round entries: requires at least 1 recorded round,
- * and if requiredRounds is provided, requires completedRounds >= requiredRounds.
+ * Return true if the learner has encountered a phrase in an earlier section via
+ * completedPhrases, completed 'meanings' or 'guided_memorization', or at least
+ * one completed Level 2 round in that section.
  * @param {string} sectionId
- * @param {number|null} [requiredRounds]
+ * @param {string} phraseId
+ * @returns {boolean}
+ */
+function hasEncounteredPhrase(sectionId, phraseId) {
+  if (!sectionId) return false;
+  const state = getState();
+  const section = state.sections[sectionId];
+  if (section) {
+    if (phraseId && Array.isArray(section.completedPhrases) && section.completedPhrases.includes(phraseId)) {
+      return true;
+    }
+    if (
+      Array.isArray(section.completedActivities) &&
+      (section.completedActivities.includes('meanings') ||
+        section.completedActivities.includes('guided_memorization'))
+    ) {
+      return true;
+    }
+  }
+  const rounds = state.level2Rounds?.[sectionId];
+  return Array.isArray(rounds) && rounds.length > 0;
+}
+
+/**
+ * Check whether a section's Level 2 (Word Mastery) badge has been earned.
+ * Guards against stale pre-round entries AND cross-mode bleed:
+ * - When requiredRounds is an array of exact round IDs, ALL of those IDs must be completed.
+ * - When requiredRounds is a positive number, completedRounds >= requiredRounds.
+ * @param {string} sectionId
+ * @param {string[]|number|null} [requiredRounds]
  * @returns {boolean}
  */
 function isLevel2Mastered(sectionId, requiredRounds = null) {
@@ -250,6 +279,9 @@ function isLevel2Mastered(sectionId, requiredRounds = null) {
     ? state.level2Rounds[sectionId]
     : [];
   if (rounds.length === 0) return false;
+  if (Array.isArray(requiredRounds)) {
+    return requiredRounds.length > 0 && requiredRounds.every(id => rounds.includes(id));
+  }
   if (typeof requiredRounds === 'number' && requiredRounds > 0) {
     return rounds.length >= requiredRounds && Array.isArray(state.level2Mastery) && state.level2Mastery.includes(sectionId);
   }
@@ -260,17 +292,34 @@ function isLevel2Mastered(sectionId, requiredRounds = null) {
  * Reconcile a stale level2Mastery entry when a section has fewer completed rounds
  * than required (e.g., saved from the earlier single-quiz prototype).
  * @param {string} sectionId
- * @param {number} requiredRounds
- * @returns {boolean} true if the section is genuinely mastered
+ * @param {string[]|number} requiredRounds
+ * @returns {boolean} true if the section is genuinely mastered for the active mode
  */
 function reconcileLevel2Mastery(sectionId, requiredRounds) {
-  if (!sectionId || typeof requiredRounds !== 'number' || requiredRounds <= 0) return false;
+  if (!sectionId) return false;
   const state = getState();
   const rounds = Array.isArray(state.level2Rounds?.[sectionId])
     ? state.level2Rounds[sectionId]
     : [];
   if (!Array.isArray(state.level2Mastery)) state.level2Mastery = [];
 
+  if (Array.isArray(requiredRounds)) {
+    if (requiredRounds.length === 0) return false;
+    const isMasteredForMode = requiredRounds.every(id => rounds.includes(id));
+    const isCurrentlyMastered = state.level2Mastery.includes(sectionId);
+    // Clean up legacy pre-round empty entry, or add if newly satisfied for this mode.
+    // Never remove mastery earned in another prayer mode.
+    if (isCurrentlyMastered && rounds.length === 0) {
+      state.level2Mastery = state.level2Mastery.filter(id => id !== sectionId);
+      saveState(state);
+    } else if (!isCurrentlyMastered && isMasteredForMode) {
+      state.level2Mastery.push(sectionId);
+      saveState(state);
+    }
+    return isMasteredForMode;
+  }
+
+  if (typeof requiredRounds !== 'number' || requiredRounds <= 0) return false;
   const shouldBeMastered = rounds.length >= requiredRounds;
   const isCurrentlyMastered = state.level2Mastery.includes(sectionId);
 
@@ -299,13 +348,14 @@ function getCompletedLevel2Rounds(sectionId) {
 
 /**
  * Mark a specific Level 2 mastery round complete (idempotent even under StrictMode).
- * Only marks level2Mastery once ALL totalRounds for the section are complete.
+ * Accepts either an array of exact round IDs for the active mode (prevents Simple Mode
+ * rounds from marking Full Mode complete) or a numeric totalRounds.
  * @param {string} sectionId
  * @param {string} roundId
- * @param {number} totalRounds
+ * @param {string[]|number} totalRoundsOrIds
  * @returns {{ isFirstRoundCompletion: boolean, isFirstSectionMastery: boolean }}
  */
-function markLevel2RoundComplete(sectionId, roundId, totalRounds) {
+function markLevel2RoundComplete(sectionId, roundId, totalRoundsOrIds) {
   if (!sectionId || !roundId) {
     return { isFirstRoundCompletion: false, isFirstSectionMastery: false };
   }
@@ -326,12 +376,13 @@ function markLevel2RoundComplete(sectionId, roundId, totalRounds) {
     isFirstRoundCompletion = true;
   }
 
+  const completedList = state.level2Rounds[sectionId];
+  const allRequiredDone = Array.isArray(totalRoundsOrIds)
+    ? totalRoundsOrIds.length > 0 && totalRoundsOrIds.every(id => completedList.includes(id))
+    : totalRoundsOrIds > 0 && completedList.length >= totalRoundsOrIds;
+
   let isFirstSectionMastery = false;
-  if (
-    totalRounds > 0 &&
-    state.level2Rounds[sectionId].length >= totalRounds &&
-    !state.level2Mastery.includes(sectionId)
-  ) {
+  if (allRequiredDone && !state.level2Mastery.includes(sectionId)) {
     state.level2Mastery.push(sectionId);
     isFirstSectionMastery = true;
   }
@@ -379,6 +430,7 @@ const ProgressService = {
   isActivityComplete,
   getSectionProgress,
   getCompletedPhraseIds,
+  hasEncounteredPhrase,
   getOverallProgress,
   markLevel2Mastered,
   isLevel2Mastered,

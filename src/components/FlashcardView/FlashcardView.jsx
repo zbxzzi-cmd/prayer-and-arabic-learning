@@ -5,12 +5,36 @@ import MatchGame from '../Games/MatchGame';
 import Level2Mastery from '../Games/Level2Mastery';
 import ProgressService from '../../services/ProgressService';
 import PrayerModeService from '../../services/PrayerModeService';
-import { sectionHasChunks, getSeenWordKeys } from '../../utils/chunkQuizUtils';
+import phrasesData from '../../data/phrases.json';
+import {
+    sectionHasChunks,
+    sectionHasMasteryChunks,
+    buildMasteryRounds,
+    getLevel2RoundIdPrefix,
+    getSeenWordKeys,
+} from '../../utils/chunkQuizUtils';
 import './FlashcardView.css';
 
 const FlashcardView = ({ section, onComplete, onBack }) => {
-    const allPhrases = PrayerModeService.getPhrasesForSection(section);
-    const hasChunks = sectionHasChunks(allPhrases);
+    const [modeTick, setModeTick] = useState(0);
+    useEffect(() => {
+        const handler = () => setModeTick(t => t + 1);
+        window.addEventListener('prayer-mode-change', handler);
+        return () => window.removeEventListener('prayer-mode-change', handler);
+    }, []);
+
+    const activeMode = PrayerModeService.getMode();
+    const allPhrases = useMemo(
+        () => PrayerModeService.getPhrasesForSection(section),
+        [section, modeTick]
+    );
+    const hasAnyChunks = sectionHasChunks(allPhrases);
+    const hasMastery = useMemo(() => sectionHasMasteryChunks(allPhrases, 3), [allPhrases]);
+    const requiredRoundIds = useMemo(() => {
+        if (!hasMastery) return [];
+        const prefix = getLevel2RoundIdPrefix(section?.id, activeMode);
+        return buildMasteryRounds(allPhrases, 7, prefix).map(r => r.id);
+    }, [allPhrases, hasMastery, section?.id, activeMode]);
 
     const [activeLevel, setActiveLevel] = useState(1); // 1 | 2
     const [stage, setStage] = useState('cards'); // 'cards' | 'transition' | 'match' | 'level1_done'
@@ -24,13 +48,17 @@ const FlashcardView = ({ section, onComplete, onBack }) => {
         section?.id ? ProgressService.isActivityComplete(section.id, 'meanings') : false
     );
     const [level2Mastered, setLevel2Mastered] = useState(() =>
-        section?.id ? ProgressService.isLevel2Mastered(section.id) : false
+        section?.id && hasMastery ? ProgressService.isLevel2Mastered(section.id, requiredRoundIds) : false
     );
 
     const currentPhrase = deck[currentIndex];
 
     useEffect(() => {
         const initialPhrases = PrayerModeService.getPhrasesForSection(section);
+        const canMaster = sectionHasMasteryChunks(initialPhrases, 3);
+        const prefix = getLevel2RoundIdPrefix(section?.id, PrayerModeService.getMode());
+        const roundIds = canMaster ? buildMasteryRounds(initialPhrases, 7, prefix).map(r => r.id) : [];
+
         setActiveLevel(1);
         setStage('cards');
         setDeck(initialPhrases);
@@ -40,14 +68,20 @@ const FlashcardView = ({ section, onComplete, onBack }) => {
         setSessionSeenPhraseIds([]);
         setIsBreakdownOpen(false);
         setLevel1Done(section?.id ? ProgressService.isActivityComplete(section.id, 'meanings') : false);
-        setLevel2Mastered(section?.id ? ProgressService.isLevel2Mastered(section.id) : false);
-    }, [section]);
+        setLevel2Mastered(section?.id && canMaster ? ProgressService.isLevel2Mastered(section.id, roundIds) : false);
+    }, [section, modeTick]);
 
     const seenWordKeys = useMemo(() => {
-        if (!currentPhrase || !hasChunks) return new Set();
+        if (!currentPhrase || !hasAnyChunks) return new Set();
         const completedPhraseIds = section?.id ? ProgressService.getCompletedPhraseIds(section.id) : [];
-        return getSeenWordKeys(allPhrases, currentPhrase.id, completedPhraseIds, sessionSeenPhraseIds);
-    }, [allPhrases, currentPhrase?.id, hasChunks, section?.id, sessionSeenPhraseIds]);
+        return getSeenWordKeys(allPhrases, currentPhrase.id, completedPhraseIds, sessionSeenPhraseIds, {
+            sections: phrasesData.sections,
+            currentSectionId: section?.id,
+            getSectionPhrases: (sec) => PrayerModeService.getPhrasesForSection(sec),
+            isEarlierPhraseEncountered: (secId, phraseId) =>
+                ProgressService.hasEncounteredPhrase(secId, phraseId),
+        });
+    }, [allPhrases, currentPhrase?.id, hasAnyChunks, section?.id, sessionSeenPhraseIds, modeTick]);
 
     const advanceAfterDeck = (updatedRatings) => {
         // 1. Finish any unrated/skipped cards first (don't repeat already-rated cards yet)
@@ -103,13 +137,13 @@ const FlashcardView = ({ section, onComplete, onBack }) => {
         ProgressService.markActivityComplete(section.id, 'meanings');
         setLevel1Done(true);
         if (onComplete) onComplete('meanings');
-        if (hasChunks) {
+        if (hasMastery) {
             setStage('level1_done');
         }
     };
 
     const renderLevelSwitch = () => {
-        if (!hasChunks) return null;
+        if (!hasMastery) return null;
         return (
             <div className="fc-level-switch-wrap">
                 <div className="fc-level-switch" role="tablist" aria-label="Meanings & Match levels">
@@ -157,8 +191,8 @@ const FlashcardView = ({ section, onComplete, onBack }) => {
         );
     }
 
-    // Level 2: Word Mastery (3 structured rounds with Verse-in-Context Review -> Quiz)
-    if (hasChunks && activeLevel === 2) {
+    // Level 2: Word Mastery (structured rounds with Verse-in-Context Review -> Quiz)
+    if (hasMastery && activeLevel === 2) {
         return (
             <div className="flashcard-view">
                 {renderLevelSwitch()}
@@ -197,7 +231,7 @@ const FlashcardView = ({ section, onComplete, onBack }) => {
         );
     }
 
-    if (stage === 'level1_done' && hasChunks) {
+    if (stage === 'level1_done' && hasMastery) {
         return (
             <div className="flashcard-view">
                 {renderLevelSwitch()}

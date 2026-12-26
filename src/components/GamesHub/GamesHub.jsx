@@ -1,20 +1,47 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import phrasesData from '../../data/phrases.json';
 import ProgressService from '../../services/ProgressService';
+import PrayerModeService from '../../services/PrayerModeService';
 import MatchGame from '../Games/MatchGame';
 import FindThePieceGame from '../Games/FindThePieceGame';
-import { sectionHasChunks } from '../../utils/chunkQuizUtils';
+import {
+    sectionHasMasteryChunks,
+    buildMasteryRounds,
+    getLevel2RoundIdPrefix,
+} from '../../utils/chunkQuizUtils';
 import './GamesHub.css';
 
 const GamesHub = () => {
     const [activeMode, setActiveMode] = useState('match'); // 'match' | 'find'
     const [selectedSectionId, setSelectedSectionId] = useState(null);
+    const [, setTick] = useState(0);
+
+    useEffect(() => {
+        const handler = () => setTick(t => t + 1);
+        window.addEventListener('progress-update', handler);
+        window.addEventListener('prayer-mode-change', handler);
+        return () => {
+            window.removeEventListener('progress-update', handler);
+            window.removeEventListener('prayer-mode-change', handler);
+        };
+    }, []);
+
+    const activePrayerMode = PrayerModeService.getMode();
 
     const activeSection = selectedSectionId
         ? phrasesData.sections.find(s => s.id === selectedSectionId) || phrasesData.sections[0]
         : null;
 
-    const chunkSections = phrasesData.sections.filter(s => sectionHasChunks(s.phrases));
+    const getRoundIdsForSection = (section) => {
+        const activePhrases = PrayerModeService.getPhrasesForSection(section);
+        const prefix = getLevel2RoundIdPrefix(section.id, activePrayerMode);
+        return buildMasteryRounds(activePhrases, 7, prefix).map(r => r.id);
+    };
+
+    const chunkSections = phrasesData.sections.filter(s => {
+        const activePhrases = PrayerModeService.getPhrasesForSection(s);
+        return sectionHasMasteryChunks(activePhrases, 3);
+    });
 
     if (activeSection) {
         return (
@@ -39,6 +66,7 @@ const GamesHub = () => {
                     <FindThePieceGame
                         section={activeSection}
                         maxQuestions={10}
+                        requiredRoundIds={getRoundIdsForSection(activeSection)}
                         showDirectionToggle
                         allowMastery={false}
                         onBack={() => setSelectedSectionId(null)}
@@ -89,7 +117,7 @@ const GamesHub = () => {
                 {displayedSections.map(section => {
                     const isDone = activeMode === 'match'
                         ? ProgressService.isActivityComplete(section.id, 'meanings')
-                        : ProgressService.isLevel2Mastered(section.id);
+                        : ProgressService.isLevel2Mastered(section.id, getRoundIdsForSection(section));
 
                     return (
                         <div
@@ -136,9 +164,9 @@ const GamesHub = () => {
                 })}
             </div>
 
-            {activeMode === 'find' && (
+            {activeMode === 'find' && chunkSections.length < phrasesData.sections.length && (
                 <p className="games-coming-note">
-                    More prayer sections are being added soon — starting with Surah Al-Fatiha first!
+                    Very short sections (like Takbir) use Flashcard word breakdowns instead of a full quiz.
                 </p>
             )}
         </div>

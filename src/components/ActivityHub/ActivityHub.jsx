@@ -2,6 +2,11 @@ import React, { useState, useEffect } from 'react';
 import './ActivityHub.css';
 import ProgressService from '../../services/ProgressService';
 import PrayerModeService, { PRAYER_MODES } from '../../services/PrayerModeService';
+import {
+    sectionHasMasteryChunks,
+    buildMasteryRounds,
+    getLevel2RoundIdPrefix,
+} from '../../utils/chunkQuizUtils';
 
 const ACTIVITIES = [
     {
@@ -38,6 +43,13 @@ const ActivityHub = ({ section, onBack, onSelectActivity }) => {
     }, []);
 
     const sectionProgress = ProgressService.getSectionProgress(section.id);
+    const activePrayerMode = PrayerModeService.getMode();
+    const activePhrases = PrayerModeService.getPhrasesForSection(section);
+    const hasMastery = sectionHasMasteryChunks(activePhrases, 3);
+    const requiredRoundIds = hasMastery
+        ? buildMasteryRounds(activePhrases, 7, getLevel2RoundIdPrefix(section.id, activePrayerMode)).map(r => r.id)
+        : [];
+    const showLevel2Star = hasMastery && ProgressService.isLevel2Mastered(section.id, requiredRoundIds);
 
     return (
         <div className="activity-hub">
@@ -102,7 +114,7 @@ const ActivityHub = ({ section, onBack, onSelectActivity }) => {
                                 <div className="activity-title-row">
                                     <h3 className="activity-title">
                                         {activity.title}
-                                        {activity.id === 'meanings' && ProgressService.isLevel2Mastered(section.id) && (
+                                        {activity.id === 'meanings' && showLevel2Star && (
                                             <span
                                                 className="material-symbols-outlined fill-icon"
                                                 title="Level 2 Word Mastery earned"

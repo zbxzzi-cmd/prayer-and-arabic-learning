@@ -4,18 +4,36 @@ import ProgressService from '../../services/ProgressService';
 import { ProgressionManager } from '../../services/ProgressionManager';
 import { AudioManager } from '../../services/AudioManager';
 import VoiceTransformationService, { VOICE_TYPES } from '../../services/VoiceTransformationService';
+import phrasesData from '../../data/phrases.json';
 import FindThePieceGame from './FindThePieceGame';
 import {
     buildMasteryRounds,
     dedupeChunkPool,
+    getLevel2RoundIdPrefix,
     getSeenWordKeys,
     getWordKeyLabel,
 } from '../../utils/chunkQuizUtils';
 import './Level2Mastery.css';
 
 const Level2Mastery = ({ section, onMasteryChange, onBack }) => {
-    const allPhrases = useMemo(() => PrayerModeService.getPhrasesForSection(section), [section]);
-    const rounds = useMemo(() => buildMasteryRounds(allPhrases, 7), [allPhrases]);
+    const [modeTick, setModeTick] = useState(0);
+    useEffect(() => {
+        const handler = () => setModeTick(t => t + 1);
+        window.addEventListener('prayer-mode-change', handler);
+        return () => window.removeEventListener('prayer-mode-change', handler);
+    }, []);
+
+    const activeMode = PrayerModeService.getMode();
+    const idPrefix = getLevel2RoundIdPrefix(section?.id, activeMode);
+    const allPhrases = useMemo(
+        () => PrayerModeService.getPhrasesForSection(section),
+        [section, modeTick]
+    );
+    const rounds = useMemo(
+        () => buildMasteryRounds(allPhrases, 7, idPrefix),
+        [allPhrases, idPrefix]
+    );
+    const requiredRoundIds = useMemo(() => rounds.map(r => r.id), [rounds]);
     const sectionPool = useMemo(() => dedupeChunkPool(allPhrases), [allPhrases]);
 
     const [activeRoundId, setActiveRoundId] = useState(null);
@@ -25,7 +43,7 @@ const Level2Mastery = ({ section, onMasteryChange, onBack }) => {
         section?.id ? ProgressService.getCompletedLevel2Rounds(section.id) : []
     );
     const [sectionMastered, setSectionMastered] = useState(() =>
-        section?.id ? ProgressService.isLevel2Mastered(section.id, rounds.length) : false
+        section?.id ? ProgressService.isLevel2Mastered(section.id, requiredRoundIds) : false
     );
     const [lastReward, setLastReward] = useState({ roundBonus: false, unlockedMastery: false });
 
@@ -62,13 +80,13 @@ const Level2Mastery = ({ section, onMasteryChange, onBack }) => {
         setRevealedMap({});
         const savedRounds = section?.id ? ProgressService.getCompletedLevel2Rounds(section.id) : [];
         const isTrulyMastered = section?.id
-            ? ProgressService.reconcileLevel2Mastery(section.id, rounds.length)
+            ? ProgressService.reconcileLevel2Mastery(section.id, requiredRoundIds)
             : false;
         setCompletedRounds(savedRounds);
         setSectionMastered(isTrulyMastered);
         if (onMasteryChange) onMasteryChange(isTrulyMastered);
         stopAudio();
-    }, [section?.id, rounds.length]);
+    }, [section?.id, requiredRoundIds.join('|')]);
 
     // Preload verse Blob URLs only while in the Review screen for the active round
     useEffect(() => {
@@ -165,8 +183,12 @@ const Level2Mastery = ({ section, onMasteryChange, onBack }) => {
         setRevealedMap(prev => ({ ...prev, [chunkId]: !prev[chunkId] }));
     };
 
-    const allInRoundRevealed = activeRound
-        ? activeRound.items.every(item => Boolean(revealedMap[item.id]))
+    const displayedRoundChunks = activeRound
+        ? activeRound.verseGroups.flatMap(g => g.displayChunks || g.uniqueChunks)
+        : [];
+
+    const allInRoundRevealed = displayedRoundChunks.length > 0
+        ? displayedRoundChunks.every(item => Boolean(revealedMap[item.id]))
         : false;
 
     const handleToggleAll = () => {
@@ -175,19 +197,20 @@ const Level2Mastery = ({ section, onMasteryChange, onBack }) => {
             setRevealedMap({});
         } else {
             const next = {};
-            activeRound.items.forEach(item => { next[item.id] = true; });
+            displayedRoundChunks.forEach(item => { next[item.id] = true; });
             setRevealedMap(next);
         }
     };
 
     const handleRoundComplete = () => {
         if (!activeRound || !section?.id) return;
-        const result = ProgressService.markLevel2RoundComplete(section.id, activeRound.id, rounds.length);
+        const result = ProgressService.markLevel2RoundComplete(section.id, activeRound.id, requiredRoundIds);
         if (result.isFirstRoundCompletion) {
             ProgressionManager.addHasanat(10, `word_mastery_${activeRound.id}`);
         }
         setCompletedRounds(ProgressService.getCompletedLevel2Rounds(section.id));
-        if (result.isFirstSectionMastery) {
+        const nowMastered = ProgressService.isLevel2Mastered(section.id, requiredRoundIds);
+        if (nowMastered) {
             setSectionMastered(true);
             if (onMasteryChange) onMasteryChange(true);
         }
@@ -207,7 +230,13 @@ const Level2Mastery = ({ section, onMasteryChange, onBack }) => {
                 earlierIds.push(p.id);
             }
         }
-        return getSeenWordKeys(allPhrases, phraseId, completedPhraseIds, earlierIds);
+        return getSeenWordKeys(allPhrases, phraseId, completedPhraseIds, earlierIds, {
+            sections: phrasesData.sections,
+            currentSectionId: section?.id,
+            getSectionPhrases: (sec) => PrayerModeService.getPhrasesForSection(sec),
+            isEarlierPhraseEncountered: (secId, pId) =>
+                ProgressService.hasEncounteredPhrase(secId, pId),
+        });
     };
 
     if (rounds.length === 0) {
@@ -241,11 +270,11 @@ const Level2Mastery = ({ section, onMasteryChange, onBack }) => {
                             )}
                         </div>
                         <p className="l2m-subtitle">
-                            Master every single piece of {section.title} in {rounds.length} calm rounds — review inside each verse first, then quiz yourself!
+                            Master every single piece of {section.title} in {rounds.length === 1 ? '1 calm round' : `${rounds.length} calm rounds`} — review inside each verse first, then quiz yourself!
                         </p>
                         <div className="l2m-progress-summary">
                             <span className="l2m-count-pill">
-                                {doneCount} of {rounds.length} rounds complete
+                                {doneCount} of {rounds.length} {rounds.length === 1 ? 'round' : 'rounds'} complete
                             </span>
                         </div>
                     </header>
@@ -333,7 +362,7 @@ const Level2Mastery = ({ section, onMasteryChange, onBack }) => {
                                     )}
 
                                     <div className="l2m-piece-list">
-                                        {group.uniqueChunks.map(piece => {
+                                        {(group.displayChunks || group.uniqueChunks).map(piece => {
                                             const isRevealed = Boolean(revealedMap[piece.id]);
                                             const isSeenBefore = Boolean(piece.wordKey && seenKeys.has(piece.wordKey));
 
@@ -409,6 +438,7 @@ const Level2Mastery = ({ section, onMasteryChange, onBack }) => {
                         headerTitle={`${activeRound.title}: ${activeRound.verseRange}`}
                         roundItems={activeRound.items}
                         fallbackPool={sectionPool}
+                        requiredRoundIds={requiredRoundIds}
                         showDirectionToggle
                         allowMastery={false}
                         onComplete={handleRoundComplete}

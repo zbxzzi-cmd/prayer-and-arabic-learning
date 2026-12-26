@@ -8,12 +8,22 @@
 
 export const WORD_KEY_LABELS = {
   allah: 'Allah',
+  akbar: 'Akbar',
   rahman: 'RaHmaan',
   rahim: 'RaHeem',
   rabb: 'Rabb',
+  hamd: 'Hamd',
   yawm: 'Yawm',
   iyyaka: 'Iyyaka',
   sirat: 'Sirat',
+  ahad: 'AHad',
+  samad: 'Sawmudd',
+  subhan: 'SubHaan',
+  muhammad: 'Muhammad',
+  aal: 'Aali Muhammad',
+  salawat: 'Salawat',
+  istighfar: 'Istighfar',
+  tawbah: 'Tawbah',
 };
 
 export function getWordKeyLabel(wordKey) {
@@ -24,6 +34,27 @@ export function getWordKeyLabel(wordKey) {
 export function sectionHasChunks(phrases) {
   if (!Array.isArray(phrases)) return false;
   return phrases.some(p => Array.isArray(p.chunks) && p.chunks.length > 0);
+}
+
+/**
+ * Returns true only when a section's active-mode phrases have at least minUnique
+ * deduplicated chunks (prevents showing a bloated Level 2 flow for 2-word sections like Takbir).
+ */
+export function sectionHasMasteryChunks(phrases, minUnique = 3) {
+  if (!Array.isArray(phrases)) return false;
+  return dedupeChunkPool(phrases).length >= minUnique;
+}
+
+/**
+ * Isolate Simple Mode round IDs from Full Mode round IDs for sections whose
+ * phrase lists differ by mode, while keeping Fatiha/Ikhlas/Full Mode IDs
+ * ('round_1', 'round_2', ...) 100% backward compatible.
+ */
+export function getLevel2RoundIdPrefix(sectionId, mode) {
+  if ((sectionId === 'ruku' || sectionId === 'sujood' || sectionId === 'tasbihat') && mode === 'simple') {
+    return 'simple_';
+  }
+  return '';
 }
 
 export function shuffleArray(list) {
@@ -43,15 +74,56 @@ function chunkPairKey(chunk) {
   return `${(chunk?.arabic || '').trim()}||${normalizeMeaning(chunk?.meaning)}`;
 }
 
+function wordKeyMeaningKey(chunk) {
+  if (!chunk?.wordKey) return null;
+  return `${chunk.wordKey}||${normalizeMeaning(chunk?.meaning)}`;
+}
+
 /**
  * Return a Set of wordKeys that appeared in a STRICTLY EARLIER, DIFFERENT phrase
- * that the learner has already encountered (either in ProgressService or earlier
- * in the current session). Never matches a phrase against itself or later verses.
+ * that the learner has already encountered — either earlier in the current section
+ * OR in a strictly earlier prayer section (by curriculum order when crossSectionContext
+ * is provided). Never matches a phrase against itself or future verses/sections.
  */
-export function getSeenWordKeys(allPhrases, currentPhraseId, completedPhraseIds = [], sessionSeenPhraseIds = []) {
+export function getSeenWordKeys(
+  allPhrases,
+  currentPhraseId,
+  completedPhraseIds = [],
+  sessionSeenPhraseIds = [],
+  crossSectionContext = null
+) {
   const seen = new Set();
   if (!Array.isArray(allPhrases) || !currentPhraseId) return seen;
 
+  // 1. Cross-section lookup: strictly earlier prayer sections in curriculum order
+  if (
+    crossSectionContext &&
+    Array.isArray(crossSectionContext.sections) &&
+    crossSectionContext.currentSectionId &&
+    typeof crossSectionContext.getSectionPhrases === 'function' &&
+    typeof crossSectionContext.isEarlierPhraseEncountered === 'function'
+  ) {
+    const currentSecIdx = crossSectionContext.sections.findIndex(
+      s => s.id === crossSectionContext.currentSectionId
+    );
+    if (currentSecIdx > 0) {
+      for (let s = 0; s < currentSecIdx; s++) {
+        const earlierSection = crossSectionContext.sections[s];
+        if (!earlierSection) continue;
+        const activeEarlierPhrases = crossSectionContext.getSectionPhrases(earlierSection) || [];
+        for (const phrase of activeEarlierPhrases) {
+          if (!phrase || phrase.id === currentPhraseId) continue;
+          if (!crossSectionContext.isEarlierPhraseEncountered(earlierSection.id, phrase.id)) continue;
+          if (!Array.isArray(phrase.chunks)) continue;
+          phrase.chunks.forEach(chunk => {
+            if (chunk.wordKey) seen.add(chunk.wordKey);
+          });
+        }
+      }
+    }
+  }
+
+  // 2. Same-section lookup: strictly earlier phrases in the current section
   const currentIndex = allPhrases.findIndex(p => p.id === currentPhraseId);
   if (currentIndex <= 0) return seen;
 
@@ -76,10 +148,12 @@ export function getSeenWordKeys(allPhrases, currentPhraseId, completedPhraseIds 
 
 /**
  * Flatten chunks across phrases with full verse context metadata
- * and deduplicate identical (arabic, meaning) pairs.
+ * and deduplicate identical (arabic, meaning) pairs AND identical (wordKey, meaning)
+ * pairs (e.g., Allahi + Allahu both meaning "Allah").
  */
 export function dedupeChunkPool(phrases) {
   const seenKeys = new Set();
+  const seenWordMeanings = new Set();
   const pool = [];
   if (!Array.isArray(phrases)) return pool;
 
@@ -87,8 +161,11 @@ export function dedupeChunkPool(phrases) {
     if (!Array.isArray(phrase.chunks)) return;
     phrase.chunks.forEach((chunk, cIdx) => {
       const pairKey = chunkPairKey(chunk);
+      const wkKey = wordKeyMeaningKey(chunk);
       if (seenKeys.has(pairKey)) return;
+      if (wkKey && seenWordMeanings.has(wkKey)) return;
       seenKeys.add(pairKey);
+      if (wkKey) seenWordMeanings.add(wkKey);
       pool.push({
         id: `${phrase.id}_c${cIdx}`,
         phraseId: phrase.id,
@@ -112,36 +189,31 @@ export function dedupeChunkPool(phrases) {
 
 /**
  * Dynamically group consecutive verses into bite-sized mastery rounds
- * of ~5–8 unique (arabic, meaning) chunks.
+ * of ~5–8 unique quiz chunks.
  *
- * For Surah Al-Fatiha (21 unique chunks across 1:1–1:7):
- *   Round 1: Verses 1–2 (7 chunks; notes that Verse 3 repeats 1:1's ar-RaHmaan & ar-RaHeem)
- *   Round 2: Verses 4–5 (7 chunks)
- *   Round 3: Verses 6–7 (7 chunks)
+ * Guardrail: displayChunks ALWAYS keeps every word in the verse so
+ * Review-in-Context displays complete verses; uniqueChunks deduplicates
+ * only the quiz question list (by (arabic, meaning) AND (wordKey, meaning)).
+ *
+ * Optional idPrefix isolates Simple vs. Full Mode round IDs (default '' preserves
+ * existing Surah Al-Fatiha 'round_1', 'round_2', 'round_3' IDs).
  */
-export function buildMasteryRounds(phrases, targetSize = 7) {
+export function buildMasteryRounds(phrases, targetSize = 7, idPrefix = '') {
   if (!Array.isArray(phrases) || phrases.length === 0) return [];
 
   const seenPairs = new Map(); // pairKey -> { verseNumber, transliteration }
+  const seenWordMeanings = new Map(); // wordKey||meaning -> { verseNumber, transliteration }
   const verseGroups = [];
 
   phrases.forEach((phrase, pIdx) => {
     if (!Array.isArray(phrase.chunks) || phrase.chunks.length === 0) return;
     const verseNumber = pIdx + 1;
+    const displayChunks = [];
     const uniqueChunks = [];
     const repeatedChunks = [];
 
     phrase.chunks.forEach((chunk, cIdx) => {
-      const key = chunkPairKey(chunk);
-      if (seenPairs.has(key)) {
-        repeatedChunks.push({
-          ...chunk,
-          firstVerseNumber: seenPairs.get(key).verseNumber,
-        });
-        return;
-      }
-      seenPairs.set(key, { verseNumber, transliteration: chunk.transliteration });
-      uniqueChunks.push({
+      const enriched = {
         id: `${phrase.id}_c${cIdx}`,
         phraseId: phrase.id,
         verseNumber,
@@ -155,7 +227,30 @@ export function buildMasteryRounds(phrases, targetSize = 7) {
         wordKey: chunk.wordKey || null,
         note: chunk.note || null,
         audio: chunk.audio || null,
-      });
+      };
+      displayChunks.push(enriched);
+
+      const key = chunkPairKey(chunk);
+      const wkKey = wordKeyMeaningKey(chunk);
+      if (seenPairs.has(key)) {
+        repeatedChunks.push({
+          ...chunk,
+          firstVerseNumber: seenPairs.get(key).verseNumber,
+        });
+        return;
+      }
+      if (wkKey && seenWordMeanings.has(wkKey)) {
+        repeatedChunks.push({
+          ...chunk,
+          firstVerseNumber: seenWordMeanings.get(wkKey).verseNumber,
+        });
+        return;
+      }
+      seenPairs.set(key, { verseNumber, transliteration: chunk.transliteration });
+      if (wkKey) {
+        seenWordMeanings.set(wkKey, { verseNumber, transliteration: chunk.transliteration });
+      }
+      uniqueChunks.push(enriched);
     });
 
     if (uniqueChunks.length > 0) {
@@ -163,6 +258,7 @@ export function buildMasteryRounds(phrases, targetSize = 7) {
         phrase,
         verseNumber,
         verseLabel: `Verse ${verseNumber}`,
+        displayChunks,
         uniqueChunks,
         repeatNotes: [],
       });
@@ -192,7 +288,7 @@ export function buildMasteryRounds(phrases, targetSize = 7) {
     const items = currentGroups.flatMap(g => g.uniqueChunks);
     const repeatNotes = currentGroups.flatMap(g => g.repeatNotes);
     rounds.push({
-      id: `round_${roundIdx}`,
+      id: `${idPrefix}round_${roundIdx}`,
       roundNumber: roundIdx,
       title: `Round ${roundIdx}`,
       verseRange,

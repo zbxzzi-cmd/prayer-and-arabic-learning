@@ -10,6 +10,21 @@
           "arabic": "اَللَّهُ أَكْبَر",
           "transliteration": "Ullahu Akbar",
           "translation": "Allah is Greater than anything we can imagine",
+          "chunks": [
+            {
+              "arabic": "اَللَّهُ",
+              "transliteration": "Allahu",
+              "meaning": "Allah",
+              "wordKey": "allah"
+            },
+            {
+              "arabic": "أَكْبَر",
+              "transliteration": "Akbar",
+              "meaning": "is Greater",
+              "wordKey": "akbar",
+              "note": "Greater than anything we can describe or imagine"
+            }
+          ],
           "audio": "/audio/takbir.mp3",
           "image": "/assets/visuals/takbir_1_hands.png",
           "visual_description": "Hands raised to ears at the start of prayer — entering the sacred space of Salat",
@@ -141,7 +156,7 @@
               "needsWav2VecCrossCheck": true,
               "arabic": "الرَّحْمَٰنِ الرَّحِيمِ",
               "transliteration": "RaHmannir RaHeem",
-              "translation": "The Most Gracious, the Most Merciful",
+              "translation": "The Most Beneficent, the Most Merciful",
               "audio": "/audio/fatiha_1_s2.mp3",
               "feedback_guide": {
                 "key_points": [
@@ -170,7 +185,8 @@
             {
               "arabic": "الْحَمْدُ",
               "transliteration": "Al-Hamdu",
-              "meaning": "All praise"
+              "meaning": "All praise",
+              "wordKey": "hamd"
             },
             {
               "arabic": "لِلَّهِ",
@@ -285,7 +301,7 @@
               "needsWav2VecCrossCheck": true,
               "arabic": "الرَّحْمَٰنِ",
               "transliteration": "Ar-raHmannir",
-              "translation": "The Most Gracious",
+              "translation": "The Most Beneficent",
               "audio": "/audio/fatiha_3_s1.mp3"
             },
             {
@@ -536,6 +552,28 @@
           "arabic": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
           "transliteration": "Bismil laher RaHmannir RaHeem",
           "translation": "In the name of Allah, the Most Beneficent, the Most Merciful",
+          "chunks": [
+            {
+              "arabic": "بِسْمِ اللَّهِ",
+              "transliteration": "Bismil-lahi",
+              "meaning": "In the name of Allah",
+              "wordKey": "allah"
+            },
+            {
+              "arabic": "الرَّحْمَٰنِ",
+              "transliteration": "ar-RaHmaan",
+              "meaning": "the Most Beneficent",
+              "wordKey": "rahman",
+              "note": "All-encompassing mercy for all of creation"
+            },
+            {
+              "arabic": "الرَّحِيمِ",
+              "transliteration": "ar-RaHeem",
+              "meaning": "the Most Merciful",
+              "wordKey": "rahim",
+              "note": "Special, everlasting mercy reserved for the believers"
+            }
+          ],
           "audio": "/audio/fatiha_1.mp3",
           "image": "/assets/visuals/fatiha_1_scroll.png",
           "visual_description": "Opening with the Name of Allah",
@@ -547,6 +585,31 @@
           "arabic": "قُلْ هُوَ اللَّهُ أَحَدٌ",
           "transliteration": "Qul huwal-law-who AHad",
           "translation": "Say: He is Allah, the One",
+          "chunks": [
+            {
+              "arabic": "قُلْ",
+              "transliteration": "Qul",
+              "meaning": "Say"
+            },
+            {
+              "arabic": "هُوَ",
+              "transliteration": "Huwa",
+              "meaning": "He"
+            },
+            {
+              "arabic": "اللَّهُ",
+              "transliteration": "Allahu",
+              "meaning": "Allah",
+              "wordKey": "allah"
+            },
+            {
+              "arabic": "أَحَدٌ",
+              "transliteration": "AHad",
+              "meaning": "One",
+              "wordKey": "ahad",
+              "note": "Absolute, indivisible oneness — nothing compares to Him"
+            }
+          ],
           "audio": "/audio/ikhlas_1.mp3",
           "image": "/assets/visuals/ikhlas_1_oneness.png",
           "visual_description": "A single radiant star against infinite darkness — the concept of absolute Oneness",
@@ -630,6 +693,21 @@
           "arabic": "اللَّهُ الصَّمَدُ",
           "transliteration": "Allahus-Sawmudd",
           "translation": "Allah, the Eternal Refuge (the Self-Sufficient, upon Whom all depend)",
+          "chunks": [
+            {
+              "arabic": "اللَّهُ",
+              "transliteration": "Allahu",
+              "meaning": "Allah",
+              "wordKey": "allah"
+            },
+            {
+              "arabic": "الصَّمَدُ",
+              "transliteration": "as-Sawmudd",
+              "meaning": "the Eternal Refuge",
+              "wordKey": "samad",
+              "note": "Self-sufficient; all creation depends on Him, while He needs nothing"
+            }
+          ],
           "audio": "/audio/ikhlas_2.mp3",
           "image": "/assets/visuals/ikhlas_2_mountain.png",
           "visual_description": "An immovable mountain with all rivers flowing toward it — the concept of As-Samad",
@@ -692,8 +770,20 @@
         {
           "id": "ikhlas_3",
           "arabic": "لَمْ يَلِدْ وَلَمْ يُولَدْ",
-          "transliteration": "Lam yallid walam yulad",
+          "transliteration": "Lam yalid wa lam youlad",
           "translation": "He neither begets nor is born",
+          "chunks": [
+            {
+              "arabic": "لَمْ يَلِدْ",
+              "transliteration": "Lam yalid",
+              "meaning": "He neither begets"
+            },
+            {
+              "arabic": "وَلَمْ يُولَدْ",
+              "transliteration": "wa lam youlad",
+              "meaning": "nor is He born"
+            }
+          ],
           "audio": "/audio/ikhlas_3.mp3",
           "image": "/assets/visuals/ikhlas_3_infinity.png",
           "visual_description": "An infinity symbol glowing — Allah has no beginning and no end",
@@ -741,8 +831,20 @@
         {
           "id": "ikhlas_4",
           "arabic": "وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ",
-          "transliteration": "Walam yakun lahu kufuwan aHad",
+          "transliteration": "Walam yakun lahu kufuwan AHad",
           "translation": "And there is none comparable to Him",
+          "chunks": [
+            {
+              "arabic": "وَلَمْ يَكُن لَّهُ",
+              "transliteration": "Wa lam yakun lahu",
+              "meaning": "And there is not for Him"
+            },
+            {
+              "arabic": "كُفُوًا أَحَدٌ",
+              "transliteration": "kufuwan AHad",
+              "meaning": "anyone comparable"
+            }
+          ],
           "audio": "/audio/ikhlas_4.mp3",
           "image": "/assets/visuals/ikhlas_4_unique.png",
           "visual_description": "A single unique gemstone unlike any other — nothing is comparable to Allah",
@@ -816,6 +918,21 @@
           "arabic": "سُبْحَانَ اللَّهِ (×٣)",
           "transliteration": "Subhanallah (3 times)",
           "translation": "Glory be to Allah (recited 3 times with stillness — minimal obligatory bowing dhikr)",
+          "chunks": [
+            {
+              "arabic": "سُبْحَانَ",
+              "transliteration": "SubHaana",
+              "meaning": "Glory be to",
+              "wordKey": "subhan",
+              "note": "Declares Allah free from any flaw, limit, or imperfection"
+            },
+            {
+              "arabic": "اللَّهِ",
+              "transliteration": "Allahi",
+              "meaning": "Allah",
+              "wordKey": "allah"
+            }
+          ],
           "audio": "/audio/ruku_simple_1.mp3",
           "image": "/assets/visuals/ruku_1_bow.png",
           "visual_description": "A person bowing deeply with stillness, glorifying Allah with the essential dhikr",
@@ -867,8 +984,35 @@
         {
           "id": "ruku_1",
           "arabic": "سُبْحَانَ رَبِّيَ الْعَظِيمِ وَبِحَمْدِهِ",
-          "transliteration": "Subhana Rabbiyal Adheem wa bihamdih",
+          "transliteration": "SubHaana Rabbiyal 3Adheem wa biHamdih",
           "translation": "Glory be to my Lord, the Great, and praise be to Him",
+          "chunks": [
+            {
+              "arabic": "سُبْحَانَ",
+              "transliteration": "SubHaana",
+              "meaning": "Glory be to",
+              "wordKey": "subhan",
+              "note": "Declares Allah free from any flaw, limit, or imperfection"
+            },
+            {
+              "arabic": "رَبِّيَ",
+              "transliteration": "Rabbiya",
+              "meaning": "my Lord",
+              "wordKey": "rabb"
+            },
+            {
+              "arabic": "الْعَظِيمِ",
+              "transliteration": "al-3Adheem",
+              "meaning": "the Great",
+              "note": "Supreme greatness beyond human comprehension"
+            },
+            {
+              "arabic": "وَبِحَمْدِهِ",
+              "transliteration": "wa biHamdih",
+              "meaning": "and praise is for Him",
+              "wordKey": "hamd"
+            }
+          ],
           "audio": "/audio/ruku_1.mp3",
           "image": "/assets/visuals/ruku_1_bow.png",
           "visual_description": "A person bowing deeply with light emanating from their heart — submission before Allah's greatness",
@@ -973,6 +1117,33 @@
           "arabic": "اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ وَآلِ مُحَمَّدٍ",
           "transliteration": "Allahumma salli 'ala Muhammadin wa Aali Muhammad",
           "translation": "O Allah, send blessings upon Muhammad and the family of Muhammad (Mustahab following bowing dhikr)",
+          "chunks": [
+            {
+              "arabic": "اللَّهُمَّ",
+              "transliteration": "Allahumma",
+              "meaning": "O Allah",
+              "wordKey": "allah"
+            },
+            {
+              "arabic": "صَلِّ عَلَىٰ",
+              "transliteration": "salli 3ala",
+              "meaning": "send blessings upon",
+              "wordKey": "salawat",
+              "note": "Salawat — strongly recommended in Rukoo and Sujood"
+            },
+            {
+              "arabic": "مُحَمَّدٍ",
+              "transliteration": "Muhammad",
+              "meaning": "Muhammad",
+              "wordKey": "muhammad"
+            },
+            {
+              "arabic": "وَآلِ مُحَمَّدٍ",
+              "transliteration": "wa Aali Muhammad",
+              "meaning": "and the family of Muhammad",
+              "wordKey": "aal"
+            }
+          ],
           "audio": "/audio/salawat.mp3",
           "image": "/assets/visuals/ruku_1_bow.png",
           "visual_description": "Divine light and peace showered upon the Holy Prophet and his purified progeny",
@@ -1019,6 +1190,30 @@
           "arabic": "سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ",
           "transliteration": "Sami Allahu liman hamidah",
           "translation": "Allah hears the one who praises Him",
+          "chunks": [
+            {
+              "arabic": "سَمِعَ",
+              "transliteration": "Sami3a",
+              "meaning": "Hears"
+            },
+            {
+              "arabic": "اللَّهُ",
+              "transliteration": "Allahu",
+              "meaning": "Allah",
+              "wordKey": "allah"
+            },
+            {
+              "arabic": "لِمَنْ",
+              "transliteration": "liman",
+              "meaning": "the one who"
+            },
+            {
+              "arabic": "حَمِدَهُ",
+              "transliteration": "Hamidah",
+              "meaning": "praises Him",
+              "wordKey": "hamd"
+            }
+          ],
           "audio": "/audio/ruku_2.mp3",
           "image": "/assets/visuals/ruku_2_rising.png",
           "visual_description": "A person rising from bowing, hands at sides, standing tall — Allah hears every praise",
@@ -1035,7 +1230,7 @@
               "Starting to say it before beginning to rise"
             ],
             "tajweed_rules": [
-              "Ikhfa (hiding) — Nun Sakinah before Ha in 'man hamidah'",
+              "Izhar (clarity) — Nun Sakinah pronounced clearly before Ha (ح) in 'man hamidah'",
               "Lam of Allah with Tafkheem (heavy) after Fatha"
             ],
             "definitions": [
@@ -1044,8 +1239,8 @@
                 "definition": "He heard / He hears. Allah's hearing is perfect and encompasses all things."
               },
               {
-                "term": "Ikhfa (Hiding)",
-                "definition": "When Nun Sakinah or Tanween comes before certain letters (like Ha ح), the Nun is 'hidden' — pronounced softly through the nose, not fully articulated."
+                "term": "Izhar (Clarity)",
+                "definition": "When Nun Sakinah or Tanween comes before throat letters (like Ha ح), pronounce the Nun clearly with no nasal hiding."
               }
             ]
           },
@@ -1065,7 +1260,7 @@
               "audio": "/audio/ruku_2_s2.mp3",
               "feedback_guide": {
                 "key_points": [
-                  "Ikhfa on Nun before Ha",
+                  "Izhar — pronounce Nun clearly before Ha (ح)",
                   "Clear Ha (ح)"
                 ],
                 "definitions": [
@@ -1085,6 +1280,20 @@
           "arabic": "اللَّهُ أَكْبَر",
           "transliteration": "Ullahu Akbar",
           "translation": "Allah is the Greatest",
+          "chunks": [
+            {
+              "arabic": "اللَّهُ",
+              "transliteration": "Allahu",
+              "meaning": "Allah",
+              "wordKey": "allah"
+            },
+            {
+              "arabic": "أَكْبَر",
+              "transliteration": "Akbar",
+              "meaning": "is Greater",
+              "wordKey": "akbar"
+            }
+          ],
           "audio": "/audio/ruku_3.mp3",
           "image": "/assets/visuals/ruku_3_transition.png",
           "visual_description": "Hands raised to ears before bowing — the Takbir that transitions into Rukoo",
@@ -1144,6 +1353,21 @@
           "arabic": "سُبْحَانَ اللَّهِ (×٣)",
           "transliteration": "Subhanallah (3 times)",
           "translation": "Glory be to Allah (recited 3 times with forehead on turbah — minimal obligatory prostration dhikr)",
+          "chunks": [
+            {
+              "arabic": "سُبْحَانَ",
+              "transliteration": "SubHaana",
+              "meaning": "Glory be to",
+              "wordKey": "subhan",
+              "note": "Declares Allah free from any flaw, limit, or imperfection"
+            },
+            {
+              "arabic": "اللَّهِ",
+              "transliteration": "Allahi",
+              "meaning": "Allah",
+              "wordKey": "allah"
+            }
+          ],
           "audio": "/audio/sujood_simple_1.mp3",
           "image": "/assets/visuals/sujood_1_prostrate.png",
           "visual_description": "A servant prostrating on the clean earth with complete tranquility, saying Subhanallah three times",
@@ -1188,8 +1412,35 @@
         {
           "id": "sujood_1",
           "arabic": "سُبْحَانَ رَبِّيَ الْأَعْلَىٰ وَبِحَمْدِهِ",
-          "transliteration": "Subhana Rabbiyal A'la wa bihamdih",
+          "transliteration": "SubHaana Rabbiyal A3la wa biHamdih",
           "translation": "Glory be to my Lord, the Most High, and praise be to Him",
+          "chunks": [
+            {
+              "arabic": "سُبْحَانَ",
+              "transliteration": "SubHaana",
+              "meaning": "Glory be to",
+              "wordKey": "subhan",
+              "note": "Declares Allah free from any flaw, limit, or imperfection"
+            },
+            {
+              "arabic": "رَبِّيَ",
+              "transliteration": "Rabbiya",
+              "meaning": "my Lord",
+              "wordKey": "rabb"
+            },
+            {
+              "arabic": "الْأَعْلَىٰ",
+              "transliteration": "al-A3la",
+              "meaning": "the Most High",
+              "note": "Exalted above all creation in every way"
+            },
+            {
+              "arabic": "وَبِحَمْدِهِ",
+              "transliteration": "wa biHamdih",
+              "meaning": "and praise is for Him",
+              "wordKey": "hamd"
+            }
+          ],
           "audio": "/audio/sujood_1.mp3",
           "image": "/assets/visuals/sujood_1_prostrate.png",
           "visual_description": "A person in full prostration with forehead touching the ground — the ultimate act of submission",
@@ -1299,6 +1550,33 @@
           "arabic": "اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ وَآلِ مُحَمَّدٍ",
           "transliteration": "Allahumma salli 'ala Muhammadin wa Aali Muhammad",
           "translation": "O Allah, send blessings upon Muhammad and the family of Muhammad (Mustahab following prostration dhikr)",
+          "chunks": [
+            {
+              "arabic": "اللَّهُمَّ",
+              "transliteration": "Allahumma",
+              "meaning": "O Allah",
+              "wordKey": "allah"
+            },
+            {
+              "arabic": "صَلِّ عَلَىٰ",
+              "transliteration": "salli 3ala",
+              "meaning": "send blessings upon",
+              "wordKey": "salawat",
+              "note": "Salawat — strongly recommended in Rukoo and Sujood"
+            },
+            {
+              "arabic": "مُحَمَّدٍ",
+              "transliteration": "Muhammad",
+              "meaning": "Muhammad",
+              "wordKey": "muhammad"
+            },
+            {
+              "arabic": "وَآلِ مُحَمَّدٍ",
+              "transliteration": "wa Aali Muhammad",
+              "meaning": "and the family of Muhammad",
+              "wordKey": "aal"
+            }
+          ],
           "audio": "/audio/salawat.mp3",
           "image": "/assets/visuals/sujood_1_prostrate.png",
           "visual_description": "Prostration illuminated by the light of divine blessings upon the Holy Prophet and his Ahlulbayt",
@@ -1336,6 +1614,34 @@
           "arabic": "أَسْتَغْفِرُ اللَّهَ رَبِّي وَأَتُوبُ إِلَيْهِ",
           "transliteration": "Astaghfirullaha Rabbi wa atoobu ilayh",
           "translation": "I seek forgiveness from Allah, my Lord, and I repent to Him",
+          "chunks": [
+            {
+              "arabic": "أَسْتَغْفِرُ",
+              "transliteration": "Astaghfiru",
+              "meaning": "I seek forgiveness",
+              "wordKey": "istighfar",
+              "note": "Istighfar — asking Allah to cover and erase our shortcomings"
+            },
+            {
+              "arabic": "اللَّهَ",
+              "transliteration": "Allaha",
+              "meaning": "Allah",
+              "wordKey": "allah"
+            },
+            {
+              "arabic": "رَبِّي",
+              "transliteration": "Rabbi",
+              "meaning": "my Lord",
+              "wordKey": "rabb"
+            },
+            {
+              "arabic": "وَأَتُوبُ إِلَيْهِ",
+              "transliteration": "wa atoobu ilayh",
+              "meaning": "and I turn back to Him",
+              "wordKey": "tawbah",
+              "note": "Tawbah — turning back to Allah with a sincere heart"
+            }
+          ],
           "audio": "/audio/sujood_2.mp3",
           "image": "/assets/visuals/sujood_2_between.png",
           "visual_description": "A person sitting between two prostrations, hands on thighs, in quiet reflection",
@@ -1419,6 +1725,20 @@
           "arabic": "اللَّهُ أَكْبَر",
           "transliteration": "Ullahu Akbar",
           "translation": "Allah is the Greatest",
+          "chunks": [
+            {
+              "arabic": "اللَّهُ",
+              "transliteration": "Allahu",
+              "meaning": "Allah",
+              "wordKey": "allah"
+            },
+            {
+              "arabic": "أَكْبَر",
+              "transliteration": "Akbar",
+              "meaning": "is Greater",
+              "wordKey": "akbar"
+            }
+          ],
           "audio": "/audio/sujood_3.mp3",
           "image": "/assets/visuals/sujood_3_down.png",
           "visual_description": "A person transitioning from standing to prostration — the Takbir before Sujood",
@@ -1509,8 +1829,37 @@
           "mode": "full",
           "category": "wajib",
           "arabic": "سُبْحَانَ اللَّهِ وَالْحَمْدُ لِلَّهِ وَلَا إِلَٰهَ إِلَّا اللَّهُ وَاللَّهُ أَكْبَرُ",
-          "transliteration": "Subhanallahi wal-hamdu lillahi wa la ilaha illallahu wallahu Akbar",
+          "transliteration": "SubHaanallahi wal-Hamdu lillahi wa la ilaha illallahu wallahu Akbar",
           "translation": "Glory be to Allah, all praise is due to Allah, there is no god but Allah, and Allah is the Greatest",
+          "chunks": [
+            {
+              "arabic": "سُبْحَانَ اللَّهِ",
+              "transliteration": "SubHaanallahi",
+              "meaning": "Glory be to Allah",
+              "wordKey": "subhan",
+              "note": "Tasbeeh — declaring Allah free from any imperfection"
+            },
+            {
+              "arabic": "وَالْحَمْدُ لِلَّهِ",
+              "transliteration": "wal-Hamdu lillahi",
+              "meaning": "and all praise is for Allah",
+              "wordKey": "hamd",
+              "note": "Tahmeed — thanking and praising Allah for every blessing"
+            },
+            {
+              "arabic": "وَلَا إِلَٰهَ إِلَّا اللَّهُ",
+              "transliteration": "wa la ilaha illallahu",
+              "meaning": "and there is no god but Allah",
+              "note": "Tahleel — affirming pure monotheism (Tawhid)"
+            },
+            {
+              "arabic": "وَاللَّهُ أَكْبَرُ",
+              "transliteration": "wallahu Akbar",
+              "meaning": "and Allah is Greater",
+              "wordKey": "akbar",
+              "note": "Takbir — recognizing Allah's supreme greatness"
+            }
+          ],
           "audio": "/audio/tasbihat_1.mp3",
           "image": "/assets/visuals/tasbihat_light.png",
           "visual_description": "Four celestial lights symbolizing the four glorifications of the Almighty",
@@ -1592,6 +1941,34 @@
           "arabic": "أَسْتَغْفِرُ اللَّهَ رَبِّي وَأَتُوبُ إِلَيْهِ",
           "transliteration": "Astaghfirullaha Rabbi wa atoobu ilayh",
           "translation": "I seek forgiveness from Allah, my Lord, and I repent to Him (Mustahab after Tasbeehat)",
+          "chunks": [
+            {
+              "arabic": "أَسْتَغْفِرُ",
+              "transliteration": "Astaghfiru",
+              "meaning": "I seek forgiveness",
+              "wordKey": "istighfar",
+              "note": "Istighfar — asking Allah to cover and erase our shortcomings"
+            },
+            {
+              "arabic": "اللَّهَ",
+              "transliteration": "Allaha",
+              "meaning": "Allah",
+              "wordKey": "allah"
+            },
+            {
+              "arabic": "رَبِّي",
+              "transliteration": "Rabbi",
+              "meaning": "my Lord",
+              "wordKey": "rabb"
+            },
+            {
+              "arabic": "وَأَتُوبُ إِلَيْهِ",
+              "transliteration": "wa atoobu ilayh",
+              "meaning": "and I turn back to Him",
+              "wordKey": "tawbah",
+              "note": "Tawbah — turning back to Allah with a sincere heart"
+            }
+          ],
           "audio": "/audio/sujood_2.mp3",
           "image": "/assets/visuals/ruku_2_rising.png",
           "visual_description": "A humble plea for forgiveness following the praise of the Almighty",

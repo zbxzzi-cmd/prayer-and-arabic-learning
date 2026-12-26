@@ -24,6 +24,7 @@ const FindThePieceGame = ({
     showDirectionToggle = false,
     defaultDirection = 'meaning-to-arabic', // 'meaning-to-arabic' | 'arabic-to-meaning'
     allowMastery = false,    // Strictly false for Play tab quick mixed rounds (prevents false mastery)
+    requiredRoundIds = null, // Optional exact round IDs for active prayer mode mastery badge
     customVictory = null,    // Optional custom victory renderer ({ misses, totalTarget, replay, direction })
     onComplete,
     onBack,
@@ -41,7 +42,7 @@ const FindThePieceGame = ({
     const [answerState, setAnswerState] = useState(null); // null | 'correct' | 'wrong'
     const [isComplete, setIsComplete] = useState(false);
     const [alreadyMastered, setAlreadyMastered] = useState(() =>
-        section?.id ? ProgressService.isLevel2Mastered(section.id) : false
+        section?.id ? ProgressService.isLevel2Mastered(section.id, requiredRoundIds) : false
     );
     const timerRef = useRef(null);
     const isMountedRef = useRef(true);
@@ -83,7 +84,7 @@ const FindThePieceGame = ({
         setSelectedChoiceId(null);
         setAnswerState(null);
         setIsComplete(false);
-        setAlreadyMastered(section?.id ? ProgressService.isLevel2Mastered(section.id) : false);
+        setAlreadyMastered(section?.id ? ProgressService.isLevel2Mastered(section.id, requiredRoundIds) : false);
 
         if (questions.length === 0) {
             setQueue([]);
