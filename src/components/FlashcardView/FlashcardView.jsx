@@ -1,29 +1,53 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Flashcard from '../Flashcard/Flashcard';
+import ChunkBreakdownSheet from '../Flashcard/ChunkBreakdownSheet';
 import MatchGame from '../Games/MatchGame';
+import Level2Mastery from '../Games/Level2Mastery';
 import ProgressService from '../../services/ProgressService';
 import PrayerModeService from '../../services/PrayerModeService';
+import { sectionHasChunks, getSeenWordKeys } from '../../utils/chunkQuizUtils';
 import './FlashcardView.css';
 
-const FlashcardView = ({ section, onComplete }) => {
+const FlashcardView = ({ section, onComplete, onBack }) => {
     const allPhrases = PrayerModeService.getPhrasesForSection(section);
+    const hasChunks = sectionHasChunks(allPhrases);
 
-    const [stage, setStage] = useState('cards'); // 'cards' | 'transition' | 'match'
+    const [activeLevel, setActiveLevel] = useState(1); // 1 | 2
+    const [stage, setStage] = useState('cards'); // 'cards' | 'transition' | 'match' | 'level1_done'
     const [deck, setDeck] = useState(allPhrases);
     const [round, setRound] = useState(1);
     const [currentIndex, setCurrentIndex] = useState(0);
     const [cardRatings, setCardRatings] = useState({}); // { [phraseId]: 'known' | 'learning' }
+    const [sessionSeenPhraseIds, setSessionSeenPhraseIds] = useState([]);
+    const [isBreakdownOpen, setIsBreakdownOpen] = useState(false);
+    const [level1Done, setLevel1Done] = useState(() =>
+        section?.id ? ProgressService.isActivityComplete(section.id, 'meanings') : false
+    );
+    const [level2Mastered, setLevel2Mastered] = useState(() =>
+        section?.id ? ProgressService.isLevel2Mastered(section.id) : false
+    );
 
     const currentPhrase = deck[currentIndex];
 
     useEffect(() => {
         const initialPhrases = PrayerModeService.getPhrasesForSection(section);
+        setActiveLevel(1);
         setStage('cards');
         setDeck(initialPhrases);
         setRound(1);
         setCurrentIndex(0);
         setCardRatings({});
+        setSessionSeenPhraseIds([]);
+        setIsBreakdownOpen(false);
+        setLevel1Done(section?.id ? ProgressService.isActivityComplete(section.id, 'meanings') : false);
+        setLevel2Mastered(section?.id ? ProgressService.isLevel2Mastered(section.id) : false);
     }, [section]);
+
+    const seenWordKeys = useMemo(() => {
+        if (!currentPhrase || !hasChunks) return new Set();
+        const completedPhraseIds = section?.id ? ProgressService.getCompletedPhraseIds(section.id) : [];
+        return getSeenWordKeys(allPhrases, currentPhrase.id, completedPhraseIds, sessionSeenPhraseIds);
+    }, [allPhrases, currentPhrase?.id, hasChunks, section?.id, sessionSeenPhraseIds]);
 
     const advanceAfterDeck = (updatedRatings) => {
         // 1. Finish any unrated/skipped cards first (don't repeat already-rated cards yet)
@@ -52,6 +76,7 @@ const FlashcardView = ({ section, onComplete }) => {
             [currentPhrase.id]: status
         };
         setCardRatings(updatedRatings);
+        setSessionSeenPhraseIds(prev => (prev.includes(currentPhrase.id) ? prev : [...prev, currentPhrase.id]));
 
         if (currentIndex < deck.length - 1) {
             setCurrentIndex(currentIndex + 1);
@@ -67,6 +92,7 @@ const FlashcardView = ({ section, onComplete }) => {
     };
 
     const handleBackToCards = () => {
+        setActiveLevel(1);
         setStage('cards');
         setDeck(allPhrases);
         setRound(1);
@@ -75,7 +101,50 @@ const FlashcardView = ({ section, onComplete }) => {
 
     const handleMatchComplete = () => {
         ProgressService.markActivityComplete(section.id, 'meanings');
+        setLevel1Done(true);
         if (onComplete) onComplete('meanings');
+        if (hasChunks) {
+            setStage('level1_done');
+        }
+    };
+
+    const renderLevelSwitch = () => {
+        if (!hasChunks) return null;
+        return (
+            <div className="fc-level-switch-wrap">
+                <div className="fc-level-switch" role="tablist" aria-label="Meanings & Match levels">
+                    <button
+                        type="button"
+                        role="tab"
+                        aria-selected={activeLevel === 1}
+                        className={`fc-level-pill ${activeLevel === 1 ? 'active' : ''}`}
+                        onClick={() => setActiveLevel(1)}
+                    >
+                        <span>Level 1 · Core</span>
+                        {level1Done && (
+                            <span className="material-symbols-outlined fc-level-icon">check_circle</span>
+                        )}
+                    </button>
+                    <button
+                        type="button"
+                        role="tab"
+                        aria-selected={activeLevel === 2}
+                        className={`fc-level-pill ${activeLevel === 2 ? 'active' : ''}`}
+                        onClick={() => setActiveLevel(2)}
+                    >
+                        <span>Level 2 · Word Mastery</span>
+                        {level2Mastered && (
+                            <span className="material-symbols-outlined fc-level-icon is-star">star</span>
+                        )}
+                    </button>
+                </div>
+                {activeLevel === 2 && !level1Done && (
+                    <p className="fc-soft-tip">
+                        Recommended after Level 1 — feel free to jump right in though!
+                    </p>
+                )}
+            </div>
+        );
     };
 
     if (!allPhrases || allPhrases.length === 0 || !currentPhrase) {
@@ -88,9 +157,24 @@ const FlashcardView = ({ section, onComplete }) => {
         );
     }
 
+    // Level 2: Word Mastery (3 structured rounds with Verse-in-Context Review -> Quiz)
+    if (hasChunks && activeLevel === 2) {
+        return (
+            <div className="flashcard-view">
+                {renderLevelSwitch()}
+                <Level2Mastery
+                    section={section}
+                    onMasteryChange={(val) => setLevel2Mastered(Boolean(val))}
+                    onBack={onBack}
+                />
+            </div>
+        );
+    }
+
     if (stage === 'transition') {
         return (
             <div className="flashcard-view">
+                {renderLevelSwitch()}
                 <div className="fc-summary-card">
                     <div className="trophy-icon">✨</div>
                     <h3>Awesome work — Stage 1 done!</h3>
@@ -113,9 +197,42 @@ const FlashcardView = ({ section, onComplete }) => {
         );
     }
 
+    if (stage === 'level1_done' && hasChunks) {
+        return (
+            <div className="flashcard-view">
+                {renderLevelSwitch()}
+                <div className="fc-summary-card">
+                    <div className="trophy-icon">🏆</div>
+                    <h3>Level 1 Complete!</h3>
+                    <p className="fc-summary-stat">
+                        Masha&apos;Allah! You finished <strong>Meanings &amp; Match</strong> for {section.title} and earned <strong>+50 Hasanat</strong>.
+                    </p>
+                    <p style={{ color: 'var(--color-on-surface-variant)', margin: 0 }}>
+                        Want to go deeper with individual words, or take a calm break?
+                    </p>
+                    <div className="fc-summary-actions" style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', justifyContent: 'center' }}>
+                        <button
+                            className="fc-nav-btn"
+                            onClick={onBack || handleBackToCards}
+                        >
+                            {onBack ? 'Take a Break / Back to Section' : 'Review Cards Again'}
+                        </button>
+                        <button
+                            className="fc-nav-btn primary"
+                            onClick={() => setActiveLevel(2)}
+                        >
+                            Try Level 2: Word Mastery →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
     if (stage === 'match') {
         return (
             <div className="flashcard-view">
+                {renderLevelSwitch()}
                 <div className="fc-controls" style={{ justifyContent: 'flex-start', marginBottom: '12px' }}>
                     <button
                         className="fc-nav-btn"
@@ -136,6 +253,8 @@ const FlashcardView = ({ section, onComplete }) => {
 
     return (
         <div className="flashcard-view flashcard-view--stage1">
+            {renderLevelSwitch()}
+
             <header className="fc-header fc-header--compact">
                 <span className="fc-stage-pill">
                     {round === 1
@@ -153,6 +272,8 @@ const FlashcardView = ({ section, onComplete }) => {
                     audio={currentPhrase.audio}
                     image={currentPhrase.image}
                     visualDescription={currentPhrase.visual_description}
+                    hasChunks={Array.isArray(currentPhrase.chunks) && currentPhrase.chunks.length > 0}
+                    onOpenBreakdown={() => setIsBreakdownOpen(true)}
                 />
             </div>
 
@@ -216,6 +337,14 @@ const FlashcardView = ({ section, onComplete }) => {
                     })}
                 </div>
             </div>
+
+            {/* Lifted OUTSIDE Flashcard 3D flip container (+ portaled to document.body) for iOS Safari */}
+            <ChunkBreakdownSheet
+                isOpen={isBreakdownOpen}
+                onClose={() => setIsBreakdownOpen(false)}
+                phrase={currentPhrase}
+                seenWordKeys={seenWordKeys}
+            />
         </div>
     );
 };

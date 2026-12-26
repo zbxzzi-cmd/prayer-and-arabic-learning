@@ -38,7 +38,43 @@
     color: var(--color-on-surface-variant);
     font-size: 1.0625rem;
     line-height: 1.6;
-    margin-bottom: 24px;
+    margin-bottom: 20px;
+}
+
+.games-mode-switch {
+    display: inline-flex;
+    align-items: center;
+    background: var(--color-surface-container-low, #f4f1ea);
+    border: 1px solid color-mix(in srgb, var(--color-primary) 14%, transparent);
+    border-radius: 999px;
+    padding: 4px;
+    gap: 4px;
+}
+
+.games-mode-pill {
+    padding: 8px 18px;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    color: var(--color-on-surface-variant);
+    font-family: var(--font-headline);
+    font-size: 0.875rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+    white-space: nowrap;
+}
+
+.games-mode-pill.active {
+    background: var(--color-primary);
+    color: var(--color-on-primary, #ffffff);
+}
+
+.games-coming-note {
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--color-on-surface-variant);
+    margin: 0;
 }
 
 .section-pills-row {

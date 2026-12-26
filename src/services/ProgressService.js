@@ -40,7 +40,9 @@ function normalizeActivityType(type) {
 }
 
 const DEFAULT_STATE = {
-  sections: {},   // { [sectionId]: { completedActivities: [], completedPhrases: [] } }
+  sections: {},      // { [sectionId]: { completedActivities: [], completedPhrases: [] } }
+  level2Rounds: {},  // { [sectionId]: ['round_1', 'round_2', ...] }
+  level2Mastery: [], // sectionIds that completed ALL Level 2 rounds
   version: 1,
 };
 
@@ -55,7 +57,14 @@ function getState() {
       const parsed = JSON.parse(raw);
       // Ensure structure integrity
       if (parsed && parsed.sections && typeof parsed.sections === 'object') {
-        return JSON.parse(JSON.stringify(parsed));
+        const copy = JSON.parse(JSON.stringify(parsed));
+        if (!Array.isArray(copy.level2Mastery)) {
+          copy.level2Mastery = [];
+        }
+        if (!copy.level2Rounds || typeof copy.level2Rounds !== 'object') {
+          copy.level2Rounds = {};
+        }
+        return copy;
       }
     }
   } catch (e) {
@@ -205,15 +214,155 @@ function getOverallProgress(allSectionIds) {
 }
 
 /**
+ * Mark a section's Level 2 (Find the Piece / Word Mastery) as mastered.
+ * Returns true ONLY on the first mastery for that section (idempotent even under StrictMode),
+ * so callers award one-time bonus Hasanat strictly once.
+ * Does NOT alter ACTIVITY_TYPES (stays strictly 3 steps).
+ * @param {string} sectionId
+ * @returns {boolean}
+ */
+function markLevel2Mastered(sectionId) {
+  if (!sectionId) return false;
+  const state = getState();
+  if (!Array.isArray(state.level2Mastery)) {
+    state.level2Mastery = [];
+  }
+  if (state.level2Mastery.includes(sectionId)) {
+    return false;
+  }
+  state.level2Mastery.push(sectionId);
+  saveState(state);
+  return true;
+}
+
+/**
+ * Check whether a section's Level 2 (Word Mastery) badge has been earned.
+ * Guards against stale pre-round entries: requires at least 1 recorded round,
+ * and if requiredRounds is provided, requires completedRounds >= requiredRounds.
+ * @param {string} sectionId
+ * @param {number|null} [requiredRounds]
+ * @returns {boolean}
+ */
+function isLevel2Mastered(sectionId, requiredRounds = null) {
+  if (!sectionId) return false;
+  const state = getState();
+  const rounds = Array.isArray(state.level2Rounds?.[sectionId])
+    ? state.level2Rounds[sectionId]
+    : [];
+  if (rounds.length === 0) return false;
+  if (typeof requiredRounds === 'number' && requiredRounds > 0) {
+    return rounds.length >= requiredRounds && Array.isArray(state.level2Mastery) && state.level2Mastery.includes(sectionId);
+  }
+  return Array.isArray(state.level2Mastery) && state.level2Mastery.includes(sectionId);
+}
+
+/**
+ * Reconcile a stale level2Mastery entry when a section has fewer completed rounds
+ * than required (e.g., saved from the earlier single-quiz prototype).
+ * @param {string} sectionId
+ * @param {number} requiredRounds
+ * @returns {boolean} true if the section is genuinely mastered
+ */
+function reconcileLevel2Mastery(sectionId, requiredRounds) {
+  if (!sectionId || typeof requiredRounds !== 'number' || requiredRounds <= 0) return false;
+  const state = getState();
+  const rounds = Array.isArray(state.level2Rounds?.[sectionId])
+    ? state.level2Rounds[sectionId]
+    : [];
+  if (!Array.isArray(state.level2Mastery)) state.level2Mastery = [];
+
+  const shouldBeMastered = rounds.length >= requiredRounds;
+  const isCurrentlyMastered = state.level2Mastery.includes(sectionId);
+
+  if (isCurrentlyMastered && !shouldBeMastered) {
+    state.level2Mastery = state.level2Mastery.filter(id => id !== sectionId);
+    saveState(state);
+  } else if (!isCurrentlyMastered && shouldBeMastered) {
+    state.level2Mastery.push(sectionId);
+    saveState(state);
+  }
+
+  return shouldBeMastered;
+}
+
+/**
+ * Get completed Level 2 round IDs for a section.
+ * @param {string} sectionId
+ * @returns {string[]}
+ */
+function getCompletedLevel2Rounds(sectionId) {
+  if (!sectionId) return [];
+  const state = getState();
+  const rounds = state.level2Rounds?.[sectionId];
+  return Array.isArray(rounds) ? [...rounds] : [];
+}
+
+/**
+ * Mark a specific Level 2 mastery round complete (idempotent even under StrictMode).
+ * Only marks level2Mastery once ALL totalRounds for the section are complete.
+ * @param {string} sectionId
+ * @param {string} roundId
+ * @param {number} totalRounds
+ * @returns {{ isFirstRoundCompletion: boolean, isFirstSectionMastery: boolean }}
+ */
+function markLevel2RoundComplete(sectionId, roundId, totalRounds) {
+  if (!sectionId || !roundId) {
+    return { isFirstRoundCompletion: false, isFirstSectionMastery: false };
+  }
+  const state = getState();
+  if (!state.level2Rounds || typeof state.level2Rounds !== 'object') {
+    state.level2Rounds = {};
+  }
+  if (!Array.isArray(state.level2Rounds[sectionId])) {
+    state.level2Rounds[sectionId] = [];
+  }
+  if (!Array.isArray(state.level2Mastery)) {
+    state.level2Mastery = [];
+  }
+
+  let isFirstRoundCompletion = false;
+  if (!state.level2Rounds[sectionId].includes(roundId)) {
+    state.level2Rounds[sectionId].push(roundId);
+    isFirstRoundCompletion = true;
+  }
+
+  let isFirstSectionMastery = false;
+  if (
+    totalRounds > 0 &&
+    state.level2Rounds[sectionId].length >= totalRounds &&
+    !state.level2Mastery.includes(sectionId)
+  ) {
+    state.level2Mastery.push(sectionId);
+    isFirstSectionMastery = true;
+  }
+
+  if (isFirstRoundCompletion || isFirstSectionMastery) {
+    saveState(state);
+  }
+
+  return { isFirstRoundCompletion, isFirstSectionMastery };
+}
+
+/**
  * Reset progress for a specific section.
  * @param {string} sectionId
  */
 function resetSection(sectionId) {
   const state = getState();
+  let changed = false;
   if (state.sections[sectionId]) {
     state.sections[sectionId] = { completedActivities: [], completedPhrases: [] };
-    saveState(state);
+    changed = true;
   }
+  if (state.level2Rounds && state.level2Rounds[sectionId]) {
+    delete state.level2Rounds[sectionId];
+    changed = true;
+  }
+  if (Array.isArray(state.level2Mastery) && state.level2Mastery.includes(sectionId)) {
+    state.level2Mastery = state.level2Mastery.filter(id => id !== sectionId);
+    changed = true;
+  }
+  if (changed) saveState(state);
 }
 
 /**
@@ -231,6 +380,11 @@ const ProgressService = {
   getSectionProgress,
   getCompletedPhraseIds,
   getOverallProgress,
+  markLevel2Mastered,
+  isLevel2Mastered,
+  reconcileLevel2Mastery,
+  getCompletedLevel2Rounds,
+  markLevel2RoundComplete,
   resetSection,
   resetAll,
   ACTIVITY_TYPES,

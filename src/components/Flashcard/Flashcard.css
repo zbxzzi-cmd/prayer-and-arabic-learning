@@ -103,6 +103,36 @@
     max-width: 100%;
 }
 
+.fc-front-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.fc-breakdown-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1.5px solid color-mix(in srgb, var(--color-primary) 26%, transparent);
+    background: transparent;
+    color: var(--color-primary);
+    font-family: var(--font-headline);
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s ease, background-color 0.2s ease;
+}
+
+.fc-breakdown-icon {
+    font-size: 1rem;
+    line-height: 1;
+}
+
 /* Theme-matched Listen pill */
 .fc-listen-btn {
     display: inline-flex;
@@ -185,8 +215,13 @@
     .fc-listen-btn:hover:not(:disabled):not(.is-playing) {
         background: color-mix(in srgb, var(--color-primary) 18%, transparent);
     }
+
+    .fc-breakdown-btn:hover {
+        background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+    }
 }
 
-.fc-listen-btn:active:not(:disabled) {
+.fc-listen-btn:active:not(:disabled),
+.fc-breakdown-btn:active {
     transform: scale(0.96);
 }

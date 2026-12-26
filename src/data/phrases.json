@@ -54,7 +54,29 @@
           "needsWav2VecCrossCheck": true,
           "arabic": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
           "transliteration": "Bismil laher RaHmannir RaHeem",
-          "translation": "In the name of Allah, the Most Gracious, the Most Merciful",
+          "translation": "In the name of Allah, the Most Beneficent, the Most Merciful",
+          "chunks": [
+            {
+              "arabic": "بِسْمِ اللَّهِ",
+              "transliteration": "Bismil-lahi",
+              "meaning": "In the name of Allah",
+              "wordKey": "allah"
+            },
+            {
+              "arabic": "الرَّحْمَٰنِ",
+              "transliteration": "ar-RaHmaan",
+              "meaning": "the Most Beneficent",
+              "wordKey": "rahman",
+              "note": "All-encompassing mercy for all of creation"
+            },
+            {
+              "arabic": "الرَّحِيمِ",
+              "transliteration": "ar-RaHeem",
+              "meaning": "the Most Merciful",
+              "wordKey": "rahim",
+              "note": "Special, everlasting mercy reserved for the believers"
+            }
+          ],
           "audio": "/audio/fatiha_1.mp3",
           "image": "/assets/visuals/fatiha_1_scroll.png",
           "visual_description": "Opening a Scroll or Book",
@@ -144,6 +166,30 @@
           "arabic": "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ",
           "transliteration": "AlHamdu lil-lahi Rabil 3alameen",
           "translation": "All praise is due to Allah, Lord of the worlds",
+          "chunks": [
+            {
+              "arabic": "الْحَمْدُ",
+              "transliteration": "Al-Hamdu",
+              "meaning": "All praise"
+            },
+            {
+              "arabic": "لِلَّهِ",
+              "transliteration": "lillahi",
+              "meaning": "is for Allah",
+              "wordKey": "allah"
+            },
+            {
+              "arabic": "رَبِّ",
+              "transliteration": "Rabbi",
+              "meaning": "Lord / Sustainer",
+              "wordKey": "rabb"
+            },
+            {
+              "arabic": "الْعَالَمِينَ",
+              "transliteration": "al-3alameen",
+              "meaning": "all the worlds"
+            }
+          ],
           "audio": "/audio/fatiha_2.mp3",
           "image": "/assets/visuals/fatiha_2_hands.png",
           "visual_description": "Hands raised in Dua (Silhouette)",
@@ -204,7 +250,23 @@
           "needsWav2VecCrossCheck": true,
           "arabic": "الرَّحْمَٰنِ الرَّحِيمِ",
           "transliteration": "Ar-raHmannir raHeem",
-          "translation": "The Most Gracious, the Most Merciful",
+          "translation": "The Most Beneficent, the Most Merciful",
+          "chunks": [
+            {
+              "arabic": "الرَّحْمَٰنِ",
+              "transliteration": "Ar-RaHmaan",
+              "meaning": "the Most Beneficent",
+              "wordKey": "rahman",
+              "note": "All-encompassing mercy for all of creation"
+            },
+            {
+              "arabic": "الرَّحِيمِ",
+              "transliteration": "ar-RaHeem",
+              "meaning": "the Most Merciful",
+              "wordKey": "rahim",
+              "note": "Special, everlasting mercy reserved for the believers"
+            }
+          ],
           "audio": "/audio/fatiha_3.mp3",
           "image": "/assets/visuals/fatiha_3_heart.png",
           "visual_description": "Heart beaming light",
@@ -243,6 +305,24 @@
           "arabic": "مَالِكِ يَوْمِ الدِّينِ",
           "transliteration": "Maliki yawmid-deen",
           "translation": "Master of the Day of Judgment",
+          "chunks": [
+            {
+              "arabic": "مَالِكِ",
+              "transliteration": "Maliki",
+              "meaning": "Master"
+            },
+            {
+              "arabic": "يَوْمِ",
+              "transliteration": "yawmi",
+              "meaning": "Day",
+              "wordKey": "yawm"
+            },
+            {
+              "arabic": "الدِّينِ",
+              "transliteration": "ad-deen",
+              "meaning": "Judgment"
+            }
+          ],
           "audio": "/audio/fatiha_4.mp3",
           "image": "/assets/visuals/fatiha_4_crown_scales.png",
           "visual_description": "Crown and Golden Scales (Balance)",
@@ -277,8 +357,32 @@
         {
           "id": "fatiha_5",
           "arabic": "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ",
-          "transliteration": "Iyyaka na3budu wa Iyakka nasta3een",
+          "transliteration": "Iyyaka na3budu wa Iyyaka nasta3een",
           "translation": "You alone we worship and You alone we ask for help",
+          "chunks": [
+            {
+              "arabic": "إِيَّاكَ",
+              "transliteration": "Iyyaka",
+              "meaning": "You alone",
+              "wordKey": "iyyaka"
+            },
+            {
+              "arabic": "نَعْبُدُ",
+              "transliteration": "na3budu",
+              "meaning": "we worship"
+            },
+            {
+              "arabic": "وَإِيَّاكَ",
+              "transliteration": "wa Iyyaka",
+              "meaning": "and You alone",
+              "wordKey": "iyyaka"
+            },
+            {
+              "arabic": "نَسْتَعِينُ",
+              "transliteration": "nasta3een",
+              "meaning": "we ask for help"
+            }
+          ],
           "audio": "/audio/fatiha_5.mp3",
           "image": "/assets/visuals/fatiha_5_sujood_help.png",
           "visual_description": "Person in Sujood and Reaching Hand",
@@ -315,6 +419,24 @@
           "arabic": "اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ",
           "transliteration": "Ihdinas-siratal-mustaqeem",
           "translation": "Guide us to the straight path",
+          "chunks": [
+            {
+              "arabic": "اهْدِنَا",
+              "transliteration": "Ihdina",
+              "meaning": "Guide us"
+            },
+            {
+              "arabic": "الصِّرَاطَ",
+              "transliteration": "as-sirat",
+              "meaning": "the path",
+              "wordKey": "sirat"
+            },
+            {
+              "arabic": "الْمُسْتَقِيمَ",
+              "transliteration": "al-mustaqeem",
+              "meaning": "straight"
+            }
+          ],
           "audio": "/audio/fatiha_6.mp3",
           "image": "/assets/visuals/fatiha_6_path.png",
           "visual_description": "Straight illuminated path in dark forest ending in Allah light",
@@ -341,7 +463,30 @@
           "id": "fatiha_7",
           "arabic": "صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ",
           "transliteration": "Siratal-latheena an3amta 3alayhim, ghayril maghdoobi 3alayhim walad-doll-leen",
-          "translation": "The path of those You have bestowed favor upon...",
+          "translation": "The path of those upon whom You have bestowed favor, not of those who have incurred Your wrath, nor of those who go astray",
+          "chunks": [
+            {
+              "arabic": "صِرَاطَ الَّذِينَ",
+              "transliteration": "Siratal-latheena",
+              "meaning": "Path of those",
+              "wordKey": "sirat"
+            },
+            {
+              "arabic": "أَنْعَمْتَ عَلَيْهِمْ",
+              "transliteration": "an3amta 3alayhim",
+              "meaning": "You favored"
+            },
+            {
+              "arabic": "غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ",
+              "transliteration": "ghayril maghdoobi 3alayhim",
+              "meaning": "not those who have incurred Your wrath"
+            },
+            {
+              "arabic": "وَلَا الضَّالِّينَ",
+              "transliteration": "walad-doll-leen",
+              "meaning": "nor those astray"
+            }
+          ],
           "audio": "/audio/fatiha_7.mp3",
           "image": "/assets/visuals/fatiha_7_three_paths.png",
           "visual_description": "Three Paths: Shining (Right), Pit of Fire (Hell), Maze (Astray)",
@@ -390,7 +535,7 @@
           "needsWav2VecCrossCheck": true,
           "arabic": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
           "transliteration": "Bismil laher RaHmannir RaHeem",
-          "translation": "In the name of Allah, the Most Gracious, the Most Merciful",
+          "translation": "In the name of Allah, the Most Beneficent, the Most Merciful",
           "audio": "/audio/fatiha_1.mp3",
           "image": "/assets/visuals/fatiha_1_scroll.png",
           "visual_description": "Opening with the Name of Allah",

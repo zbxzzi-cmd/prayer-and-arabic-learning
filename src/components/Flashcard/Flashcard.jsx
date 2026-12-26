@@ -3,7 +3,7 @@ import { AudioManager } from '../../services/AudioManager';
 import VoiceTransformationService, { VOICE_TYPES } from '../../services/VoiceTransformationService';
 import './Flashcard.css';
 
-const Flashcard = ({ phraseId, arabic, transliteration, translation, audio, image, visualDescription }) => {
+const Flashcard = ({ phraseId, arabic, transliteration, translation, audio, image, visualDescription, hasChunks = false, onOpenBreakdown }) => {
     const [isFlipped, setIsFlipped] = useState(false);
     const [imgFailed, setImgFailed] = useState(false);
     const [audioSrc, setAudioSrc] = useState(null);
@@ -119,18 +119,34 @@ const Flashcard = ({ phraseId, arabic, transliteration, translation, audio, imag
                         )}
                     </div>
 
-                    <button
-                        type="button"
-                        className={`fc-listen-btn ${isPlaying ? 'is-playing' : ''}`}
-                        onClick={handlePlayAudio}
-                        aria-label={isPlaying ? 'Stop audio' : 'Listen to phrase'}
-                        disabled={!audioSrc}
-                    >
-                        <span className="material-symbols-outlined fc-listen-icon">
-                            {isPlaying ? 'graphic_eq' : 'volume_up'}
-                        </span>
-                        <span>{isPlaying ? 'Playing...' : 'Listen'}</span>
-                    </button>
+                    <div className="fc-front-actions">
+                        <button
+                            type="button"
+                            className={`fc-listen-btn ${isPlaying ? 'is-playing' : ''}`}
+                            onClick={handlePlayAudio}
+                            aria-label={isPlaying ? 'Stop audio' : 'Listen to phrase'}
+                            disabled={!audioSrc}
+                        >
+                            <span className="material-symbols-outlined fc-listen-icon">
+                                {isPlaying ? 'graphic_eq' : 'volume_up'}
+                            </span>
+                            <span>{isPlaying ? 'Playing...' : 'Listen'}</span>
+                        </button>
+
+                        {hasChunks && onOpenBreakdown && (
+                            <button
+                                type="button"
+                                className="fc-breakdown-btn"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    onOpenBreakdown();
+                                }}
+                            >
+                                <span className="material-symbols-outlined fc-breakdown-icon">auto_stories</span>
+                                <span>Break down words</span>
+                            </button>
+                        )}
+                    </div>
 
                     <span className="flip-hint">Tap card to reveal meaning</span>
                 </div>

@@ -1,0 +1,505 @@
+.cbs-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    background: rgba(15, 23, 20, 0.45);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+}
+
+.cbs-sheet {
+    width: 100%;
+    max-width: 520px;
+    max-height: 86dvh;
+    background: var(--color-surface-container-lowest, #ffffff);
+    color: var(--color-on-surface);
+    border-radius: 1.5rem 1.5rem 1.25rem 1.25rem;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.22);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 10px 18px 18px;
+    gap: 12px;
+}
+
+.cbs-grabber {
+    width: 40px;
+    height: 4px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-outline-variant) 75%, transparent);
+    margin: 0 auto 2px;
+    flex-shrink: 0;
+}
+
+.cbs-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.cbs-title-block {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+}
+
+.cbs-eyebrow {
+    font-family: var(--font-headline);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-primary);
+}
+
+.cbs-title {
+    margin: 0;
+    font-family: var(--font-headline);
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--color-on-surface);
+}
+
+.cbs-close-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: none;
+    background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+    color: var(--color-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.cbs-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.cbs-helper {
+    font-size: 0.85rem;
+    color: var(--color-on-surface-variant);
+}
+
+.cbs-toggle-btn {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1.5px solid color-mix(in srgb, var(--color-primary) 26%, transparent);
+    background: transparent;
+    color: var(--color-primary);
+    font-family: var(--font-headline);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.cbs-chunk-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 2px 2px 4px;
+}
+
+.cbs-chunk-row {
+    background: var(--color-surface-container-low, #f7f4ec);
+    border: 1.5px solid color-mix(in srgb, var(--color-primary) 14%, transparent);
+    border-radius: 1.1rem;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 4px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.12s ease;
+}
+
+.cbs-chunk-row.is-revealed {
+    background: var(--color-surface-container-lowest, #ffffff);
+    border-color: color-mix(in srgb, var(--color-primary) 34%, transparent);
+}
+
+.cbs-chunk-row:active {
+    transform: scale(0.988);
+}
+
+.cbs-chunk-top {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 0;
+}
+
+.cbs-chunk-badges {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.cbs-seen-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-family: var(--font-headline);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-primary) 11%, transparent);
+}
+
+.cbs-audio-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: none;
+    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+    color: var(--color-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.cbs-audio-btn .material-symbols-outlined {
+    font-size: 1rem;
+}
+
+.cbs-chunk-arabic {
+    margin: 0;
+    font-family: var(--font-arabic);
+    font-size: clamp(1.22rem, 4.4vw, 1.45rem);
+    line-height: 1.85;
+    color: var(--color-primary);
+}
+
+.cbs-chunk-translit {
+    margin: 0;
+    font-family: var(--font-headline);
+    font-size: clamp(1rem, 3.6vw, 1.12rem);
+    font-weight: 800;
+    color: var(--color-on-surface);
+    line-height: 1.3;
+}
+
+.cbs-tap-pill {
+    margin-top: 4px;
+    padding: 3px 12px;
+    border-radius: 999px;
+    font-family: var(--font-headline);
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: color-mix(in srgb, var(--color-primary) 78%, transparent);
+    background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+}
+
+.cbs-chunk-meaning-wrap {
+    margin-top: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.cbs-chunk-meaning {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 0.96rem;
+    font-weight: 600;
+    color: var(--color-on-surface-variant);
+    line-height: 1.35;
+}
+
+.cbs-chunk-note {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    line-height: 1.35;
+    color: color-mix(in srgb, var(--color-on-surface-variant) 78%, transparent);
+    max-width: 340px;
+}
+
+.cbs-footnote {
+    padding: 10px 12px;
+    border-radius: 0.9rem;
+    background: color-mix(in srgb, var(--color-primary) 5%, transparent);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.cbs-footnote p {
+    margin: 0;
+    font-size: 0.76rem;
+    line-height: 1.4;
+    color: var(--color-on-surface-variant);
+    text-align: left;
+}
+
+.cbs-footer-actions {
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+}
+
+.cbs-primary-btn,
+.cbs-secondary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 22px;
+    border-radius: 999px;
+    font-family: var(--font-headline);
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    transition: transform 0.14s ease, filter 0.18s ease;
+}
+
+.cbs-primary-btn {
+    width: 100%;
+    background: var(--color-primary);
+    color: var(--color-on-primary, #ffffff);
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--color-primary) 24%, transparent);
+}
+
+.cbs-secondary-btn {
+    background: transparent;
+    border-color: color-mix(in srgb, var(--color-primary) 30%, transparent);
+    color: var(--color-primary);
+}
+
+/* Mini-drill quiz */
+.cbs-quiz-body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+    padding-bottom: 4px;
+}
+
+.cbs-quiz-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.cbs-quiz-pill {
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-family: var(--font-headline);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+}
+
+.cbs-text-link {
+    background: none;
+    border: none;
+    color: color-mix(in srgb, var(--color-primary) 80%, transparent);
+    font-family: var(--font-headline);
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 4px 6px;
+}
+
+.cbs-quiz-prompt {
+    text-align: center;
+    padding: 8px 4px 2px;
+}
+
+.cbs-prompt-label {
+    display: block;
+    font-size: 0.84rem;
+    color: var(--color-on-surface-variant);
+    margin-bottom: 4px;
+}
+
+.cbs-prompt-meaning {
+    margin: 0;
+    font-family: var(--font-headline);
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--color-primary);
+    line-height: 1.35;
+}
+
+.cbs-quiz-choices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.cbs-quiz-choices.cols-2 {
+    grid-template-columns: 1fr;
+}
+
+/* Center/span a lone 3rd chip in a 2-column grid */
+.cbs-quiz-choices:not(.cols-2) > .cbs-choice-chip:nth-child(3):last-child {
+    grid-column: 1 / -1;
+    width: 100%;
+    max-width: 78%;
+    justify-self: center;
+}
+
+.cbs-choice-chip {
+    background: var(--color-surface-container-low, #f7f4ec);
+    border: 1.5px solid color-mix(in srgb, var(--color-primary) 18%, transparent);
+    border-radius: 1rem;
+    padding: 12px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    text-align: center;
+    transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.12s ease;
+}
+
+.cbs-choice-chip:disabled {
+    cursor: default;
+}
+
+.cbs-choice-arabic {
+    font-family: var(--font-arabic);
+    font-size: 1.2rem;
+    line-height: 1.75;
+    color: var(--color-primary);
+}
+
+.cbs-choice-translit {
+    font-family: var(--font-headline);
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: var(--color-on-surface);
+    line-height: 1.25;
+}
+
+.cbs-choice-chip.is-correct,
+.cbs-choice-chip.is-hint {
+    border-color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface-container-lowest));
+}
+
+.cbs-choice-chip.is-wrong {
+    border-color: color-mix(in srgb, var(--color-secondary, #8C6400) 60%, transparent);
+    background: color-mix(in srgb, var(--color-secondary-container, #E5C04A) 20%, var(--color-surface-container-lowest));
+}
+
+.cbs-quiz-feedback {
+    min-height: 1.4rem;
+    text-align: center;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--color-primary);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.cbs-quiz-feedback.is-visible {
+    opacity: 1;
+}
+
+/* Done screen */
+.cbs-done-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+    padding: 18px 8px 8px;
+}
+
+.cbs-done-icon {
+    font-size: 2.5rem;
+}
+
+.cbs-done-body h4 {
+    margin: 0;
+    font-family: var(--font-headline);
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--color-primary);
+}
+
+.cbs-done-body p {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--color-on-surface-variant);
+    max-width: 320px;
+}
+
+.cbs-done-actions {
+    width: 100%;
+    display: flex;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.cbs-done-actions .cbs-secondary-btn,
+.cbs-done-actions .cbs-primary-btn {
+    flex: 1;
+    width: auto;
+}
+
+@media (min-width: 640px) {
+    .cbs-backdrop {
+        align-items: center;
+        padding: 24px;
+    }
+
+    .cbs-sheet {
+        border-radius: 1.5rem;
+        max-height: 82dvh;
+    }
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .cbs-chunk-row:hover {
+        border-color: color-mix(in srgb, var(--color-primary) 35%, transparent);
+    }
+
+    .cbs-choice-chip:hover:not(:disabled) {
+        border-color: var(--color-primary);
+    }
+
+    .cbs-primary-btn:hover {
+        filter: brightness(0.94);
+    }
+
+    .cbs-toggle-btn:hover,
+    .cbs-secondary-btn:hover {
+        background: color-mix(in srgb, var(--color-primary) 7%, transparent);
+    }
+}
+
+.cbs-primary-btn:active,
+.cbs-secondary-btn:active,
+.cbs-choice-chip:active:not(:disabled) {
+    transform: scale(0.97);
+}

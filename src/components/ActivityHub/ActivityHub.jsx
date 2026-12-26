@@ -100,7 +100,24 @@ const ActivityHub = ({ section, onBack, onSelectActivity }) => {
 
                             <div className="activity-card-body">
                                 <div className="activity-title-row">
-                                    <h3 className="activity-title">{activity.title}</h3>
+                                    <h3 className="activity-title">
+                                        {activity.title}
+                                        {activity.id === 'meanings' && ProgressService.isLevel2Mastered(section.id) && (
+                                            <span
+                                                className="material-symbols-outlined fill-icon"
+                                                title="Level 2 Word Mastery earned"
+                                                aria-label="Level 2 Word Mastery earned"
+                                                style={{
+                                                    fontSize: '1.05rem',
+                                                    marginLeft: '6px',
+                                                    verticalAlign: 'middle',
+                                                    color: 'var(--color-secondary-container, #E5C04A)',
+                                                }}
+                                            >
+                                                star
+                                            </span>
+                                        )}
+                                    </h3>
                                     {isCompleted && (
                                         <span className="activity-status-chip">
                                             <span className="material-symbols-outlined fill-icon" style={{ fontSize: '0.875rem' }}>check_circle</span>

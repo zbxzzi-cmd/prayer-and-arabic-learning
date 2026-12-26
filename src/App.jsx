@@ -197,6 +197,7 @@ function App() {
           <FlashcardView
             section={currentSection}
             onComplete={() => handleActivityComplete('meanings')}
+            onBack={handleBackToHub}
           />
         );
       case 'guided_memorization':

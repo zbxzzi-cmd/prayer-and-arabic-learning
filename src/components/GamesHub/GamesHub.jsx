@@ -2,14 +2,19 @@ import React, { useState } from 'react';
 import phrasesData from '../../data/phrases.json';
 import ProgressService from '../../services/ProgressService';
 import MatchGame from '../Games/MatchGame';
+import FindThePieceGame from '../Games/FindThePieceGame';
+import { sectionHasChunks } from '../../utils/chunkQuizUtils';
 import './GamesHub.css';
 
 const GamesHub = () => {
+    const [activeMode, setActiveMode] = useState('match'); // 'match' | 'find'
     const [selectedSectionId, setSelectedSectionId] = useState(null);
 
     const activeSection = selectedSectionId
         ? phrasesData.sections.find(s => s.id === selectedSectionId) || phrasesData.sections[0]
         : null;
+
+    const chunkSections = phrasesData.sections.filter(s => sectionHasChunks(s.phrases));
 
     if (activeSection) {
         return (
@@ -20,32 +25,71 @@ const GamesHub = () => {
                         <span>Back to Quick Play</span>
                     </button>
                     <span className="current-game-tag">
-                        Tap-to-Match · {activeSection.title}
+                        {activeMode === 'match' ? 'Match Whole Verses' : 'Find the Meaning'} · {activeSection.title}
                     </span>
                 </div>
 
-                <MatchGame
-                    section={activeSection}
-                    rewardPoints={50}
-                    onComplete={() => ProgressService.markActivityComplete(activeSection.id, 'meanings')}
-                />
+                {activeMode === 'match' ? (
+                    <MatchGame
+                        section={activeSection}
+                        rewardPoints={50}
+                        onComplete={() => ProgressService.markActivityComplete(activeSection.id, 'meanings')}
+                    />
+                ) : (
+                    <FindThePieceGame
+                        section={activeSection}
+                        maxQuestions={10}
+                        showDirectionToggle
+                        allowMastery={false}
+                        onBack={() => setSelectedSectionId(null)}
+                    />
+                )}
             </div>
         );
     }
+
+    const displayedSections = activeMode === 'match' ? phrasesData.sections : chunkSections;
 
     return (
         <div className="games-hub">
             <header className="games-hero">
                 <span className="games-eyebrow">Quick Practice</span>
-                <h1 className="font-headline">Tap-to-Match</h1>
+                <h1 className="font-headline">
+                    {activeMode === 'match' ? 'Match Whole Verses' : 'Find the Meaning'}
+                </h1>
                 <p className="games-subtitle">
-                    Pick any prayer section below for a fast cross-section Arabic-to-English matching check.
+                    {activeMode === 'match'
+                        ? 'Pick any prayer section below for a fast cross-section Arabic-to-English matching check.'
+                        : 'Practice recognizing individual spoken meaning-chunks from your prayer verses.'}
                 </p>
+
+                <div className="games-mode-switch" role="tablist" aria-label="Quick play mode">
+                    <button
+                        type="button"
+                        role="tab"
+                        aria-selected={activeMode === 'match'}
+                        className={`games-mode-pill ${activeMode === 'match' ? 'active' : ''}`}
+                        onClick={() => setActiveMode('match')}
+                    >
+                        Match Whole Verses
+                    </button>
+                    <button
+                        type="button"
+                        role="tab"
+                        aria-selected={activeMode === 'find'}
+                        className={`games-mode-pill ${activeMode === 'find' ? 'active' : ''}`}
+                        onClick={() => setActiveMode('find')}
+                    >
+                        Find the Meaning
+                    </button>
+                </div>
             </header>
 
             <div className="game-cards-grid">
-                {phrasesData.sections.map(section => {
-                    const isMeaningsDone = ProgressService.isActivityComplete(section.id, 'meanings');
+                {displayedSections.map(section => {
+                    const isDone = activeMode === 'match'
+                        ? ProgressService.isActivityComplete(section.id, 'meanings')
+                        : ProgressService.isLevel2Mastered(section.id);
 
                     return (
                         <div
@@ -54,26 +98,36 @@ const GamesHub = () => {
                             onClick={() => setSelectedSectionId(section.id)}
                         >
                             <div className="game-mode-icon-box">
-                                <span className="game-emoji">🎯</span>
+                                <span className="game-emoji">{activeMode === 'match' ? '🎯' : '🧩'}</span>
                             </div>
 
                             <div className="game-mode-content">
                                 <div className="game-mode-title-row">
                                     <h3>{section.title}</h3>
-                                    {isMeaningsDone && (
+                                    {isDone && (
                                         <span className="activity-status-chip">
-                                            <span className="material-symbols-outlined fill-icon" style={{ fontSize: '0.875rem' }}>check_circle</span>
-                                            Done
+                                            <span className="material-symbols-outlined fill-icon" style={{ fontSize: '0.875rem' }}>
+                                                {activeMode === 'match' ? 'check_circle' : 'star'}
+                                            </span>
+                                            {activeMode === 'match' ? 'Done' : 'Mastered'}
                                         </span>
                                     )}
                                 </div>
-                                <p>Match Arabic phrases (with transliteration & audio) to their English meanings.</p>
-                                <span className="game-reward-tag">+50 Hasanat</span>
+                                <p>
+                                    {activeMode === 'match'
+                                        ? 'Match Arabic phrases (with transliteration & audio) to their English meanings.'
+                                        : 'Spot key spoken pieces in either direction — Meaning → Arabic or Arabic → Meaning.'}
+                                </p>
+                                <span className="game-reward-tag">
+                                    {activeMode === 'match'
+                                        ? '+50 Hasanat'
+                                        : 'Quick mixed practice'}
+                                </span>
                             </div>
 
                             <div className="game-card-action">
                                 <button className="play-now-btn" type="button">
-                                    <span>{isMeaningsDone ? 'Play Again' : 'Play Now'}</span>
+                                    <span>{isDone ? 'Play Again' : 'Play Now'}</span>
                                     <span className="material-symbols-outlined">play_arrow</span>
                                 </button>
                             </div>
@@ -81,6 +135,12 @@ const GamesHub = () => {
                     );
                 })}
             </div>
+
+            {activeMode === 'find' && (
+                <p className="games-coming-note">
+                    More prayer sections are being added soon — starting with Surah Al-Fatiha first!
+                </p>
+            )}
         </div>
     );
 };
