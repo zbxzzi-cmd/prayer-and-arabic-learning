@@ -26,14 +26,23 @@ const FlashcardView = ({ section, onComplete }) => {
     }, [section]);
 
     const advanceAfterDeck = (updatedRatings) => {
+        // 1. Finish any unrated/skipped cards first (don't repeat already-rated cards yet)
+        const unratedCards = allPhrases.filter(p => !updatedRatings[p.id]);
+        if (unratedCards.length > 0) {
+            setDeck(unratedCards);
+            setCurrentIndex(0);
+            return;
+        }
+        // 2. Once all cards are rated, review only the ones marked "Still Learning"
         const remainingLearning = allPhrases.filter(p => updatedRatings[p.id] === 'learning');
         if (remainingLearning.length > 0) {
             setDeck(remainingLearning);
             setRound(prev => prev + 1);
             setCurrentIndex(0);
-        } else {
-            setStage('transition');
+            return;
         }
+        // 3. Every card is marked "I Know This!" -> advance to Stage 2
+        setStage('transition');
     };
 
     const handleMark = (status) => {
