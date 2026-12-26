@@ -301,3 +301,12 @@
 - **Karaoke-style active verse highlighting on multi-verse steps (`link`, `milestone`, `full`):** Dynamically highlight/border whichever verse card is actively being recited during teacher audio playback so non-Arabic readers can visually follow along instead of staring at static cards.
   - *Implementation note:* Transitions are already exact when playing separate verse clips back-to-back. For single continuous recordings uploaded in `TeacherDashboard` (`_link_`, `_milestone_1_3`, `_full`), add a lightweight *"Tap to mark verse start"* timestamp marker tool rather than rough word-count estimates so highlights never drift out of sync.
 - **Sunlit Courtyard directional link connector (Step 3 UI pass):** Replace the plain `↓` arrow between stacked verses in `GuidedRepetition` with a soft, theme-tinted Sunlit Courtyard directional connector (e.g., delicate hairline + subtle downward chevron/botanical motif) that elevates the design while keeping unmistakable downward flow.
+
+---
+
+### Phase 2 — Retention & Transfer Upgrades (Scheduled After Remaining 5 Sections' `chunks` & Step 3 Sunlit Courtyard UI Polish)
+- **Calm Spaced-Review Nudges (Forgetting Curve):** Track `lastPracticedAt` per section in `ProgressService`. When a completed section hasn't been reviewed in 3 / 7 / 14 days, surface one calm, dismissible *"Quick 2-min refresh"* card on Home linking to a quick mixed round or 1× Full Run. *Guardrail:* Zero guilt streaks, red warning badges, or punishing decay bars.
+- **Screen-Off Transfer & Full-Raka'ah Rehearsal:**
+  - Add a subtle `"Full Memory (Hide English too)"` option in `GuidedRepetition` (hiding both transliteration and English during `"Your turn"`, with `Tap to peek`) to bridge from screen-assisted recall to pure prayer-mat memory.
+  - Add a `"Full Raka'ah Flow"` rehearsal chaining completed sections in prayer order (*Takbir → Al-Fatiha → Al-Ikhlas → Ruku → Standing → Sujud → Tashahhud*, respecting Simple vs. Full Mode) to practice cross-section transitions without duplicating `GuidedRepetition` code.
+- **Ear-to-Meaning Audio Recall (`chunk.audio`):** Populate the existing optional `chunk.audio` hook with verified human teacher clips (Brother/Sister voice, `<audio playsInline>`, never robotic browser TTS) and add a **`Listen → Meaning`** audio-only mode in `FindThePieceGame` (only shown when chunk clips exist for that section) so learners map spoken sound directly to meaning during Salat.
