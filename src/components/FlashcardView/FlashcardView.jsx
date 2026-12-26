@@ -1,50 +1,53 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Flashcard from '../Flashcard/Flashcard';
-import { ProgressionManager } from '../../services/ProgressionManager';
+import MatchGame from '../Games/MatchGame';
 import ProgressService from '../../services/ProgressService';
 import PrayerModeService from '../../services/PrayerModeService';
 import './FlashcardView.css';
 
 const FlashcardView = ({ section, onComplete }) => {
+    const allPhrases = PrayerModeService.getPhrasesForSection(section);
+
+    const [stage, setStage] = useState('cards'); // 'cards' | 'transition' | 'match'
+    const [deck, setDeck] = useState(allPhrases);
+    const [round, setRound] = useState(1);
     const [currentIndex, setCurrentIndex] = useState(0);
     const [cardRatings, setCardRatings] = useState({}); // { [phraseId]: 'known' | 'learning' }
-    const [isFinished, setIsFinished] = useState(false);
-    const [hasAwarded, setHasAwarded] = useState(false);
 
-    const phrases = PrayerModeService.getPhrasesForSection(section);
-    const currentPhrase = phrases[currentIndex];
+    const currentPhrase = deck[currentIndex];
+
+    useEffect(() => {
+        const initialPhrases = PrayerModeService.getPhrasesForSection(section);
+        setStage('cards');
+        setDeck(initialPhrases);
+        setRound(1);
+        setCurrentIndex(0);
+        setCardRatings({});
+    }, [section]);
+
+    const advanceAfterDeck = (updatedRatings) => {
+        const remainingLearning = allPhrases.filter(p => updatedRatings[p.id] === 'learning');
+        if (remainingLearning.length > 0) {
+            setDeck(remainingLearning);
+            setRound(prev => prev + 1);
+            setCurrentIndex(0);
+        } else {
+            setStage('transition');
+        }
+    };
 
     const handleMark = (status) => {
         if (!currentPhrase) return;
-
-        const updated = {
+        const updatedRatings = {
             ...cardRatings,
             [currentPhrase.id]: status
         };
-        setCardRatings(updated);
+        setCardRatings(updatedRatings);
 
-        if (currentIndex < phrases.length - 1) {
+        if (currentIndex < deck.length - 1) {
             setCurrentIndex(currentIndex + 1);
         } else {
-            finishSession();
-        }
-    };
-
-    const finishSession = () => {
-        setIsFinished(true);
-        if (!hasAwarded) {
-            setHasAwarded(true);
-            ProgressionManager.addHasanat(30, 'flashcards');
-            ProgressService.markActivityComplete(section.id, 'flashcard');
-            if (onComplete) onComplete('flashcard');
-        }
-    };
-
-    const handleNext = () => {
-        if (currentIndex < phrases.length - 1) {
-            setCurrentIndex(currentIndex + 1);
-        } else {
-            finishSession();
+            advanceAfterDeck(updatedRatings);
         }
     };
 
@@ -54,112 +57,156 @@ const FlashcardView = ({ section, onComplete }) => {
         }
     };
 
-    const handleRestart = () => {
+    const handleBackToCards = () => {
+        setStage('cards');
+        setDeck(allPhrases);
+        setRound(1);
         setCurrentIndex(0);
-        setCardRatings({});
-        setIsFinished(false);
     };
 
-    if (!phrases || phrases.length === 0) {
+    const handleMatchComplete = () => {
+        ProgressService.markActivityComplete(section.id, 'meanings');
+        if (onComplete) onComplete('meanings');
+    };
+
+    if (!allPhrases || allPhrases.length === 0 || !currentPhrase) {
         return (
             <div className="flashcard-view">
                 <div className="fc-summary-card">
-                    <p>No flashcards available for this section.</p>
+                    <p>No phrases available for this section.</p>
                 </div>
             </div>
         );
     }
 
-    const knownCount = Object.values(cardRatings).filter(r => r === 'known').length;
-
-    return (
-        <div className="flashcard-view">
-            <header className="fc-header">
-                <h2>{section.title}</h2>
-                <p>Card {currentIndex + 1} of {phrases.length}</p>
-            </header>
-
-            {isFinished ? (
+    if (stage === 'transition') {
+        return (
+            <div className="flashcard-view">
                 <div className="fc-summary-card">
-                    <div className="trophy-icon">🌟</div>
-                    <h3>Flashcards Complete!</h3>
+                    <div className="trophy-icon">✨</div>
+                    <h3>Awesome work — Stage 1 done!</h3>
                     <p className="fc-summary-stat">
-                        You've marked <strong>{knownCount}</strong> of <strong>{phrases.length}</strong> cards as known.
+                        Masha&apos;Allah, you just learned all <strong>{allPhrases.length}</strong> meanings in {section.title}!
                     </p>
-                    <div className="hasanat-reward">
-                        +30 Hasanat 💚
-                    </div>
-                    <div className="fc-summary-actions">
-                        <button className="fc-nav-btn primary" onClick={handleRestart}>
-                            Review Again
+                    <p style={{ color: 'var(--color-on-surface-variant)', margin: 0 }}>
+                        Ready for a fun <strong>Tap-to-Match</strong> round to make them stick?
+                    </p>
+                    <div className="fc-summary-actions" style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', justifyContent: 'center' }}>
+                        <button className="fc-nav-btn" onClick={handleBackToCards}>
+                            Review Cards Again
+                        </button>
+                        <button className="fc-nav-btn primary" onClick={() => setStage('match')}>
+                            Let&apos;s Match! →
                         </button>
                     </div>
                 </div>
-            ) : (
-                <>
-                    <div className="flashcard-container-wrapper">
-                        <Flashcard
-                            arabic={currentPhrase.arabic}
-                            transliteration={currentPhrase.transliteration}
-                            translation={currentPhrase.translation}
-                        />
-                    </div>
+            </div>
+        );
+    }
 
-                    {/* Self-Assessment rating buttons */}
-                    <div className="fc-rating-buttons">
-                        <button
-                            className={`fc-rating-btn learning ${cardRatings[currentPhrase.id] === 'learning' ? 'selected' : ''}`}
-                            onClick={() => handleMark('learning')}
-                        >
-                            <span>Still Learning</span>
-                            <span className="material-symbols-outlined">refresh</span>
-                        </button>
-                        <button
-                            className={`fc-rating-btn known ${cardRatings[currentPhrase.id] === 'known' ? 'selected' : ''}`}
-                            onClick={() => handleMark('known')}
-                        >
-                            <span>I Know This!</span>
-                            <span className="material-symbols-outlined">check_circle</span>
-                        </button>
-                    </div>
+    if (stage === 'match') {
+        return (
+            <div className="flashcard-view">
+                <div className="fc-controls" style={{ justifyContent: 'flex-start', marginBottom: '12px' }}>
+                    <button
+                        className="fc-nav-btn"
+                        onClick={handleBackToCards}
+                    >
+                        ← Back to Cards
+                    </button>
+                </div>
+                <MatchGame
+                    section={section}
+                    embedded
+                    rewardPoints={50}
+                    onComplete={handleMatchComplete}
+                />
+            </div>
+        );
+    }
 
-                    <div className="fc-controls">
-                        <button
-                            className="fc-nav-btn"
-                            onClick={handlePrev}
-                            disabled={currentIndex === 0}
-                        >
-                            Previous
-                        </button>
-                        <button
-                            className="fc-nav-btn primary"
-                            onClick={handleNext}
-                        >
-                            {currentIndex === phrases.length - 1 ? 'Finish' : 'Next'}
-                        </button>
-                    </div>
+    return (
+        <div className="flashcard-view flashcard-view--stage1">
+            <header className="fc-header fc-header--compact">
+                <span className="fc-stage-pill">
+                    {round === 1
+                        ? `Stage 1 of 2 · Card ${currentIndex + 1} of ${deck.length}`
+                        : `Quick Refresh · Card ${currentIndex + 1} of ${deck.length}`}
+                </span>
+            </header>
 
-                    <div className="progress-dots">
-                        {phrases.map((phrase, idx) => {
-                            const rating = cardRatings[phrase.id];
-                            let dotClass = 'dot';
-                            if (idx === currentIndex) dotClass += ' active';
-                            if (rating === 'known') dotClass += ' dot--known';
-                            if (rating === 'learning') dotClass += ' dot--learning';
+            <div className="flashcard-container-wrapper">
+                <Flashcard
+                    phraseId={currentPhrase.id}
+                    arabic={currentPhrase.arabic}
+                    transliteration={currentPhrase.transliteration}
+                    translation={currentPhrase.translation}
+                    audio={currentPhrase.audio}
+                    image={currentPhrase.image}
+                    visualDescription={currentPhrase.visual_description}
+                />
+            </div>
 
-                            return (
-                                <span
-                                    key={idx}
-                                    className={dotClass}
-                                    onClick={() => setCurrentIndex(idx)}
-                                    title={`Card ${idx + 1}`}
-                                    style={{ cursor: 'pointer' }}
-                                />
-                            );
-                        })}
-                    </div>
-                </>
-            )}
+            <div className="fc-bottom-area">
+                <div className="fc-rating-buttons">
+                    <button
+                        type="button"
+                        className={`fc-rating-btn learning ${cardRatings[currentPhrase.id] === 'learning' ? 'selected' : ''}`}
+                        onClick={() => handleMark('learning')}
+                    >
+                        <span className="material-symbols-outlined">refresh</span>
+                        <span>Still Learning</span>
+                    </button>
+                    <button
+                        type="button"
+                        className={`fc-rating-btn known ${cardRatings[currentPhrase.id] === 'known' ? 'selected' : ''}`}
+                        onClick={() => handleMark('known')}
+                    >
+                        <span className="material-symbols-outlined">check_circle</span>
+                        <span>I Know This!</span>
+                    </button>
+                </div>
+
+                <div className="fc-subtle-nav">
+                    <button
+                        type="button"
+                        className="fc-prev-link"
+                        onClick={handlePrev}
+                        disabled={currentIndex === 0}
+                    >
+                        ← Previous
+                    </button>
+                    {round > 1 && (
+                        <button
+                            type="button"
+                            className="fc-skip-link"
+                            onClick={() => setStage('match')}
+                        >
+                            Skip to Match →
+                        </button>
+                    )}
+                </div>
+
+                <div className="progress-dots">
+                    {deck.map((phrase, idx) => {
+                        const rating = cardRatings[phrase.id];
+                        let dotClass = 'dot';
+                        if (idx === currentIndex) dotClass += ' active';
+                        if (rating === 'known') dotClass += ' dot--known';
+                        if (rating === 'learning') dotClass += ' dot--learning';
+
+                        return (
+                            <span
+                                key={phrase.id}
+                                className={dotClass}
+                                onClick={() => setCurrentIndex(idx)}
+                                title={`Card ${idx + 1}`}
+                                style={{ cursor: 'pointer' }}
+                            />
+                        );
+                    })}
+                </div>
+            </div>
         </div>
     );
 };

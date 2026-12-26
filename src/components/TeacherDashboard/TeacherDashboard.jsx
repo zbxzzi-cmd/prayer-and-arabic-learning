@@ -9,6 +9,39 @@ import { getPhraseWords } from '../../utils/phraseBreakdown';
 import { startWavRecordingSession } from '../../utils/wavRecorder';
 import './TeacherDashboard.css';
 
+const getLinkedClipsForSection = (section) => {
+    const phrases = section?.phrases || [];
+    const clips = [];
+    for (let i = 1; i < phrases.length; i++) {
+        clips.push({
+            id: `${section.id}_link_${i}_${i + 1}`,
+            badge: `Link ${i} → ${i + 1}`,
+            arabic: `${phrases[i - 1].arabic}   ←   ${phrases[i].arabic}`,
+            transliteration: `${phrases[i - 1].transliteration} → ${phrases[i].transliteration}`,
+            sectionTitle: section.title,
+        });
+    }
+    if (phrases.length > 3) {
+        clips.push({
+            id: `${section.id}_milestone_1_3`,
+            badge: 'Milestone 1–3',
+            arabic: phrases.slice(0, 3).map(p => p.arabic).join('  '),
+            transliteration: phrases.slice(0, 3).map(p => p.transliteration).join(' → '),
+            sectionTitle: section.title,
+        });
+    }
+    if (phrases.length >= 3) {
+        clips.push({
+            id: `${section.id}_full`,
+            badge: 'Final Full Run',
+            arabic: `${section.title} (Full)`,
+            transliteration: `Continuous recitation of all ${phrases.length} phrases`,
+            sectionTitle: section.title,
+        });
+    }
+    return clips;
+};
+
 const TeacherDashboard = ({ onBack }) => {
     const [selectedSection, setSelectedSection] = useState('all');
     const [recordingsStatus, setRecordingsStatus] = useState({});
@@ -74,6 +107,13 @@ const TeacherDashboard = ({ onBack }) => {
                         status[`${w.id}_female`] = wVoices.female;
                     }
                 }
+            }
+            for (const clip of getLinkedClipsForSection(section)) {
+                const clipVoices = await AudioManager.checkVoices(clip.id);
+                status[clip.id] = clipVoices.original;
+                status[`${clip.id}_male`] = clipVoices.male;
+                status[`${clip.id}_female`] = clipVoices.female;
+                status[`${clip.id}_expl`] = await AudioManager.hasExplanation(clip.id);
             }
         }
         setRecordingsStatus(status);
@@ -571,6 +611,33 @@ const TeacherDashboard = ({ onBack }) => {
                         })()}
                     </div>
                 ))}
+
+                {(selectedSection === 'all'
+                    ? phrasesData.sections
+                    : phrasesData.sections.filter(s => s.id === selectedSection)
+                ).map(section => {
+                    const linkedClips = getLinkedClipsForSection(section);
+                    if (linkedClips.length === 0) return null;
+                    return (
+                        <div key={`${section.id}_linked`} className="recording-card">
+                            <div className="card-header">
+                                <span className="section-tag">{section.title} · Guided Repetition</span>
+                                <h3 className="arabic-text-small">Linked &amp; Milestone Clips</h3>
+                                <p className="transliteration">Record smooth continuous clips with zero pause between verses (optional — falls back to single phrases if empty).</p>
+                            </div>
+                            <div className="segments-section">
+                                {linkedClips.map(clip => (
+                                    <div key={clip.id} className="segment-row">
+                                        <span className="arabic-seg">
+                                            <strong>{clip.badge}</strong> — {clip.transliteration}
+                                        </span>
+                                        {renderControls(clip, true)}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    );
+                })}
             </div>
 
             {/* ── VOICE STUDIO MODAL ────────────────────────────────────── */}

@@ -1,93 +1,174 @@
 .match-game {
     display: flex;
     flex-direction: column;
-    gap: 2rem;
-    max-width: 1000px;
+    gap: 1.5rem;
+    max-width: 900px;
+    width: 100%;
     margin: 0 auto;
-    padding: 1rem;
+    padding: 0.5rem 0 2rem;
 }
 
 .game-header {
     display: flex;
-    justify-content: space-between;
+    flex-direction: column;
+    justify-content: center;
     align-items: center;
+    text-align: center;
+    gap: 0.35rem;
     background: var(--color-surface-container-lowest);
-    padding: 1.5rem;
+    padding: 1.25rem 1.5rem;
     border-radius: 1.25rem;
     box-shadow: var(--shadow-card);
 }
 
-.game-stats {
-    display: flex;
-    gap: 2rem;
-    font-size: 1.1rem;
-    color: var(--color-on-surface-variant);
+.game-header h2 {
+    margin: 0;
+    font-family: var(--font-headline);
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--color-primary);
 }
 
-.stat-value {
-    font-weight: 700;
-    color: var(--color-primary);
-    margin-left: 0.5rem;
+.game-header p {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--color-on-surface-variant);
 }
 
 .game-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
 }
 
 .game-card {
     background: var(--color-surface-container-lowest);
     border: 2px solid var(--color-outline-variant);
     border-radius: 1.25rem;
-    min-height: 160px;
+    min-height: 150px;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 1.5rem;
+    padding: 1rem;
     cursor: pointer;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
     position: relative;
     overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
 }
 
-.game-card:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-card);
-    border-color: var(--color-primary);
+@media (hover: hover) and (pointer: fine) {
+    .game-card:hover:not(.matched) {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-card);
+        border-color: var(--color-primary);
+    }
+}
+
+.game-card:active:not(.matched) {
+    transform: scale(0.98);
 }
 
 .game-card.selected {
     border-color: var(--color-primary);
-    background: var(--color-surface-container-low);
-    transform: scale(1.02);
+    background: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface-container-lowest));
     box-shadow: var(--shadow-card);
 }
 
 .game-card.matched {
     border-color: var(--color-primary);
     background: var(--color-surface-container);
-    opacity: 0.75;
+    opacity: 0.65;
     pointer-events: none;
 }
 
 .game-card.mismatch {
-    border-color: #c0392b;
-    background: #fff5f5;
-    animation: shake 0.5s cubic-bezier(.36, .07, .19, .97) both;
+    border-color: color-mix(in srgb, var(--color-secondary, #8C6400) 55%, transparent);
+    background: color-mix(in srgb, var(--color-secondary-container, #E5C04A) 18%, var(--color-surface-container-lowest));
+    transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.match-feedback-slot {
+    min-height: 1.5rem;
+    text-align: center;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-secondary, #8C6400);
+    transition: opacity 0.25s ease;
+}
+
+.match-feedback-slot.is-visible {
+    opacity: 1;
+}
+
+.match-feedback-slot.is-hidden {
+    opacity: 0;
 }
 
 .game-card.arabic {
-    font-family: var(--font-arabic);
-    font-size: 1.8rem;
     color: var(--color-on-surface);
 }
 
 .game-card.english {
-    font-size: 1.1rem;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 600;
     color: var(--color-on-surface-variant);
-    line-height: 1.5;
+    line-height: 1.4;
+}
+
+/* Arabic card inner layout */
+.match-arabic-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+}
+
+.match-arabic-text {
+    font-family: var(--font-arabic);
+    font-size: clamp(1.05rem, 3.6vw, 1.25rem);
+    line-height: 1.75;
+    direction: rtl;
+    color: var(--color-primary);
+}
+
+.match-translit {
+    font-family: var(--font-headline);
+    font-size: clamp(0.95rem, 3.3vw, 1.12rem);
+    font-weight: 800;
+    color: var(--color-on-surface);
+    line-height: 1.28;
+}
+
+.match-audio-btn {
+    margin-top: 2px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+    color: var(--color-primary);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.match-audio-btn:active {
+    transform: scale(0.92);
+}
+
+.match-audio-btn .material-symbols-outlined {
+    font-size: 0.92rem;
+    line-height: 1;
 }
 
 /* Visual Card Handling */
@@ -95,46 +176,96 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
     gap: 0.5rem;
     width: 100%;
-    height: 100%;
 }
 
 .card-visual img {
-    max-width: 100%;
-    max-height: 100px;
-    object-fit: contain;
+    display: block;
+    width: 100%;
+    height: 84px;
+    max-height: 84px;
+    object-fit: cover;
     border-radius: 0.75rem;
+    flex-shrink: 0;
 }
 
 .visual-label {
-    font-size: 0.9rem;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.35;
     color: var(--color-on-surface-variant);
 }
 
-@keyframes shake {
-    10%, 90% { transform: translate3d(-1px, 0, 0); }
-    20%, 80% { transform: translate3d(2px, 0, 0); }
-    30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
-    40%, 60% { transform: translate3d(4px, 0, 0); }
+/* Victory Card */
+.victory-card {
+    background: var(--color-surface-container-lowest);
+    border-radius: 1.5rem;
+    padding: 2.5rem 1.5rem;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.75rem;
+}
+
+.trophy-icon {
+    font-size: 3.5rem;
+}
+
+.hasanat-reward {
+    font-family: var(--font-headline);
+    font-weight: 800;
+    font-size: 1.15rem;
+    color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+    padding: 0.5rem 1.25rem;
+    border-radius: 999px;
+}
+
+.reset-btn {
+    margin-top: 0.5rem;
+    padding: 0.75rem 1.75rem;
+    border-radius: 999px;
+    border: none;
+    background: var(--color-primary);
+    color: var(--color-on-primary, #ffffff);
+    font-family: var(--font-headline);
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
 }
 
 @media (max-width: 600px) {
     .game-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 1rem;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem;
     }
 
     .game-card {
-        min-height: 120px;
-        padding: 1rem;
+        min-height: 132px;
+        padding: 0.75rem;
     }
 
-    .game-card.arabic {
-        font-size: 1.4rem;
+    .match-arabic-text {
+        font-size: 1.05rem;
+        line-height: 1.65;
     }
 
-    .game-card.english {
-        font-size: 0.95rem;
+    .match-translit {
+        font-size: 0.88rem;
+    }
+
+    .game-card.english,
+    .visual-label {
+        font-size: 0.82rem;
+    }
+
+    .card-visual img {
+        height: 72px;
+        max-height: 72px;
     }
 }

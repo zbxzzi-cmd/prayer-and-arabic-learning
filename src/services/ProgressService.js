@@ -5,7 +5,7 @@
  * All state is persisted to localStorage, scoped by user ID when logged in.
  * Guest users share a single 'guest' namespace.
  *
- * Activities per section: learn, flashcard, match, visual, repetition (5 total)
+ * Activities per section: pronunciation, meanings, guided_memorization (3 total)
  */
 
 const BASE_STORAGE_KEY = 'salat-journey-progress';
@@ -33,22 +33,10 @@ function getStorageKey() {
   return prefix === 'guest' ? BASE_STORAGE_KEY : `${BASE_STORAGE_KEY}_${prefix}`;
 }
 
-const ACTIVITY_TYPES = ['learn', 'flashcard', 'match', 'visual', 'repetition'];
-
-const ACTIVITY_ALIASES = {
-  learn: 'learn',
-  flashcard: 'flashcard',
-  flashcards: 'flashcard',
-  match: 'match',
-  match_game: 'match',
-  visual: 'visual',
-  visual_match: 'visual',
-  repetition: 'repetition',
-  guided_repetition: 'repetition',
-};
+const ACTIVITY_TYPES = ['pronunciation', 'meanings', 'guided_memorization'];
 
 function normalizeActivityType(type) {
-  return ACTIVITY_ALIASES[type] || type;
+  return type;
 }
 
 const DEFAULT_STATE = {

@@ -9,14 +9,13 @@ import SectionSelector from './components/SectionSelector/SectionSelector';
 import ActivityHub from './components/ActivityHub/ActivityHub';
 import LearningView from './components/LearningView/LearningView';
 import FlashcardView from './components/FlashcardView/FlashcardView';
-import MatchGame from './components/Games/MatchGame';
-import VisualMatchGame from './components/Games/VisualMatchGame';
 import GuidedRepetition from './components/GuidedRepetition/GuidedRepetition';
 import TeacherDashboard from './components/TeacherDashboard/TeacherDashboard';
 import GuidesTab from './components/GuidesTab/GuidesTab';
 import GamesHub from './components/GamesHub/GamesHub';
 import PronunciationLab from './components/PronunciationLab/PronunciationLab';
 import ProfileTab from './components/ProfileTab/ProfileTab';
+import ThemeSwitcher from './components/ThemeSwitcher/ThemeSwitcher';
 import ToastNotification from './components/ToastNotification/ToastNotification';
 import AuthModal from './components/Auth/AuthModal';
 import AvatarCustomizerModal from './components/Avatar/AvatarCustomizerModal';
@@ -111,7 +110,8 @@ function App() {
     }
   };
 
-  const isLearningView = currentActivity === 'learn';
+  const isLearningView = currentActivity === 'pronunciation';
+  const isFocusActivity = Boolean(currentSection && currentActivity);
 
   const renderContent = () => {
     if (isTeacherMode && currentUser?.role === 'superadmin') {
@@ -132,6 +132,7 @@ function App() {
                   <span className="material-symbols-outlined">arrow_back</span>
                   Back to {currentSection.title}
                 </button>
+                <ThemeSwitcher inHeader />
               </div>
             )}
             {renderActivity()}
@@ -180,7 +181,7 @@ function App() {
 
   const renderActivity = () => {
     switch (currentActivity) {
-      case 'learn':
+      case 'pronunciation':
         return (
           <LearningView
             section={currentSection}
@@ -188,35 +189,21 @@ function App() {
             setLayoutOption={setLayoutOption}
             onBack={handleBackToHub}
             onOpenTeacherMode={currentUser?.role === 'superadmin' ? handleOpenTeacherMode : undefined}
-            onComplete={() => handleActivityComplete('learn')}
+            onComplete={() => handleActivityComplete('pronunciation')}
           />
         );
-      case 'flashcards':
+      case 'meanings':
         return (
           <FlashcardView
             section={currentSection}
-            onComplete={() => handleActivityComplete('flashcard')}
+            onComplete={() => handleActivityComplete('meanings')}
           />
         );
-      case 'match_game':
-        return (
-          <MatchGame
-            section={currentSection}
-            onComplete={() => handleActivityComplete('match')}
-          />
-        );
-      case 'visual_match':
-        return (
-          <VisualMatchGame
-            section={currentSection}
-            onComplete={() => handleActivityComplete('visual')}
-          />
-        );
-      case 'guided_repetition':
+      case 'guided_memorization':
         return (
           <GuidedRepetition
             section={currentSection}
-            onComplete={() => handleActivityComplete('repetition')}
+            onComplete={() => handleActivityComplete('guided_memorization')}
           />
         );
       default:
@@ -231,8 +218,8 @@ function App() {
   }
 
   return (
-    <div className={`app-container layout-${layoutOption} ${isLearningView ? 'is-learning-mode' : ''}`}>
-      {!isLearningView && (
+    <div className={`app-container layout-${layoutOption} ${isLearningView ? 'is-learning-mode' : ''} ${isFocusActivity && !isLearningView ? 'is-activity-focus' : ''}`}>
+      {!isFocusActivity && (
         <SideNavBar
           activeTab={activeTab}
           onTabChange={handleTabChange}
@@ -244,7 +231,7 @@ function App() {
       )}
 
       <div className="main-wrapper">
-        {!isLearningView && (
+        {!isFocusActivity && (
           <TopNavBar
             activeTab={activeTab}
             onTabChange={handleTabChange}
@@ -260,7 +247,7 @@ function App() {
         </main>
       </div>
 
-      {!isLearningView && (
+      {!isFocusActivity && (
         <BottomNavBar activeTab={activeTab} onTabChange={handleTabChange} />
       )}
       
@@ -335,6 +322,20 @@ function App() {
           padding: 0 24px 48px;
           max-width: 760px;
           width: 100%;
+        }
+
+        .app-container.is-activity-focus {
+          padding-bottom: 0;
+        }
+
+        .app-container.is-activity-focus .main-canvas {
+          margin-top: 0 !important;
+          margin-left: 0 !important;
+          padding: 16px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+        }
+
+        .app-container.is-activity-focus .activity-top-bar {
+          margin-bottom: 12px;
         }
 
         @media (max-width: 768px) {

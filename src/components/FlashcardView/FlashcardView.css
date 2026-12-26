@@ -4,74 +4,123 @@
     text-align: center;
 }
 
-.fc-header {
-    margin-bottom: 32px;
+.flashcard-view--stage1 {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    min-height: calc(100dvh - 96px - env(safe-area-inset-bottom, 0px));
+    padding-bottom: 6px;
+    gap: 1rem;
 }
 
-.fc-header h2 {
+.fc-header--compact {
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    width: 100%;
+}
+
+.fc-stage-pill {
     font-family: var(--font-headline);
-    font-size: 2rem;
-    font-weight: 800;
+    font-size: 0.8rem;
+    font-weight: 700;
     color: var(--color-primary);
-    margin-bottom: 6px;
-}
-
-.fc-header p {
-    color: var(--color-on-surface-variant);
-    font-weight: 600;
+    background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+    padding: 6px 14px;
+    border-radius: 999px;
 }
 
 .flashcard-container-wrapper {
-    margin-bottom: 24px;
+    width: 100%;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
-/* Rating / Self-assessment buttons */
+.fc-bottom-area {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+/* Primary 2-button decision row */
 .fc-rating-buttons {
     display: flex;
     justify-content: center;
-    gap: 16px;
-    margin-bottom: 24px;
+    gap: 12px;
+    width: 100%;
+    max-width: 440px;
 }
 
 .fc-rating-btn {
+    flex: 1;
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 12px 20px;
+    justify-content: center;
+    gap: 6px;
+    padding: 13px 16px;
     border-radius: 999px;
     font-family: var(--font-headline);
-    font-size: 0.9375rem;
+    font-size: 0.92rem;
     font-weight: 700;
     cursor: pointer;
-    transition: var(--transition-journey);
-    border: 2px solid transparent;
+    transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
+    border: 1.5px solid transparent;
+    white-space: nowrap;
+}
+
+.fc-rating-btn .material-symbols-outlined {
+    font-size: 1.15rem;
+    line-height: 1;
 }
 
 .fc-rating-btn.learning {
-    background: var(--color-surface-container-low);
-    color: var(--color-on-surface-variant);
-    border-color: color-mix(in srgb, var(--color-outline-variant) 40%, transparent);
-}
-
-.fc-rating-btn.learning:hover,
-.fc-rating-btn.learning.selected {
-    border-color: var(--color-secondary);
-    color: var(--color-secondary);
-    background: color-mix(in srgb, var(--color-secondary-container) 15%, transparent);
-}
-
-.fc-rating-btn.known {
-    background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+    background: var(--color-surface-container-lowest, #fff);
     color: var(--color-primary);
     border-color: color-mix(in srgb, var(--color-primary) 30%, transparent);
 }
 
-.fc-rating-btn.known:hover,
-.fc-rating-btn.known.selected {
+.fc-rating-btn.learning.selected {
+    background: color-mix(in srgb, var(--color-secondary-container) 22%, var(--color-surface-container-lowest));
+    border-color: var(--color-secondary);
+    color: var(--color-secondary);
+}
+
+.fc-rating-btn.known {
     background: var(--color-primary);
     color: var(--color-on-primary, #ffffff);
     border-color: var(--color-primary);
-    box-shadow: 0 4px 16px color-mix(in srgb, var(--color-primary) 30%, transparent);
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--color-primary) 24%, transparent);
+}
+
+/* Quiet Previous / Skip row */
+.fc-subtle-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    min-height: 24px;
+}
+
+.fc-prev-link,
+.fc-skip-link {
+    background: none;
+    border: none;
+    font-family: var(--font-headline);
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: color-mix(in srgb, var(--color-primary) 75%, transparent);
+    cursor: pointer;
+    padding: 4px 8px;
+}
+
+.fc-prev-link:disabled {
+    opacity: 0;
+    pointer-events: none;
 }
 
 .fc-controls {
@@ -91,13 +140,7 @@
     font-weight: 700;
     font-size: 0.9375rem;
     cursor: pointer;
-    transition: var(--transition-journey);
-}
-
-.fc-nav-btn:hover:not(:disabled) {
-    background: var(--color-surface-container-low);
-    border-color: var(--color-outline);
-    transform: translateY(-2px);
+    transition: transform 0.15s ease, background-color 0.2s ease;
 }
 
 .fc-nav-btn.primary {
@@ -107,30 +150,21 @@
     box-shadow: 0 4px 16px color-mix(in srgb, var(--color-primary) 25%, transparent);
 }
 
-.fc-nav-btn.primary:hover:not(:disabled) {
-    filter: brightness(1.08);
-}
-
-.fc-nav-btn:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-    transform: none;
-}
-
-/* Dots */
+/* Dots anchored cleanly near the bottom */
 .progress-dots {
     display: flex;
     justify-content: center;
     gap: 10px;
     align-items: center;
+    padding: 4px 0 2px;
 }
 
 .dot {
-    width: 10px;
-    height: 10px;
-    background: var(--color-outline-variant);
+    width: 9px;
+    height: 9px;
+    background: color-mix(in srgb, var(--color-outline-variant) 75%, transparent);
     border-radius: 50%;
-    transition: var(--transition-journey);
+    transition: transform 0.2s ease, background-color 0.2s ease;
 }
 
 .dot.active {
@@ -146,11 +180,11 @@
     background: var(--color-secondary);
 }
 
-/* Summary Card */
+/* Summary / Stage 1->2 Bridge Card */
 .fc-summary-card {
     background: var(--color-surface-container-lowest);
     border-radius: 1.5rem;
-    padding: 40px 32px;
+    padding: 40px 28px;
     box-shadow: var(--shadow-card);
     display: flex;
     flex-direction: column;
@@ -159,22 +193,44 @@
 }
 
 .fc-summary-card .trophy-icon {
-    font-size: 4rem;
+    font-size: 3.5rem;
 }
 
 .fc-summary-card h3 {
     font-family: var(--font-headline);
-    font-size: 2rem;
+    font-size: 1.85rem;
     font-weight: 800;
     color: var(--color-primary);
     margin: 0;
 }
 
 .fc-summary-stat {
-    font-size: 1.125rem;
+    font-size: 1.05rem;
     color: var(--color-on-surface-variant);
+    margin: 0;
 }
 
 .fc-summary-actions {
-    margin-top: 12px;
+    margin-top: 8px;
+}
+
+/* Touch-safe hover states (iOS Safari guardrail) */
+@media (hover: hover) and (pointer: fine) {
+    .fc-rating-btn.learning:hover {
+        background: color-mix(in srgb, var(--color-primary) 7%, var(--color-surface-container-lowest));
+    }
+
+    .fc-rating-btn.known:hover,
+    .fc-nav-btn.primary:hover {
+        filter: brightness(0.92);
+    }
+
+    .fc-nav-btn:hover:not(:disabled) {
+        background: var(--color-surface-container-low);
+    }
+}
+
+.fc-rating-btn:active,
+.fc-nav-btn:active:not(:disabled) {
+    transform: scale(0.97);
 }

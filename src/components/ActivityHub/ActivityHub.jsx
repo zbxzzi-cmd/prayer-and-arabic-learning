@@ -5,32 +5,20 @@ import PrayerModeService, { PRAYER_MODES } from '../../services/PrayerModeServic
 
 const ACTIVITIES = [
     {
-        id: 'learn',
-        title: 'Pronunciation & Learning',
+        id: 'pronunciation',
+        title: 'Pronunciation Lab',
         description: 'Listen to the teacher recording, follow along, and record your own recitation for AI feedback.',
         icon: '🎧',
         featured: true,
     },
     {
-        id: 'flashcards',
-        title: 'Flashcards',
-        description: 'Test your memory of Arabic phrases and their meanings.',
+        id: 'meanings',
+        title: 'Meanings & Match',
+        description: 'Flip cards with audio and transliteration, then check your recall with a quick Tap-to-Match round.',
         icon: '📖',
     },
     {
-        id: 'match_game',
-        title: 'Match Translation',
-        description: 'Connect Arabic words to their English translations.',
-        icon: '🎯',
-    },
-    {
-        id: 'visual_match',
-        title: 'Visual Match',
-        description: 'Match illustrated scenes to the corresponding Quranic verses.',
-        icon: '🎨',
-    },
-    {
-        id: 'guided_repetition',
+        id: 'guided_memorization',
         title: 'Guided Memorization',
         description: 'Use the 1-2-1+2 method to deeply encode each phrase in memory.',
         icon: '🧠',
