@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { AudioManager } from '../../services/AudioManager';
 import VoiceTransformationService, {
     VOICE_TYPES,
@@ -6,64 +6,60 @@ import VoiceTransformationService, {
 } from '../../services/VoiceTransformationService';
 import phrasesData from '../../data/phrases.json';
 import { getPhraseWords } from '../../utils/phraseBreakdown';
+import { buildSectionLinks } from '../../utils/guidedLinks';
 import { startWavRecordingSession } from '../../utils/wavRecorder';
 import './TeacherDashboard.css';
 
-const getLinkedClipsForSection = (section) => {
-    const phrases = section?.phrases || [];
-    const clips = [];
-    for (let i = 1; i < phrases.length; i++) {
-        clips.push({
-            id: `${section.id}_link_${i}_${i + 1}`,
-            badge: `Link ${i} → ${i + 1}`,
-            arabic: `${phrases[i - 1].arabic}   ←   ${phrases[i].arabic}`,
-            transliteration: `${phrases[i - 1].transliteration} → ${phrases[i].transliteration}`,
-            sectionTitle: section.title,
-        });
+const buildPhraseLookup = () => {
+    const map = {};
+    for (const section of phrasesData.sections) {
+        for (const phrase of section.phrases) {
+            map[phrase.id] = { ...phrase, sectionTitle: section.title, sectionId: section.id };
+        }
     }
-    if (phrases.length > 3) {
-        clips.push({
-            id: `${section.id}_milestone_1_3`,
-            badge: 'Milestone 1–3',
-            arabic: phrases.slice(0, 3).map(p => p.arabic).join('  '),
-            transliteration: phrases.slice(0, 3).map(p => p.transliteration).join(' → '),
-            sectionTitle: section.title,
-        });
-    }
-    if (phrases.length >= 3) {
-        clips.push({
-            id: `${section.id}_full`,
-            badge: 'Final Full Run',
-            arabic: `${section.title} (Full)`,
-            transliteration: `Continuous recitation of all ${phrases.length} phrases`,
-            sectionTitle: section.title,
-        });
-    }
-    return clips;
+    return map;
+};
+
+const PHRASE_LOOKUP = buildPhraseLookup();
+
+const formatModeBadges = (phrase) => {
+    const badges = [];
+    if (phrase.mode === 'simple') badges.push({ label: 'Simple', cls: 'is-simple' });
+    else if (phrase.mode === 'full') badges.push({ label: 'Full', cls: 'is-full' });
+    if (phrase.category === 'mustahab') badges.push({ label: 'Mustahab', cls: 'is-mustahab' });
+    else if (phrase.category === 'wajib') badges.push({ label: 'Wajib', cls: 'is-wajib' });
+    return badges;
 };
 
 const TeacherDashboard = ({ onBack }) => {
     const [selectedSection, setSelectedSection] = useState('all');
-    const [recordingsStatus, setRecordingsStatus] = useState({});
-    const [recordingId, setRecordingId] = useState(null); // id currently being recorded
-    const [currentMode, setCurrentMode] = useState(null); // 'main' or 'expl'
+    const [inventory, setInventory] = useState({});
+    const [inventoryNotice, setInventoryNotice] = useState('');
+    const [isLoadingInventory, setIsLoadingInventory] = useState(true);
+    const [recordingId, setRecordingId] = useState(null);
+    const [currentMode, setCurrentMode] = useState(null); // 'main' | 'expl'
     const [teacherGender, setTeacherGender] = useState(() => VoiceTransformationService.getTeacherBaseGender());
+    const [selectedLinkTrack, setSelectedLinkTrack] = useState({}); // { [sectionId]: trackKey }
     const recorderSessionRef = useRef(null);
     const stopTimerRef = useRef(null);
     const recordingMetaRef = useRef(null);
+    const playbackAudioRef = useRef(null);
 
-    // Voice Studio State
+    // Voice Studio Modal State
     const [studioItem, setStudioItem] = useState(null);
     const [previewAudioUrl, setPreviewAudioUrl] = useState(null);
-    const [previewTargetVoice, setPreviewTargetVoice] = useState(null);
     const [isTransforming, setIsTransforming] = useState(false);
     const [customSemitones, setCustomSemitones] = useState(null);
     const [statusMessage, setStatusMessage] = useState('');
+
+    // Auto-Generate Preview Modal State
+    const [batchPreview, setBatchPreview] = useState(null);
     const [isBatchProcessing, setIsBatchProcessing] = useState(false);
+    const [batchSummary, setBatchSummary] = useState(null);
 
     useEffect(() => {
-        checkRecordings();
-    }, [teacherGender]);
+        loadInventory();
+    }, []);
 
     useEffect(() => {
         return () => {
@@ -72,51 +68,221 @@ const TeacherDashboard = ({ onBack }) => {
                 recorderSessionRef.current.abort();
                 recorderSessionRef.current = null;
             }
-            if (previewAudioUrl) {
-                URL.revokeObjectURL(previewAudioUrl);
+            if (previewAudioUrl) URL.revokeObjectURL(previewAudioUrl);
+            if (playbackAudioRef.current) {
+                playbackAudioRef.current.pause();
             }
         };
     }, [previewAudioUrl]);
 
-    const checkRecordings = async () => {
-        const status = {};
+    const loadInventory = async () => {
+        setIsLoadingInventory(true);
+        const result = await AudioManager.getDetailedInventory();
+        setInventory(result.items || {});
+        if (result.error && result.fromCache) {
+            setInventoryNotice('Showing saved audio status because the server was unreachable.');
+        } else if (result.error) {
+            setInventoryNotice('Could not reach the local audio server (port 3001). Your files are safe on disk.');
+        } else {
+            setInventoryNotice('');
+        }
+        setIsLoadingInventory(false);
+    };
+
+    const getItemInfo = (id) => {
+        const entry = inventory[id] || {};
+        const explEntry = inventory[`${id}_expl`] || {};
+        return {
+            original: Boolean(entry.original),
+            male: Boolean(entry.male),
+            female: Boolean(entry.female),
+            expl: Boolean(entry.expl || explEntry.original),
+            originalGender: entry.originalGender || null,
+            format: entry.format || null,
+            formats: entry.formats || {},
+        };
+    };
+
+    // Essential core summary (19 unique spoken phrases — excludes instructional cards & aliased duplicates)
+    const summaryStats = useMemo(() => {
+        const uniqueEssential = [];
+        let instructionalCount = 0;
+        let aliasCount = 0;
+
         for (const section of phrasesData.sections) {
             for (const phrase of section.phrases) {
-                const voices = await AudioManager.checkVoices(phrase.id);
-                status[phrase.id] = voices.original;
-                status[`${phrase.id}_male`] = voices.male;
-                status[`${phrase.id}_female`] = voices.female;
-                status[`${phrase.id}_expl`] = await AudioManager.hasExplanation(phrase.id);
-
-                if (phrase.segments) {
-                    for (const segment of phrase.segments) {
-                        const segVoices = await AudioManager.checkVoices(segment.id);
-                        status[segment.id] = segVoices.original;
-                        status[`${segment.id}_male`] = segVoices.male;
-                        status[`${segment.id}_female`] = segVoices.female;
-                        status[`${segment.id}_expl`] = await AudioManager.hasExplanation(segment.id);
-                    }
+                if (phrase.isInstructional) {
+                    instructionalCount++;
+                } else if (phrase.audioId) {
+                    aliasCount++;
+                } else {
+                    uniqueEssential.push(phrase);
                 }
-
-                const words = getPhraseWords(phrase);
-                if (words.length > 1) {
-                    for (const w of words) {
-                        const wVoices = await AudioManager.checkVoices(w.id);
-                        status[w.id] = wVoices.original;
-                        status[`${w.id}_male`] = wVoices.male;
-                        status[`${w.id}_female`] = wVoices.female;
-                    }
-                }
-            }
-            for (const clip of getLinkedClipsForSection(section)) {
-                const clipVoices = await AudioManager.checkVoices(clip.id);
-                status[clip.id] = clipVoices.original;
-                status[`${clip.id}_male`] = clipVoices.male;
-                status[`${clip.id}_female`] = clipVoices.female;
-                status[`${clip.id}_expl`] = await AudioManager.hasExplanation(clip.id);
             }
         }
-        setRecordingsStatus(status);
+
+        let recordedCount = 0;
+        let brotherCount = 0;
+        let sisterCount = 0;
+        let bothVoicesCount = 0;
+        const legacyWebmIds = [];
+
+        for (const phrase of uniqueEssential) {
+            const info = getItemInfo(phrase.id);
+            const hasAny = info.original || info.male || info.female;
+            if (hasAny) recordedCount++;
+            if (info.male) brotherCount++;
+            if (info.female) sisterCount++;
+            if (info.male && info.female) bothVoicesCount++;
+            if (info.format === 'webm') legacyWebmIds.push(phrase.id);
+        }
+
+        // Also flag any segment/word legacy WebM files
+        let totalLegacyWebmFiles = 0;
+        for (const [id, entry] of Object.entries(inventory)) {
+            if (entry?.format === 'webm') {
+                totalLegacyWebmFiles++;
+                if (!id.endsWith('_expl')) continue;
+            }
+        }
+
+        return {
+            totalEssential: uniqueEssential.length,
+            recordedCount,
+            brotherCount,
+            sisterCount,
+            bothVoicesCount,
+            instructionalCount,
+            aliasCount,
+            legacyWebmIds,
+            totalLegacyWebmFiles,
+            uniqueEssential,
+        };
+    }, [inventory]);
+
+    // Build safe missing-only Auto-Generate plan
+    const computeBatchPlan = () => {
+        const jobs = [];
+        const skippedAmbiguous = [];
+        const webmInQueue = [];
+        let skippedAliases = 0;
+        let existingProtected = 0;
+
+        for (const section of phrasesData.sections) {
+            for (const phrase of section.phrases) {
+                if (phrase.isInstructional) continue;
+                const info = getItemInfo(phrase.id);
+                const hasOwn = info.original || info.male || info.female;
+
+                // Skip un-overridden aliased duplicates
+                if (phrase.audioId && !hasOwn) {
+                    skippedAliases++;
+                    continue;
+                }
+
+                if (!info.original) continue;
+                if (info.male) existingProtected++;
+                if (info.female) existingProtected++;
+
+                // Already has both variants — nothing to generate
+                if (info.male && info.female) continue;
+
+                const sourceGender = info.originalGender;
+                if (sourceGender !== 'male' && sourceGender !== 'female') {
+                    skippedAmbiguous.push({
+                        id: phrase.id,
+                        sectionTitle: section.title,
+                        transliteration: phrase.transliteration,
+                    });
+                    continue;
+                }
+
+                const targets = [];
+                if (sourceGender === 'female' && !info.male) targets.push('male');
+                if (sourceGender === 'male' && !info.female) targets.push('female');
+                if (targets.length === 0) continue;
+
+                if (info.format === 'webm') {
+                    webmInQueue.push(phrase.id);
+                }
+
+                jobs.push({
+                    id: phrase.id,
+                    sectionTitle: section.title,
+                    transliteration: phrase.transliteration,
+                    sourceGender,
+                    targets,
+                    format: info.format,
+                });
+            }
+        }
+
+        const maleToCreate = jobs.reduce((sum, j) => sum + (j.targets.includes('male') ? 1 : 0), 0);
+        const femaleToCreate = jobs.reduce((sum, j) => sum + (j.targets.includes('female') ? 1 : 0), 0);
+
+        return {
+            jobs,
+            maleToCreate,
+            femaleToCreate,
+            totalToCreate: maleToCreate + femaleToCreate,
+            skippedAmbiguous,
+            webmInQueue,
+            skippedAliases,
+            existingProtected,
+        };
+    };
+
+    const handleOpenBatchPreview = () => {
+        setBatchSummary(null);
+        setBatchPreview(computeBatchPlan());
+    };
+
+    const handleExecuteBatch = async () => {
+        if (!batchPreview || batchPreview.jobs.length === 0) {
+            setBatchPreview(null);
+            return;
+        }
+        setIsBatchProcessing(true);
+        const plan = batchPreview;
+        setBatchPreview(null);
+
+        let created = 0;
+        const failed = [];
+
+        for (const job of plan.jobs) {
+            try {
+                const origBlob = await AudioManager.getRecording(job.id, null, { disableAlias: true });
+                if (!origBlob) {
+                    failed.push({ id: job.id, reason: 'Original recording could not be loaded' });
+                    continue;
+                }
+
+                for (const targetKey of job.targets) {
+                    try {
+                        const targetVoice = targetKey === 'male' ? VOICE_TYPES.BROTHER : VOICE_TYPES.SISTER;
+                        const result = await VoiceTransformationService.transformVoice(origBlob, {
+                            targetVoice,
+                            sourceGender: job.sourceGender,
+                        });
+                        const ok = await AudioManager.saveRecording(job.id, result.blob, targetKey);
+                        if (result.url) URL.revokeObjectURL(result.url);
+                        if (ok) created++;
+                        else failed.push({ id: `${job.id} (${targetKey})`, reason: 'Server rejected upload' });
+                    } catch (err) {
+                        failed.push({
+                            id: `${job.id} (${targetKey})`,
+                            reason: err?.message || 'Could not decode or transform audio',
+                        });
+                    }
+                }
+            } catch (err) {
+                failed.push({ id: job.id, reason: err?.message || 'Unexpected error' });
+            }
+        }
+
+        await loadInventory();
+        setIsBatchProcessing(false);
+        setBatchSummary({ created, failed });
     };
 
     const handleGenderChange = (gender) => {
@@ -162,10 +328,8 @@ const TeacherDashboard = ({ onBack }) => {
             try {
                 const audioBlob = await session.stop();
                 if (meta.mode === 'main') {
-                    // Save original uncompressed PCM WAV recording
-                    await AudioManager.saveRecording(meta.id, audioBlob);
-                    // Also auto-save as the teacher's natural voice variant
                     const naturalVoice = teacherGender === TEACHER_BASE_GENDERS.MALE ? 'male' : 'female';
+                    await AudioManager.saveRecording(meta.id, audioBlob, null, { originalGender: naturalVoice });
                     await AudioManager.saveRecording(meta.id, audioBlob, naturalVoice);
                 } else {
                     await AudioManager.saveExplanation(meta.id, audioBlob);
@@ -176,44 +340,51 @@ const TeacherDashboard = ({ onBack }) => {
                 setRecordingId(null);
                 setCurrentMode(null);
                 recordingMetaRef.current = null;
-                checkRecordings();
+                await loadInventory();
             }
         }, 250);
     };
 
-    const handleListen = async (id, mode = 'main', defaultAudio = null, voice = null) => {
+    const handleListen = async (id, mode = 'main', voice = null, { allowAlias = false } = {}) => {
         try {
-            let blob = null;
-            if (mode === 'main') {
-                blob = await AudioManager.getRecording(id, voice);
-            } else {
-                blob = await AudioManager.getExplanation(id);
+            const blob = mode === 'main'
+                ? await AudioManager.getRecording(id, voice, { disableAlias: !allowAlias })
+                : await AudioManager.getExplanation(id);
+
+            if (!blob) {
+                alert("No recording found yet for this clip.");
+                return;
             }
 
-            if (blob) {
-                const url = URL.createObjectURL(blob);
-                const audio = new Audio(url);
-                audio.play();
-                audio.onended = () => URL.revokeObjectURL(url);
-            } else {
-                if (mode === 'main' && defaultAudio) {
-                    new Audio(defaultAudio).play();
-                } else {
-                    alert("No recording found for this voice.");
-                }
+            const el = playbackAudioRef.current;
+            if (!el) return;
+            if (el.dataset.objUrl) {
+                URL.revokeObjectURL(el.dataset.objUrl);
             }
+            const url = URL.createObjectURL(blob);
+            el.dataset.objUrl = url;
+            el.src = url;
+            el.onended = () => {
+                if (el.dataset.objUrl === url) {
+                    URL.revokeObjectURL(url);
+                    delete el.dataset.objUrl;
+                }
+            };
+            await el.play();
         } catch (err) {
             console.error("Playback error:", err);
         }
     };
 
-    const handleDelete = async (id, mode = 'main', voice = null) => {
-        const label = voice ? `${voice} voice` : mode;
-        if (confirm(`Delete this ${label} recording?`)) {
-            if (mode === 'main') await AudioManager.deleteRecording(id, voice);
-            else await AudioManager.deleteExplanation(id);
-            checkRecordings();
-        }
+    const handleDelete = async (id, mode = 'main', voice = null, isCustomOverride = false) => {
+        const label = voice ? `${voice === 'male' ? 'Brother' : 'Sister'} voice` : mode === 'expl' ? 'explanation' : 'recording';
+        const extra = isCustomOverride && mode === 'main' && !voice
+            ? ' Deleting your custom override will cleanly revert students back to the shared clip.'
+            : '';
+        if (!confirm(`Delete this ${label}?${extra}`)) return;
+        if (mode === 'main') await AudioManager.deleteRecording(id, voice);
+        else await AudioManager.deleteExplanation(id);
+        await loadInventory();
     };
 
     // ── Voice Studio Actions ─────────────────────────────────────────
@@ -221,55 +392,49 @@ const TeacherDashboard = ({ onBack }) => {
     const openVoiceStudio = (item) => {
         setStudioItem(item);
         setPreviewAudioUrl(null);
-        setPreviewTargetVoice(null);
         setCustomSemitones(null);
         setStatusMessage('');
     };
 
     const closeVoiceStudio = () => {
-        if (previewAudioUrl) {
-            URL.revokeObjectURL(previewAudioUrl);
-        }
+        if (previewAudioUrl) URL.revokeObjectURL(previewAudioUrl);
         setStudioItem(null);
         setPreviewAudioUrl(null);
-        setPreviewTargetVoice(null);
+    };
+
+    const getStudioSourceGender = (itemId) => {
+        const info = getItemInfo(itemId);
+        return info.originalGender || teacherGender;
     };
 
     const handlePreviewVoice = async (targetVoice, semitonesOverride = null) => {
         if (!studioItem) return;
         setIsTransforming(true);
-        setStatusMessage(`Transforming voice to ${targetVoice === VOICE_TYPES.BROTHER ? 'Brother (Male)' : 'Sister (Female)'}...`);
+        setStatusMessage(`Preparing ${targetVoice === VOICE_TYPES.BROTHER ? 'Brother' : 'Sister'} voice preview...`);
 
         try {
-            // Get original audio
-            const origBlob = await AudioManager.getRecording(studioItem.id);
+            const origBlob = await AudioManager.getRecording(studioItem.id, null, { disableAlias: true });
             if (!origBlob) {
                 alert("Please record the original audio first before converting voice.");
-                setIsTransforming(false);
                 return;
             }
-
             const result = await VoiceTransformationService.transformVoice(origBlob, {
                 targetVoice,
-                sourceGender: teacherGender,
-                customSemitones: semitonesOverride !== null ? semitonesOverride : undefined
+                sourceGender: getStudioSourceGender(studioItem.id),
+                customSemitones: semitonesOverride !== null ? semitonesOverride : undefined,
             });
-
-            if (previewAudioUrl) {
-                URL.revokeObjectURL(previewAudioUrl);
-            }
-
+            if (previewAudioUrl) URL.revokeObjectURL(previewAudioUrl);
             setPreviewAudioUrl(result.url);
-            setPreviewTargetVoice(targetVoice);
 
-            const audio = new Audio(result.url);
-            audio.play();
-
-            setStatusMessage(`Playing ${targetVoice === VOICE_TYPES.BROTHER ? "Brother's" : "Sister's"} voice preview! Pronunciation and Tajweed preserved.`);
+            const el = playbackAudioRef.current;
+            if (el) {
+                el.src = result.url;
+                await el.play();
+            }
+            setStatusMessage(`Playing ${targetVoice === VOICE_TYPES.BROTHER ? "Brother's" : "Sister's"} voice preview — Tajweed & timing preserved.`);
         } catch (err) {
             console.error("Voice transformation failed:", err);
-            alert("Voice transformation failed. Please check your recording format.");
-            setStatusMessage("Transformation error.");
+            setStatusMessage("Could not transform this clip (if it's a legacy WebM file, try re-recording in WAV).");
         } finally {
             setIsTransforming(false);
         }
@@ -278,34 +443,31 @@ const TeacherDashboard = ({ onBack }) => {
     const handleSaveTransformedVoice = async (targetVoice, semitonesOverride = null) => {
         if (!studioItem) return;
         setIsTransforming(true);
-        setStatusMessage(`Generating and saving ${targetVoice} voice to server...`);
+        setStatusMessage(`Saving ${targetVoice === VOICE_TYPES.BROTHER ? 'Brother' : 'Sister'} voice...`);
 
         try {
-            const origBlob = await AudioManager.getRecording(studioItem.id);
+            const origBlob = await AudioManager.getRecording(studioItem.id, null, { disableAlias: true });
             if (!origBlob) {
                 alert("Original recording not found.");
-                setIsTransforming(false);
                 return;
             }
-
             const result = await VoiceTransformationService.transformVoice(origBlob, {
                 targetVoice,
-                sourceGender: teacherGender,
-                customSemitones: semitonesOverride !== null ? semitonesOverride : undefined
+                sourceGender: getStudioSourceGender(studioItem.id),
+                customSemitones: semitonesOverride !== null ? semitonesOverride : undefined,
             });
-
             const voiceKey = targetVoice === VOICE_TYPES.BROTHER ? 'male' : 'female';
             const ok = await AudioManager.saveRecording(studioItem.id, result.blob, voiceKey);
-
+            if (result.url) URL.revokeObjectURL(result.url);
             if (ok) {
-                setStatusMessage(`✅ Saved ${targetVoice === VOICE_TYPES.BROTHER ? "Brother's" : "Sister's"} voice successfully!`);
-                await checkRecordings();
+                setStatusMessage(`Saved ${targetVoice === VOICE_TYPES.BROTHER ? "Brother's" : "Sister's"} voice.`);
+                await loadInventory();
             } else {
-                setStatusMessage("❌ Failed to save voice to server.");
+                setStatusMessage("Failed to save voice to server.");
             }
         } catch (err) {
             console.error("Failed to save transformed voice:", err);
-            setStatusMessage("❌ Error saving voice.");
+            setStatusMessage("Could not transform this clip (try re-recording in WAV if it's a legacy WebM file).");
         } finally {
             setIsTransforming(false);
         }
@@ -314,485 +476,865 @@ const TeacherDashboard = ({ onBack }) => {
     const handleGenerateBothVoices = async (item) => {
         const targetItem = item || studioItem;
         if (!targetItem) return;
-
         setIsTransforming(true);
         setStatusMessage("Generating Brother and Sister voice variants...");
 
         try {
-            const origBlob = await AudioManager.getRecording(targetItem.id);
+            const origBlob = await AudioManager.getRecording(targetItem.id, null, { disableAlias: true });
             if (!origBlob) {
                 alert("Please record the original audio first.");
-                setIsTransforming(false);
                 return;
             }
-
-            // 1. Brother voice
+            const srcGender = getStudioSourceGender(targetItem.id);
             const brotherResult = await VoiceTransformationService.transformVoice(origBlob, {
                 targetVoice: VOICE_TYPES.BROTHER,
-                sourceGender: teacherGender
+                sourceGender: srcGender,
             });
             await AudioManager.saveRecording(targetItem.id, brotherResult.blob, 'male');
+            if (brotherResult.url) URL.revokeObjectURL(brotherResult.url);
 
-            // 2. Sister voice
             const sisterResult = await VoiceTransformationService.transformVoice(origBlob, {
                 targetVoice: VOICE_TYPES.SISTER,
-                sourceGender: teacherGender
+                sourceGender: srcGender,
             });
             await AudioManager.saveRecording(targetItem.id, sisterResult.blob, 'female');
+            if (sisterResult.url) URL.revokeObjectURL(sisterResult.url);
 
-            setStatusMessage("✅ Both Brother and Sister voice variants saved successfully!");
-            await checkRecordings();
+            setStatusMessage("Both Brother and Sister voice variants saved.");
+            await loadInventory();
         } catch (err) {
             console.error("Failed to generate both voices:", err);
-            setStatusMessage("❌ Error generating voices.");
+            setStatusMessage("Error generating voices — check if the original clip is a valid WAV recording.");
         } finally {
             setIsTransforming(false);
         }
     };
 
-    // Auto-generate all missing voices for all recorded phrases
-    const handleBatchGenerateAll = async () => {
-        if (!confirm("Generate missing Brother and Sister voices for all recorded verses now?")) return;
-
-        setIsBatchProcessing(true);
-        let count = 0;
-
-        for (const section of phrasesData.sections) {
-            for (const phrase of section.phrases) {
-                if (recordingsStatus[phrase.id]) {
-                    if (!recordingsStatus[`${phrase.id}_male`] || !recordingsStatus[`${phrase.id}_female`]) {
-                        await handleGenerateBothVoices(phrase);
-                        count++;
-                    }
-                }
-            }
-        }
-
-        setIsBatchProcessing(false);
-        alert(`Finished! Auto-generated voice variants for ${count} recorded items.`);
-    };
-
-    const flattenPhrases = () => {
-        if (selectedSection === 'all') {
-            return phrasesData.sections.flatMap(s => s.phrases.map(p => ({ ...p, sectionTitle: s.title })));
-        }
-        const section = phrasesData.sections.find(s => s.id === selectedSection);
-        return section ? section.phrases.map(p => ({ ...p, sectionTitle: section.title })) : [];
-    };
-
-    // Render controls for an item (phrase or segment)
-    const renderControls = (item, isSegment = false) => {
+    const renderPrimaryControls = (item, { compact = false, isCustomOverride = false } = {}) => {
         const isRecordingThis = recordingId === item.id;
         const isMainRec = isRecordingThis && currentMode === 'main';
-        const isExplRec = isRecordingThis && currentMode === 'expl';
-
-        const hasOriginal = !!recordingsStatus[item.id];
-        const hasMale = !!recordingsStatus[`${item.id}_male`];
-        const hasFemale = !!recordingsStatus[`${item.id}_female`];
-        const hasExpl = !!recordingsStatus[`${item.id}_expl`];
+        const info = getItemInfo(item.id);
+        const hasAny = info.original || info.male || info.female;
 
         return (
-            <div className={`control-grid ${isSegment ? 'segment-grid' : ''}`}>
-                {/* Column 1: Reference Audio & Recording */}
-                <div className="control-col">
-                    <span className="col-label">Teacher Recording</span>
-                    <div className="btn-group">
+            <div className={`td-controls ${compact ? 'is-compact' : ''}`}>
+                <div className="td-ctrl-group">
+                    <div className="td-btn-row">
                         <button
-                            className="btn-listen"
-                            onClick={() => handleListen(item.id, 'main', item.audio)}
-                            title="Listen to original recording"
+                            type="button"
+                            className="td-btn td-btn-play"
+                            onClick={() => handleListen(item.id, 'main')}
+                            disabled={!hasAny}
+                            title={hasAny ? 'Play original recording' : 'Not recorded yet'}
                         >
-                            🔊 Play
+                            <span className="material-symbols-outlined">play_arrow</span>
+                            <span>Play</span>
                         </button>
 
                         {isMainRec ? (
-                            <button className="btn-record stop" onClick={handleStopRecord}>⏹ Stop</button>
+                            <button type="button" className="td-btn td-btn-stop" onClick={handleStopRecord}>
+                                <span className="material-symbols-outlined">stop</span>
+                                <span>Stop</span>
+                            </button>
                         ) : (
-                            <button className="btn-record" onClick={() => handleStartRecord(item.id, 'main')}>
-                                {hasOriginal ? '🎤 Re-record' : '🎤 Record'}
+                            <button
+                                type="button"
+                                className="td-btn td-btn-record"
+                                onClick={() => handleStartRecord(item.id, 'main')}
+                            >
+                                <span className="material-symbols-outlined">mic</span>
+                                <span>{info.original ? 'Re-record' : 'Record'}</span>
                             </button>
                         )}
 
-                        {hasOriginal && (
+                        {info.original && (
                             <button
-                                className="btn-delete"
-                                onClick={() => handleDelete(item.id, 'main')}
-                                title="Delete original"
+                                type="button"
+                                className="td-icon-btn td-icon-delete"
+                                onClick={() => handleDelete(item.id, 'main', null, isCustomOverride)}
+                                title={isCustomOverride ? 'Delete override and revert to shared clip' : 'Delete original recording'}
+                                aria-label="Delete recording"
                             >
-                                🗑️
+                                <span className="material-symbols-outlined">delete_outline</span>
                             </button>
                         )}
                     </div>
-                </div>
 
-                {/* Column 2: Voice Variants (Brother / Sister) */}
-                <div className="control-col voice-variants-col">
-                    <span className="col-label">Student Reciter Voices</span>
-                    <div className="voice-badges-row">
-                        {/* Brother Voice */}
-                        <div className={`voice-pill ${hasMale ? 'ready' : 'missing'}`}>
-                            <span className="voice-label">🧔 Brother:</span>
-                            {hasMale ? (
-                                <>
-                                    <button
-                                        className="btn-tiny-play"
-                                        onClick={() => handleListen(item.id, 'main', null, 'male')}
-                                        title="Play Brother voice"
-                                    >
-                                        🔊
-                                    </button>
-                                    <button
-                                        className="btn-tiny-del"
-                                        onClick={() => handleDelete(item.id, 'main', 'male')}
-                                        title="Delete Brother voice"
-                                    >
-                                        ×
-                                    </button>
-                                </>
-                            ) : (
-                                <span className="voice-state">Not set</span>
+                    {info.original && (
+                        <div className="td-meta-pills">
+                            {info.originalGender && (
+                                <span className="td-meta-pill">
+                                    Base: {info.originalGender === 'male' ? 'Brother' : 'Sister'}
+                                </span>
+                            )}
+                            {info.format === 'webm' && (
+                                <span
+                                    className="td-meta-pill is-warn"
+                                    title="Legacy WebM file saved as .wav — iOS Safari may struggle to play or transform it"
+                                >
+                                    Legacy WebM
+                                </span>
+                            )}
+                            {info.format === 'wav' && (
+                                <span className="td-meta-pill is-ok">PCM WAV</span>
                             )}
                         </div>
-
-                        {/* Sister Voice */}
-                        <div className={`voice-pill ${hasFemale ? 'ready' : 'missing'}`}>
-                            <span className="voice-label">🧕 Sister:</span>
-                            {hasFemale ? (
-                                <>
-                                    <button
-                                        className="btn-tiny-play"
-                                        onClick={() => handleListen(item.id, 'main', null, 'female')}
-                                        title="Play Sister voice"
-                                    >
-                                        🔊
-                                    </button>
-                                    <button
-                                        className="btn-tiny-del"
-                                        onClick={() => handleDelete(item.id, 'main', 'female')}
-                                        title="Delete Sister voice"
-                                    >
-                                        ×
-                                    </button>
-                                </>
-                            ) : (
-                                <span className="voice-state">Not set</span>
-                            )}
-                        </div>
-
-                        {/* Voice Studio Button */}
-                        {hasOriginal && (
-                            <button
-                                className="btn-voice-studio"
-                                onClick={() => openVoiceStudio(item)}
-                                title="Open Voice Studio to transform & preview"
-                            >
-                                🎛️ Voice Studio
-                            </button>
-                        )}
-                    </div>
+                    )}
                 </div>
 
-                {/* Column 3: Explanation Audio */}
-                <div className="control-col expl-col">
-                    <span className="col-label">Explanation Audio</span>
-                    <div className="btn-group">
-                        <button className="btn-listen" onClick={() => handleListen(item.id, 'expl')}>🔊 Play</button>
-
-                        {isExplRec ? (
-                            <button className="btn-record stop" onClick={handleStopRecord}>⏹</button>
+                <div className="td-voices-row">
+                    <div className={`td-voice-pill ${info.male ? 'is-ready' : 'is-missing'}`}>
+                        <span>Brother</span>
+                        {info.male ? (
+                            <>
+                                <button
+                                    type="button"
+                                    className="td-tiny-btn"
+                                    onClick={() => handleListen(item.id, 'main', 'male')}
+                                    aria-label="Play Brother voice"
+                                    title="Play Brother voice"
+                                >
+                                    <span className="material-symbols-outlined">volume_up</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    className="td-tiny-btn is-del"
+                                    onClick={() => handleDelete(item.id, 'main', 'male')}
+                                    aria-label="Delete Brother voice"
+                                    title="Delete Brother voice"
+                                >
+                                    <span className="material-symbols-outlined">close</span>
+                                </button>
+                            </>
                         ) : (
-                            <button className="btn-record alt" onClick={() => handleStartRecord(item.id, 'expl')}>
-                                {hasExpl ? '🎤 Update' : '🎤 Explain'}
-                            </button>
-                        )}
-
-                        {hasExpl && (
-                            <button className="btn-delete" onClick={() => handleDelete(item.id, 'expl')}>🗑️</button>
+                            <span className="td-voice-missing">Missing</span>
                         )}
                     </div>
+
+                    <div className={`td-voice-pill ${info.female ? 'is-ready' : 'is-missing'}`}>
+                        <span>Sister</span>
+                        {info.female ? (
+                            <>
+                                <button
+                                    type="button"
+                                    className="td-tiny-btn"
+                                    onClick={() => handleListen(item.id, 'main', 'female')}
+                                    aria-label="Play Sister voice"
+                                    title="Play Sister voice"
+                                >
+                                    <span className="material-symbols-outlined">volume_up</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    className="td-tiny-btn is-del"
+                                    onClick={() => handleDelete(item.id, 'main', 'female')}
+                                    aria-label="Delete Sister voice"
+                                    title="Delete Sister voice"
+                                >
+                                    <span className="material-symbols-outlined">close</span>
+                                </button>
+                            </>
+                        ) : (
+                            <span className="td-voice-missing">Missing</span>
+                        )}
+                    </div>
+
+                    {info.original && (
+                        <button
+                            type="button"
+                            className="td-btn td-btn-studio"
+                            onClick={() => openVoiceStudio(item)}
+                        >
+                            <span className="material-symbols-outlined">tune</span>
+                            <span>Voice Studio</span>
+                        </button>
+                    )}
                 </div>
             </div>
         );
     };
 
-    return (
-        <div className="teacher-dashboard container">
-            <header className="teacher-header">
-                <button className="back-btn" onClick={onBack}>← Back to Dashboard</button>
-                <h2>Teacher Audio & Voice Manager</h2>
-                <p>
-                    Record your recitation once with your exact Tajweed and timing. The voice converter creates
-                    distinct <strong>Brother</strong> and <strong>Sister</strong> voices with zero loss of pronunciation.
-                </p>
+    const renderExplanationControl = (item) => {
+        const isExplRec = recordingId === item.id && currentMode === 'expl';
+        const info = getItemInfo(item.id);
 
-                {/* Teacher Base Identity Selector */}
-                <div className="teacher-gender-card">
-                    <span className="gender-card-label">I am recording recitation as:</span>
-                    <div className="gender-btn-group">
+        return (
+            <div className="td-expl-row">
+                <div className="td-expl-info">
+                    <span className="td-expl-label">
+                        {info.expl ? 'Recorded explanation tip' : 'No explanation tip recorded'}
+                    </span>
+                    {info.expl && getItemInfo(`${item.id}_expl`).format === 'webm' && (
+                        <span className="td-meta-pill is-warn">Legacy WebM</span>
+                    )}
+                </div>
+                <div className="td-btn-row">
+                    <button
+                        type="button"
+                        className="td-btn td-btn-play"
+                        onClick={() => handleListen(item.id, 'expl')}
+                        disabled={!info.expl}
+                    >
+                        <span className="material-symbols-outlined">play_arrow</span>
+                        <span>Play</span>
+                    </button>
+                    {isExplRec ? (
+                        <button type="button" className="td-btn td-btn-stop" onClick={handleStopRecord}>
+                            <span className="material-symbols-outlined">stop</span>
+                            <span>Stop</span>
+                        </button>
+                    ) : (
                         <button
                             type="button"
-                            className={`gender-btn ${teacherGender === TEACHER_BASE_GENDERS.MALE ? 'active' : ''}`}
-                            onClick={() => handleGenderChange(TEACHER_BASE_GENDERS.MALE)}
+                            className="td-btn td-btn-secondary"
+                            onClick={() => handleStartRecord(item.id, 'expl')}
                         >
-                            🧔 Brother (Male Teacher)
+                            <span className="material-symbols-outlined">mic</span>
+                            <span>{info.expl ? 'Update' : 'Record tip'}</span>
                         </button>
+                    )}
+                    {info.expl && (
                         <button
                             type="button"
-                            className={`gender-btn ${teacherGender === TEACHER_BASE_GENDERS.FEMALE ? 'active' : ''}`}
-                            onClick={() => handleGenderChange(TEACHER_BASE_GENDERS.FEMALE)}
+                            className="td-icon-btn td-icon-delete"
+                            onClick={() => handleDelete(item.id, 'expl')}
+                            aria-label="Delete explanation"
                         >
-                            🧕 Sister (Female Teacher)
+                            <span className="material-symbols-outlined">delete_outline</span>
                         </button>
-                    </div>
-                    <p className="gender-hint">
-                        {teacherGender === TEACHER_BASE_GENDERS.MALE
-                            ? "Male base selected: Sister's voice will be transformed (+5 semitones + feminine head formants)."
-                            : "Female base selected: Brother's voice will be transformed (-5 semitones + masculine chest resonance)."}
+                    )}
+                </div>
+            </div>
+        );
+    };
+
+    const visibleSections = selectedSection === 'all'
+        ? phrasesData.sections
+        : phrasesData.sections.filter((s) => s.id === selectedSection);
+
+    const progressPct = summaryStats.totalEssential > 0
+        ? Math.round((summaryStats.recordedCount / summaryStats.totalEssential) * 100)
+        : 0;
+
+    return (
+        <div className="td-page">
+            {/* Shared inline DOM audio element for iOS Safari reliability */}
+            <audio ref={playbackAudioRef} playsInline preload="auto" style={{ display: 'none' }} />
+
+            <header className="td-header">
+                <button type="button" className="td-back-btn" onClick={onBack}>
+                    <span className="material-symbols-outlined">arrow_back</span>
+                    <span>Back</span>
+                </button>
+                <div className="td-heading-block">
+                    <h1>Teacher Audio &amp; Voice Manager</h1>
+                    <p>
+                        Record each essential phrase once. Optional breakdowns, explanations, and linked clips stay tucked away below.
                     </p>
                 </div>
             </header>
 
-            <div className="filter-container">
-                <label>Select Section:</label>
-                <select value={selectedSection} onChange={(e) => setSelectedSection(e.target.value)} className="section-filter">
-                    <option value="all">All Sections</option>
-                    {phrasesData.sections.map(s => <option key={s.id} value={s.id}>{s.title}</option>)}
-                </select>
+            {/* Calm Essential Progress Summary */}
+            <section className="td-summary-card" aria-label="Recording progress summary">
+                <div className="td-summary-top">
+                    <div>
+                        <span className="td-eyebrow">Essential Core Recordings</span>
+                        <h2 className="td-summary-title">
+                            {isLoadingInventory ? 'Loading recordings…' : `${summaryStats.recordedCount} of ${summaryStats.totalEssential} Essential Clips Recorded`}
+                        </h2>
+                    </div>
+                    <span className="td-summary-pct">{progressPct}%</span>
+                </div>
+
+                <div className="td-progress-track" role="progressbar" aria-valuenow={progressPct} aria-valuemin={0} aria-valuemax={100}>
+                    <div className="td-progress-fill" style={{ width: `${progressPct}%` }} />
+                </div>
+
+                <div className="td-summary-chips">
+                    <span className="td-stat-chip">
+                        <strong>{summaryStats.brotherCount}/{summaryStats.totalEssential}</strong> Brother ready
+                    </span>
+                    <span className="td-stat-chip">
+                        <strong>{summaryStats.sisterCount}/{summaryStats.totalEssential}</strong> Sister ready
+                    </span>
+                    <span className="td-stat-chip is-muted">
+                        {summaryStats.aliasCount} duplicates auto-reuse shared audio
+                    </span>
+                </div>
+
+                {inventoryNotice && (
+                    <div className="td-legacy-banner" role="alert">
+                        <span className="material-symbols-outlined">cloud_off</span>
+                        <div style={{ flex: 1 }}>
+                            <strong>{inventoryNotice}</strong>
+                            <p>Tap Refresh once the server is running to reload live recordings.</p>
+                        </div>
+                        <button type="button" className="td-btn td-btn-secondary" onClick={loadInventory}>
+                            Refresh
+                        </button>
+                    </div>
+                )}
+
+                {summaryStats.legacyWebmIds.length > 0 && (
+                    <div className="td-legacy-banner" role="note">
+                        <span className="material-symbols-outlined">warning</span>
+                        <div>
+                            <strong>{summaryStats.legacyWebmIds.length} essential clip{summaryStats.legacyWebmIds.length === 1 ? '' : 's'} use legacy WebM format</strong>
+                            <p>
+                                Older recordings ({summaryStats.legacyWebmIds.join(', ')}) are WebM containers saved as <code>.wav</code>. iOS Safari may struggle with them — re-recording saves clean PCM WAV.
+                            </p>
+                        </div>
+                    </div>
+                )}
+            </section>
+
+            {/* Teacher Base Voice Identity */}
+            <section className="td-identity-card">
+                <span className="td-eyebrow">I am recording new clips as</span>
+                <div className="td-segmented" role="radiogroup" aria-label="Teacher recording voice">
+                    <button
+                        type="button"
+                        role="radio"
+                        aria-checked={teacherGender === TEACHER_BASE_GENDERS.MALE}
+                        className={`td-seg-btn ${teacherGender === TEACHER_BASE_GENDERS.MALE ? 'active' : ''}`}
+                        onClick={() => handleGenderChange(TEACHER_BASE_GENDERS.MALE)}
+                    >
+                        Brother (Male)
+                    </button>
+                    <button
+                        type="button"
+                        role="radio"
+                        aria-checked={teacherGender === TEACHER_BASE_GENDERS.FEMALE}
+                        className={`td-seg-btn ${teacherGender === TEACHER_BASE_GENDERS.FEMALE ? 'active' : ''}`}
+                        onClick={() => handleGenderChange(TEACHER_BASE_GENDERS.FEMALE)}
+                    >
+                        Sister (Female)
+                    </button>
+                </div>
+                <p className="td-identity-hint">
+                    Saved automatically with each new recording so Brother &amp; Sister variants never get mixed up.
+                </p>
+            </section>
+
+            {/* Section Filter & Safe Auto-Generate */}
+            <div className="td-toolbar">
+                <label className="td-filter-field">
+                    <span>Section</span>
+                    <select
+                        value={selectedSection}
+                        onChange={(e) => setSelectedSection(e.target.value)}
+                        className="td-select"
+                    >
+                        <option value="all">All Sections (6)</option>
+                        {phrasesData.sections.map((s) => (
+                            <option key={s.id} value={s.id}>{s.title}</option>
+                        ))}
+                    </select>
+                </label>
 
                 <button
-                    className="btn-batch-generate"
-                    onClick={handleBatchGenerateAll}
-                    disabled={isBatchProcessing}
+                    type="button"
+                    className="td-btn td-btn-primary td-batch-btn"
+                    onClick={handleOpenBatchPreview}
+                    disabled={isBatchProcessing || isLoadingInventory}
                 >
-                    {isBatchProcessing ? '⏳ Generating...' : '⚡ Auto-Generate All Missing Voices'}
+                    <span className="material-symbols-outlined">auto_awesome</span>
+                    <span>{isBatchProcessing ? 'Generating…' : 'Auto-Generate Missing Voices'}</span>
                 </button>
             </div>
 
-            <div className="recordings-list">
-                {flattenPhrases().map(phrase => (
-                    <div key={phrase.id} className="recording-card">
-                        <div className="card-header">
-                            <span className="section-tag">{phrase.sectionTitle}</span>
-                            <h3 className="arabic-text-small">{phrase.arabic}</h3>
-                            <p className="transliteration">{phrase.transliteration}</p>
-                        </div>
-
-                        {renderControls(phrase)}
-
-                        {phrase.segments && (
-                            <div className="segments-section">
-                                <h4>Grouped Phrases</h4>
-                                {phrase.segments.map(seg => (
-                                    <div key={seg.id} className="segment-row">
-                                        <span className="arabic-seg">{seg.arabic}</span>
-                                        {renderControls(seg, true)}
-                                    </div>
+            {batchSummary && (
+                <div className={`td-result-banner ${batchSummary.failed.length > 0 ? 'has-issues' : 'is-ok'}`}>
+                    <div>
+                        <strong>
+                            Generated {batchSummary.created} missing voice clip{batchSummary.created === 1 ? '' : 's'}
+                            {batchSummary.failed.length > 0 ? ` · ${batchSummary.failed.length} skipped due to error` : ''}
+                        </strong>
+                        {batchSummary.failed.length > 0 && (
+                            <ul className="td-result-list">
+                                {batchSummary.failed.map((f, idx) => (
+                                    <li key={idx}><code>{f.id}</code>: {f.reason}</li>
                                 ))}
-                            </div>
+                            </ul>
                         )}
-
-                        {(() => {
-                            const words = getPhraseWords(phrase);
-                            if (words.length <= 1) return null;
-                            return (
-                                <div className="segments-section" style={{ marginTop: '12px' }}>
-                                    <h4>Word-by-Word</h4>
-                                    {words.map(w => (
-                                        <div key={w.id} className="segment-row">
-                                            <span className="arabic-seg">
-                                                {w.arabic}
-                                                {w.transliteration ? ` (${w.transliteration})` : ''}
-                                            </span>
-                                            {renderControls(w, true)}
-                                        </div>
-                                    ))}
-                                </div>
-                            );
-                        })()}
                     </div>
-                ))}
+                    <button type="button" className="td-icon-btn" onClick={() => setBatchSummary(null)} aria-label="Dismiss summary">
+                        <span className="material-symbols-outlined">close</span>
+                    </button>
+                </div>
+            )}
 
-                {(selectedSection === 'all'
-                    ? phrasesData.sections
-                    : phrasesData.sections.filter(s => s.id === selectedSection)
-                ).map(section => {
-                    const linkedClips = getLinkedClipsForSection(section);
-                    if (linkedClips.length === 0) return null;
+            {/* Sections List */}
+            <div className="td-sections-stack">
+                {visibleSections.map((section) => {
+                    const spokenPhrases = section.phrases.filter((p) => !p.isInstructional);
+                    const hiddenInstructional = section.phrases.filter((p) => p.isInstructional);
+                    const linkTracks = buildSectionLinks(section);
+                    const activeTrackKey = selectedLinkTrack[section.id] || linkTracks[0]?.key;
+                    const activeTrack = linkTracks.find((t) => t.key === activeTrackKey) || linkTracks[0];
+                    const totalLinkClips = linkTracks.reduce((sum, t) => sum + t.clips.length, 0);
+                    const recordedLinkClips = linkTracks.reduce(
+                        (sum, t) => sum + t.clips.filter((c) => {
+                            const ci = getItemInfo(c.id);
+                            return ci.original || ci.male || ci.female;
+                        }).length,
+                        0
+                    );
+
                     return (
-                        <div key={`${section.id}_linked`} className="recording-card">
-                            <div className="card-header">
-                                <span className="section-tag">{section.title} · Guided Repetition</span>
-                                <h3 className="arabic-text-small">Linked &amp; Milestone Clips</h3>
-                                <p className="transliteration">Record smooth continuous clips with zero pause between verses (optional — falls back to single phrases if empty).</p>
+                        <section key={section.id} className="td-section-block">
+                            <div className="td-section-heading">
+                                <h2>{section.title}</h2>
+                                {hiddenInstructional.length > 0 && (
+                                    <span className="td-hidden-note">
+                                        {hiddenInstructional.length} instructional card{hiddenInstructional.length === 1 ? '' : 's'} hidden
+                                    </span>
+                                )}
                             </div>
-                            <div className="segments-section">
-                                {linkedClips.map(clip => (
-                                    <div key={clip.id} className="segment-row">
-                                        <span className="arabic-seg">
-                                            <strong>{clip.badge}</strong> — {clip.transliteration}
+
+                            {spokenPhrases.map((phrase) => {
+                                const canonicalId = phrase.audioId || null;
+                                const canonicalPhrase = canonicalId ? PHRASE_LOOKUP[canonicalId] : null;
+                                const info = getItemInfo(phrase.id);
+                                const hasOwn = info.original || info.male || info.female;
+                                const isAliasRow = Boolean(canonicalId);
+                                const segments = phrase.segments || [];
+                                const words = getPhraseWords(phrase);
+                                const segRecorded = segments.filter((sg) => {
+                                    const si = getItemInfo(sg.id);
+                                    return si.original || si.male || si.female;
+                                }).length;
+                                const wordRecorded = words.filter((w) => {
+                                    const wi = getItemInfo(w.id);
+                                    return wi.original || wi.male || wi.female;
+                                }).length;
+                                const modeBadges = formatModeBadges(phrase);
+
+                                // Compact Shared-Audio Row for Un-Overridden Duplicates
+                                if (isAliasRow && !hasOwn) {
+                                    const canonicalInfo = getItemInfo(canonicalId);
+                                    const canonicalReady = canonicalInfo.original || canonicalInfo.male || canonicalInfo.female;
+                                    return (
+                                        <article key={phrase.id} className="td-card td-card-alias">
+                                            <div className="td-alias-top">
+                                                <div className="td-alias-text">
+                                                    <div className="td-badge-row">
+                                                        <span className="td-alias-pill">
+                                                            <span className="material-symbols-outlined">link</span>
+                                                            Reuses <code>{canonicalId}</code>
+                                                        </span>
+                                                        {modeBadges.map((b) => (
+                                                            <span key={b.label} className={`td-mode-pill ${b.cls}`}>{b.label}</span>
+                                                        ))}
+                                                    </div>
+                                                    <p className="td-arabic-sm" dir="rtl">{phrase.arabic}</p>
+                                                    <p className="td-translit-sm">{phrase.transliteration}</p>
+                                                </div>
+                                                <button
+                                                    type="button"
+                                                    className="td-btn td-btn-play"
+                                                    onClick={() => handleListen(phrase.id, 'main', null, { allowAlias: true })}
+                                                    disabled={!canonicalReady}
+                                                    title={canonicalPhrase ? `Plays ${canonicalPhrase.sectionTitle} (${canonicalId})` : `Plays ${canonicalId}`}
+                                                >
+                                                    <span className="material-symbols-outlined">play_arrow</span>
+                                                    <span>Play</span>
+                                                </button>
+                                            </div>
+
+                                            <details className="td-accordion td-accordion-subtle">
+                                                <summary className="td-accordion-summary">
+                                                    <span>Record a custom version instead</span>
+                                                    <span className="material-symbols-outlined td-chevron">expand_more</span>
+                                                </summary>
+                                                <div className="td-accordion-body">
+                                                    {renderPrimaryControls(phrase, { compact: true, isCustomOverride: true })}
+                                                </div>
+                                            </details>
+                                        </article>
+                                    );
+                                }
+
+                                // Regular Essential Card (or Custom-Overridden Duplicate)
+                                return (
+                                    <article key={phrase.id} className="td-card">
+                                        <div className="td-card-header">
+                                            <div className="td-badge-row">
+                                                {isAliasRow && (
+                                                    <span className="td-alias-pill is-override">
+                                                        Custom override (replaces <code>{canonicalId}</code>)
+                                                    </span>
+                                                )}
+                                                {modeBadges.map((b) => (
+                                                    <span key={b.label} className={`td-mode-pill ${b.cls}`}>{b.label}</span>
+                                                ))}
+                                                <code className="td-id-tag">{phrase.id}</code>
+                                            </div>
+                                            <h3 className="td-arabic" dir="rtl">{phrase.arabic}</h3>
+                                            <p className="td-translit">{phrase.transliteration}</p>
+                                        </div>
+
+                                        {renderPrimaryControls(phrase, { isCustomOverride: isAliasRow })}
+
+                                        {/* Collapsed Optional Extras */}
+                                        <div className="td-accordions-group">
+                                            {segments.length > 0 && (
+                                                <details className="td-accordion">
+                                                    <summary className="td-accordion-summary">
+                                                        <span className="td-acc-title">Grouped Phrases</span>
+                                                        <span className="td-acc-right">
+                                                            <span className={`td-acc-count ${segRecorded > 0 ? 'has-some' : ''}`}>
+                                                                {segRecorded}/{segments.length} recorded
+                                                            </span>
+                                                            <span className="material-symbols-outlined td-chevron">expand_more</span>
+                                                        </span>
+                                                    </summary>
+                                                    <div className="td-accordion-body">
+                                                        {segments.map((seg) => (
+                                                            <div key={seg.id} className="td-sub-row">
+                                                                <div className="td-sub-text">
+                                                                    <span className="td-arabic-sm" dir="rtl">{seg.arabic}</span>
+                                                                    <span className="td-translit-xs">{seg.transliteration}</span>
+                                                                </div>
+                                                                {renderPrimaryControls(seg, { compact: true })}
+                                                                <details className="td-accordion td-accordion-nested">
+                                                                    <summary className="td-accordion-summary">
+                                                                        <span>Explanation tip</span>
+                                                                        <span className={`td-acc-count ${getItemInfo(seg.id).expl ? 'has-some' : ''}`}>
+                                                                            {getItemInfo(seg.id).expl ? 'Recorded' : 'Optional'}
+                                                                        </span>
+                                                                    </summary>
+                                                                    <div className="td-accordion-body">
+                                                                        {renderExplanationControl(seg)}
+                                                                    </div>
+                                                                </details>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                </details>
+                                            )}
+
+                                            {words.length > 1 && (
+                                                <details className="td-accordion">
+                                                    <summary className="td-accordion-summary">
+                                                        <span className="td-acc-title">Word-by-Word</span>
+                                                        <span className="td-acc-right">
+                                                            <span className={`td-acc-count ${wordRecorded > 0 ? 'has-some' : ''}`}>
+                                                                {wordRecorded}/{words.length} recorded
+                                                            </span>
+                                                            <span className="material-symbols-outlined td-chevron">expand_more</span>
+                                                        </span>
+                                                    </summary>
+                                                    <div className="td-accordion-body">
+                                                        {words.map((w) => (
+                                                            <div key={w.id} className="td-sub-row">
+                                                                <div className="td-sub-text">
+                                                                    <span className="td-arabic-sm" dir="rtl">{w.arabic}</span>
+                                                                    {w.transliteration && (
+                                                                        <span className="td-translit-xs">{w.transliteration}</span>
+                                                                    )}
+                                                                </div>
+                                                                {renderPrimaryControls(w, { compact: true })}
+                                                                {getItemInfo(w.id).expl && (
+                                                                    <div className="td-expl-inline">
+                                                                        {renderExplanationControl(w)}
+                                                                    </div>
+                                                                )}
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                </details>
+                                            )}
+
+                                            <details className="td-accordion">
+                                                <summary className="td-accordion-summary">
+                                                    <span className="td-acc-title">Explanation Audio</span>
+                                                    <span className="td-acc-right">
+                                                        <span className={`td-acc-count ${info.expl ? 'has-some' : ''}`}>
+                                                            {info.expl ? 'Recorded' : 'Optional'}
+                                                        </span>
+                                                        <span className="material-symbols-outlined td-chevron">expand_more</span>
+                                                    </span>
+                                                </summary>
+                                                <div className="td-accordion-body">
+                                                    {renderExplanationControl(phrase)}
+                                                </div>
+                                            </details>
+                                        </div>
+                                    </article>
+                                );
+                            })}
+
+                            {/* Mode-Accurate Linked & Milestone Clips Accordion */}
+                            {linkTracks.length > 0 && activeTrack && (
+                                <details className="td-card td-card-links">
+                                    <summary className="td-links-summary">
+                                        <div>
+                                            <span className="td-eyebrow">Guided Repetition · Optional</span>
+                                            <h3>Linked &amp; Milestone Clips</h3>
+                                        </div>
+                                        <span className="td-acc-right">
+                                            <span className={`td-acc-count ${recordedLinkClips > 0 ? 'has-some' : ''}`}>
+                                                {recordedLinkClips}/{totalLinkClips} recorded
+                                            </span>
+                                            <span className="material-symbols-outlined td-chevron">expand_more</span>
                                         </span>
-                                        {renderControls(clip, true)}
+                                    </summary>
+
+                                    <div className="td-links-body">
+                                        <p className="td-links-hint">
+                                            Smooth zero-pause clips between phrases. Guided Repetition automatically chains single recordings if these are empty.
+                                        </p>
+
+                                        {linkTracks.length > 1 && (
+                                            <div className="td-track-tabs" role="tablist" aria-label={`${section.title} prayer mode tracks`}>
+                                                {linkTracks.map((track) => (
+                                                    <button
+                                                        key={track.key}
+                                                        type="button"
+                                                        role="tab"
+                                                        aria-selected={track.key === activeTrack.key}
+                                                        className={`td-track-tab ${track.key === activeTrack.key ? 'active' : ''}`}
+                                                        onClick={() => setSelectedLinkTrack((prev) => ({ ...prev, [section.id]: track.key }))}
+                                                    >
+                                                        {track.label} ({track.clips.length})
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        )}
+
+                                        {activeTrack.clips.map((clip) => (
+                                            <div key={clip.id} className="td-sub-row">
+                                                <div className="td-sub-text">
+                                                    <span className="td-link-badge">{clip.badge}</span>
+                                                    <span className="td-translit-xs">{clip.transliteration}</span>
+                                                </div>
+                                                {renderPrimaryControls(clip, { compact: true })}
+                                            </div>
+                                        ))}
                                     </div>
-                                ))}
-                            </div>
-                        </div>
+                                </details>
+                            )}
+                        </section>
                     );
                 })}
             </div>
 
-            {/* ── VOICE STUDIO MODAL ────────────────────────────────────── */}
-            {studioItem && (
-                <div className="voice-studio-modal-backdrop" onClick={closeVoiceStudio}>
-                    <div className="voice-studio-modal" onClick={e => e.stopPropagation()}>
-                        <div className="studio-modal-header">
+            {/* ── AUTO-GENERATE PREVIEW & CONFIRM MODAL ─────────────────── */}
+            {batchPreview && (
+                <div className="td-modal-backdrop" onClick={() => setBatchPreview(null)}>
+                    <div className="td-modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="td-batch-title">
+                        <div className="td-modal-header">
                             <div>
-                                <span className="studio-tag">Voice Transformation Studio</span>
-                                <h3>{studioItem.arabic}</h3>
-                                <p className="studio-translit">{studioItem.transliteration}</p>
+                                <span className="td-eyebrow">Safe Batch Preview</span>
+                                <h3 id="td-batch-title">Auto-Generate Missing Voices</h3>
                             </div>
-                            <button className="studio-close-btn" onClick={closeVoiceStudio}>✕</button>
+                            <button type="button" className="td-icon-btn" onClick={() => setBatchPreview(null)} aria-label="Close">
+                                <span className="material-symbols-outlined">close</span>
+                            </button>
                         </div>
 
-                        <div className="studio-modal-body">
-                            <div className="studio-notice-box">
-                                <span className="material-symbols-outlined notice-icon">auto_fix_high</span>
-                                <div className="notice-text">
-                                    <strong>Pronunciation Guarantee:</strong>
-                                    <p>
-                                        Your exact Tajweed, vowels (Madd), stops (Waqf), breath, and syllable timing are
-                                        preserved down to the millisecond. Only the vocal pitch and formant resonance change.
-                                    </p>
+                        <div className="td-modal-body">
+                            <div className="td-preview-stats">
+                                <div className="td-preview-stat">
+                                    <strong>{batchPreview.maleToCreate}</strong>
+                                    <span>Brother clips to create</span>
+                                </div>
+                                <div className="td-preview-stat">
+                                    <strong>{batchPreview.femaleToCreate}</strong>
+                                    <span>Sister clips to create</span>
+                                </div>
+                                <div className="td-preview-stat is-safe">
+                                    <strong>0</strong>
+                                    <span>Existing clips overwritten</span>
                                 </div>
                             </div>
 
-                            {statusMessage && (
-                                <div className="studio-status-banner">
-                                    {isTransforming && <span className="spinner">⏳</span>}
-                                    <span>{statusMessage}</span>
+                            <p className="td-modal-note">
+                                Protects all <strong>{batchPreview.existingProtected}</strong> existing voice clips and skips{' '}
+                                <strong>{batchPreview.skippedAliases}</strong> shared-audio duplicate{batchPreview.skippedAliases === 1 ? '' : 's'} with no custom override.
+                            </p>
+
+                            {batchPreview.webmInQueue.length > 0 && (
+                                <div className="td-legacy-banner">
+                                    <span className="material-symbols-outlined">warning</span>
+                                    <div>
+                                        <strong>{batchPreview.webmInQueue.length} legacy WebM clip{batchPreview.webmInQueue.length === 1 ? '' : 's'} in queue</strong>
+                                        <p>
+                                            Each clip runs safely inside its own error handler — if any legacy file fails to decode, it will be skipped and reported cleanly.
+                                        </p>
+                                    </div>
                                 </div>
                             )}
 
-                            {/* Audio Comparison & Control Cards */}
-                            <div className="voice-cards-grid">
-                                {/* 1. Original Recording */}
-                                <div className="voice-card original">
-                                    <div className="voice-card-header">
-                                        <span className="voice-avatar">🎙️</span>
-                                        <div>
-                                            <h4>Original Recitation</h4>
-                                            <span className="voice-sub">Recorded by you ({teacherGender === 'male' ? 'Brother' : 'Sister'})</span>
-                                        </div>
+                            {batchPreview.skippedAmbiguous.length > 0 && (
+                                <div className="td-ambiguous-box">
+                                    <strong>Skipped — source gender unknown ({batchPreview.skippedAmbiguous.length})</strong>
+                                    <p>Open Voice Studio or re-record these so we never guess their pitch shift:</p>
+                                    <ul>
+                                        {batchPreview.skippedAmbiguous.map((item) => (
+                                            <li key={item.id}><code>{item.id}</code> — {item.transliteration}</li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            )}
+
+                            {batchPreview.totalToCreate === 0 && (
+                                <p className="td-modal-empty">
+                                    Nothing missing to generate right now! Every recorded clip with a known base voice already has both variants.
+                                </p>
+                            )}
+                        </div>
+
+                        <div className="td-modal-footer">
+                            <button type="button" className="td-btn td-btn-secondary" onClick={() => setBatchPreview(null)}>
+                                Cancel
+                            </button>
+                            <button
+                                type="button"
+                                className="td-btn td-btn-primary"
+                                onClick={handleExecuteBatch}
+                                disabled={batchPreview.totalToCreate === 0}
+                            >
+                                Generate {batchPreview.totalToCreate} Clip{batchPreview.totalToCreate === 1 ? '' : 's'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* ── VOICE STUDIO MODAL ────────────────────────────────────── */}
+            {studioItem && (
+                <div className="td-modal-backdrop" onClick={closeVoiceStudio}>
+                    <div className="td-modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="td-studio-title">
+                        <div className="td-modal-header">
+                            <div>
+                                <span className="td-eyebrow">Voice Transformation Studio</span>
+                                <h3 id="td-studio-title" className="td-arabic-modal" dir="rtl">{studioItem.arabic}</h3>
+                                <p className="td-translit-sm">{studioItem.transliteration}</p>
+                            </div>
+                            <button type="button" className="td-icon-btn" onClick={closeVoiceStudio} aria-label="Close">
+                                <span className="material-symbols-outlined">close</span>
+                            </button>
+                        </div>
+
+                        <div className="td-modal-body">
+                            <div className="td-modal-note-box">
+                                <span className="material-symbols-outlined">verified</span>
+                                <p>
+                                    Your exact Tajweed, Madd, stops, and timing stay intact — only pitch and vocal resonance shift. Base voice:{' '}
+                                    <strong>{getStudioSourceGender(studioItem.id) === 'male' ? 'Brother (Male)' : 'Sister (Female)'}</strong>.
+                                </p>
+                            </div>
+
+                            {statusMessage && (
+                                <div className="td-status-banner">{statusMessage}</div>
+                            )}
+
+                            <div className="td-studio-cards">
+                                <div className="td-studio-card">
+                                    <div>
+                                        <h4>Original Recording</h4>
+                                        <span>{getItemInfo(studioItem.id).format === 'webm' ? 'Legacy WebM' : 'PCM WAV'}</span>
                                     </div>
-                                    <div className="voice-card-actions">
-                                        <button
-                                            className="btn-studio-action"
-                                            onClick={() => handleListen(studioItem.id, 'main')}
-                                        >
-                                            🔊 Listen to Original
-                                        </button>
-                                    </div>
+                                    <button type="button" className="td-btn td-btn-play" onClick={() => handleListen(studioItem.id, 'main')}>
+                                        <span className="material-symbols-outlined">play_arrow</span>
+                                        <span>Listen</span>
+                                    </button>
                                 </div>
 
-                                {/* 2. Brother's Voice Card */}
-                                <div className={`voice-card brother ${recordingsStatus[`${studioItem.id}_male`] ? 'is-saved' : ''}`}>
-                                    <div className="voice-card-header">
-                                        <span className="voice-avatar">🧔</span>
-                                        <div>
-                                            <h4>Brother's Voice (Male)</h4>
-                                            <span className="voice-sub">
-                                                {recordingsStatus[`${studioItem.id}_male`] ? '✅ Saved on Server' : 'Not generated yet'}
-                                            </span>
-                                        </div>
+                                <div className={`td-studio-card ${getItemInfo(studioItem.id).male ? 'is-saved' : ''}`}>
+                                    <div>
+                                        <h4>Brother&apos;s Voice</h4>
+                                        <span>{getItemInfo(studioItem.id).male ? 'Saved' : 'Not saved yet'}</span>
                                     </div>
-                                    <div className="voice-card-actions">
+                                    <div className="td-btn-row">
                                         <button
-                                            className="btn-studio-action preview"
+                                            type="button"
+                                            className="td-btn td-btn-secondary"
                                             onClick={() => handlePreviewVoice(VOICE_TYPES.BROTHER, customSemitones)}
                                             disabled={isTransforming}
                                         >
-                                            🔊 Preview Voice
+                                            Preview
                                         </button>
                                         <button
-                                            className="btn-studio-action save"
+                                            type="button"
+                                            className="td-btn td-btn-primary"
                                             onClick={() => handleSaveTransformedVoice(VOICE_TYPES.BROTHER, customSemitones)}
                                             disabled={isTransforming}
                                         >
-                                            💾 Save Brother Voice
+                                            Save
                                         </button>
                                     </div>
                                 </div>
 
-                                {/* 3. Sister's Voice Card */}
-                                <div className={`voice-card sister ${recordingsStatus[`${studioItem.id}_female`] ? 'is-saved' : ''}`}>
-                                    <div className="voice-card-header">
-                                        <span className="voice-avatar">🧕</span>
-                                        <div>
-                                            <h4>Sister's Voice (Female)</h4>
-                                            <span className="voice-sub">
-                                                {recordingsStatus[`${studioItem.id}_female`] ? '✅ Saved on Server' : 'Not generated yet'}
-                                            </span>
-                                        </div>
+                                <div className={`td-studio-card ${getItemInfo(studioItem.id).female ? 'is-saved' : ''}`}>
+                                    <div>
+                                        <h4>Sister&apos;s Voice</h4>
+                                        <span>{getItemInfo(studioItem.id).female ? 'Saved' : 'Not saved yet'}</span>
                                     </div>
-                                    <div className="voice-card-actions">
+                                    <div className="td-btn-row">
                                         <button
-                                            className="btn-studio-action preview"
+                                            type="button"
+                                            className="td-btn td-btn-secondary"
                                             onClick={() => handlePreviewVoice(VOICE_TYPES.SISTER, customSemitones)}
                                             disabled={isTransforming}
                                         >
-                                            🔊 Preview Voice
+                                            Preview
                                         </button>
                                         <button
-                                            className="btn-studio-action save"
+                                            type="button"
+                                            className="td-btn td-btn-primary"
                                             onClick={() => handleSaveTransformedVoice(VOICE_TYPES.SISTER, customSemitones)}
                                             disabled={isTransforming}
                                         >
-                                            💾 Save Sister Voice
+                                            Save
                                         </button>
                                     </div>
                                 </div>
                             </div>
 
-                            {/* One-click Action to save both */}
-                            <div className="studio-one-click-bar">
-                                <button
-                                    className="btn-generate-both"
-                                    onClick={() => handleGenerateBothVoices()}
-                                    disabled={isTransforming}
-                                >
-                                    ⚡ Generate & Save Both Voices for Students
-                                </button>
-                            </div>
+                            <button
+                                type="button"
+                                className="td-btn td-btn-primary td-btn-full"
+                                onClick={() => handleGenerateBothVoices()}
+                                disabled={isTransforming}
+                            >
+                                Save Both Brother &amp; Sister Voices
+                            </button>
 
-                            {/* Fine-Tuning Pitch Section */}
-                            <details className="studio-fine-tune-details">
-                                <summary>Fine-Tune Pitch & Formants (Optional)</summary>
-                                <div className="fine-tune-content">
-                                    <label>
-                                        Pitch Shift (Semitones): <strong>{customSemitones !== null ? `${customSemitones > 0 ? '+' : ''}${customSemitones} st` : 'Default Preset'}</strong>
+                            <details className="td-accordion">
+                                <summary className="td-accordion-summary">
+                                    <span>Fine-tune pitch (optional)</span>
+                                    <span className="material-symbols-outlined td-chevron">expand_more</span>
+                                </summary>
+                                <div className="td-accordion-body">
+                                    <label className="td-range-label">
+                                        Pitch shift:{' '}
+                                        <strong>
+                                            {customSemitones !== null
+                                                ? `${customSemitones > 0 ? '+' : ''}${customSemitones} semitones`
+                                                : 'Natural preset'}
+                                        </strong>
                                     </label>
                                     <input
                                         type="range"
                                         min="-8"
                                         max="8"
                                         step="0.5"
-                                        value={customSemitones !== null ? customSemitones : (teacherGender === 'male' ? 5 : -5)}
+                                        value={customSemitones !== null ? customSemitones : (getStudioSourceGender(studioItem.id) === 'male' ? 5 : -5)}
                                         onChange={(e) => setCustomSemitones(parseFloat(e.target.value))}
+                                        className="td-range"
                                     />
-                                    <div className="fine-tune-actions">
-                                        <button
-                                            type="button"
-                                            onClick={() => setCustomSemitones(null)}
-                                            className="btn-reset-pitch"
-                                        >
-                                            Reset to Natural Preset
-                                        </button>
-                                    </div>
+                                    <button type="button" className="td-btn td-btn-secondary" onClick={() => setCustomSemitones(null)}>
+                                        Reset preset
+                                    </button>
                                 </div>
                             </details>
                         </div>
 
-                        <div className="studio-modal-footer">
-                            <button className="btn-close-modal" onClick={closeVoiceStudio}>Done</button>
+                        <div className="td-modal-footer">
+                            <button type="button" className="td-btn td-btn-primary" onClick={closeVoiceStudio}>Done</button>
                         </div>
                     </div>
                 </div>

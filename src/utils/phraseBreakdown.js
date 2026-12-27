@@ -3,8 +3,10 @@
  * and splits transliteration strings so doubled Shaddah consonants can be highlighted.
  */
 
+const ARABIC_LETTER_REGEX = /[\u0621-\u064A\u0671]/;
+
 export function getPhraseWords(phrase) {
-  if (!phrase?.arabic) return [];
+  if (!phrase?.arabic || phrase?.isInstructional) return [];
   if (Array.isArray(phrase.words) && phrase.words.length > 0) {
     return phrase.words;
   }
@@ -15,13 +17,20 @@ export function getPhraseWords(phrase) {
     .split(/\s+/)
     .filter(Boolean);
 
-  return arabicWords.map((word, idx) => ({
-    id: `${phrase.id}_w${idx + 1}`,
-    ...(phrase?.needsWav2VecCrossCheck && /[ح]/.test(word) ? { needsWav2VecCrossCheck: true } : {}),
-    arabic: word,
-    transliteration:
-      arabicWords.length === translitTokens.length ? translitTokens[idx] : '',
-  }));
+  const items = [];
+  arabicWords.forEach((word, idx) => {
+    // Skip junk non-word tokens (e.g. "...", "(×٣)") WITHOUT shifting _w* indices on recorded phrases
+    if (!ARABIC_LETTER_REGEX.test(word)) return;
+    items.push({
+      id: `${phrase.id}_w${idx + 1}`,
+      ...(phrase?.needsWav2VecCrossCheck && /[ح]/.test(word) ? { needsWav2VecCrossCheck: true } : {}),
+      arabic: word,
+      transliteration:
+        arabicWords.length === translitTokens.length ? translitTokens[idx] : '',
+    });
+  });
+
+  return items;
 }
 
 /**

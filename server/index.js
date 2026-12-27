@@ -22,6 +22,7 @@ const CUSTOM_AUDIO_DIR = path.join(PUBLIC_DIR, 'custom_audio');
 const DEV_SAMPLES_DIR = path.join(PUBLIC_DIR, 'dev_samples');
 const DATA_DIR = path.join(__dirname, '../src/data');
 const PROGRESS_FILE = path.join(__dirname, 'progress_store.json');
+const AUDIO_META_FILE = path.join(__dirname, 'audio_meta.json');
 
 // Ensure directories exist
 if (!fs.existsSync(CUSTOM_AUDIO_DIR)) {
@@ -30,6 +31,136 @@ if (!fs.existsSync(CUSTOM_AUDIO_DIR)) {
 if (!fs.existsSync(DEV_SAMPLES_DIR)) {
     fs.mkdirSync(DEV_SAMPLES_DIR, { recursive: true });
 }
+
+function readAudioMeta() {
+    if (!fs.existsSync(AUDIO_META_FILE)) return {};
+    try {
+        const parsed = JSON.parse(fs.readFileSync(AUDIO_META_FILE, 'utf8'));
+        return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+    } catch {
+        return {};
+    }
+}
+
+function writeAudioMeta(meta) {
+    const sorted = {};
+    for (const key of Object.keys(meta || {}).sort()) {
+        const entry = meta[key];
+        if (!entry || typeof entry !== 'object') continue;
+        const cleanEntry = {};
+        if (entry.originalGender === 'male' || entry.originalGender === 'female') {
+            cleanEntry.originalGender = entry.originalGender;
+        }
+        if (Object.keys(cleanEntry).length > 0) {
+            sorted[key] = cleanEntry;
+        }
+    }
+    const nextJson = JSON.stringify(sorted, null, 2) + '\n';
+    const prevJson = fs.existsSync(AUDIO_META_FILE) ? fs.readFileSync(AUDIO_META_FILE, 'utf8') : '';
+    if (nextJson !== prevJson) {
+        fs.writeFileSync(AUDIO_META_FILE, nextJson, 'utf8');
+    }
+    return sorted;
+}
+
+function parseRecordingFilename(filename) {
+    const match = String(filename || '').match(/^rec_(.+?)(?:_(male|female|expl))?\.[^.]+$/i);
+    if (!match) return null;
+    return {
+        baseId: match[1],
+        slot: match[2] ? match[2].toLowerCase() : 'original',
+    };
+}
+
+function detectAudioFormat(filepath) {
+    try {
+        const fd = fs.openSync(filepath, 'r');
+        const buf = Buffer.alloc(12);
+        const bytesRead = fs.readSync(fd, buf, 0, 12, 0);
+        fs.closeSync(fd);
+        if (bytesRead >= 12 && buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WAVE') {
+            return 'wav';
+        }
+        if (bytesRead >= 4 && buf[0] === 0x1a && buf[1] === 0x45 && buf[2] === 0xdf && buf[3] === 0xa3) {
+            return 'webm';
+        }
+        if (bytesRead >= 8 && buf.toString('ascii', 4, 8) === 'ftyp') {
+            return 'mp4';
+        }
+        return 'other';
+    } catch {
+        return null;
+    }
+}
+
+function buildAudioInventory(persistBootstrap = false) {
+    const files = fs.existsSync(CUSTOM_AUDIO_DIR) ? fs.readdirSync(CUSTOM_AUDIO_DIR) : [];
+    const meta = readAudioMeta();
+    const items = {};
+    let metaChanged = false;
+
+    for (const file of files) {
+        const parsed = parseRecordingFilename(file);
+        if (!parsed) continue;
+        const { baseId, slot } = parsed;
+        if (!items[baseId]) {
+            items[baseId] = {
+                original: false,
+                male: false,
+                female: false,
+                expl: false,
+                originalGender: null,
+                format: null,
+                formats: {},
+            };
+        }
+        items[baseId][slot] = true;
+        const fmt = detectAudioFormat(path.join(CUSTOM_AUDIO_DIR, file));
+        if (fmt) {
+            items[baseId].formats[slot] = fmt;
+        }
+    }
+
+    for (const [baseId, info] of Object.entries(items)) {
+        // Prefer original file's format, falling back to male/female/expl
+        info.format = info.formats.original || info.formats.male || info.formats.female || info.formats.expl || null;
+
+        const savedGender = meta[baseId]?.originalGender;
+        if (savedGender === 'male' || savedGender === 'female') {
+            info.originalGender = savedGender;
+        } else if (info.female && !info.male) {
+            info.originalGender = 'female';
+            if (persistBootstrap && !baseId.endsWith('_expl')) {
+                meta[baseId] = { ...(meta[baseId] || {}), originalGender: 'female' };
+                metaChanged = true;
+            }
+        } else if (info.male && !info.female) {
+            info.originalGender = 'male';
+            if (persistBootstrap && !baseId.endsWith('_expl')) {
+                meta[baseId] = { ...(meta[baseId] || {}), originalGender: 'male' };
+                metaChanged = true;
+            }
+        }
+    }
+
+    // Remove metadata entries whose files no longer exist
+    if (persistBootstrap) {
+        for (const baseId of Object.keys(meta)) {
+            if (!items[baseId]) {
+                delete meta[baseId];
+                metaChanged = true;
+            }
+        }
+        if (metaChanged || !fs.existsSync(AUDIO_META_FILE)) {
+            writeAudioMeta(meta);
+        }
+    }
+
+    return { items, files };
+}
+
+// Bootstrap sidecar once on startup
+buildAudioInventory(true);
 
 // Multer Storage Configuration
 const storage = multer.diskStorage({
@@ -78,8 +209,23 @@ app.post('/api/save-audio', AuthController.requireSuperAdmin, upload.single('aud
     if (!req.file) {
         return res.status(400).send('No file uploaded.');
     }
-    console.log(`Saved: ${req.file.filename}`);
-    res.json({ success: true, filename: req.file.filename });
+    const parsed = parseRecordingFilename(req.file.filename);
+    const bodyGender = String(req.body?.originalGender || '').toLowerCase();
+    const normGender = bodyGender === 'male' || bodyGender === 'brother'
+        ? 'male'
+        : bodyGender === 'female' || bodyGender === 'sister'
+            ? 'female'
+            : null;
+
+    if (parsed && parsed.slot === 'original' && normGender && !parsed.baseId.endsWith('_expl')) {
+        const meta = readAudioMeta();
+        meta[parsed.baseId] = { originalGender: normGender };
+        writeAudioMeta(meta);
+    }
+
+    const format = detectAudioFormat(req.file.path);
+    console.log(`Saved: ${req.file.filename} (format=${format || 'unknown'}${normGender ? `, originalGender=${normGender}` : ''})`);
+    res.json({ success: true, filename: req.file.filename, format, originalGender: normGender });
 });
 
 // 2. Check Audio by Phrase ID (with optional voice: 'male' | 'female' | 'brother' | 'sister')
@@ -111,12 +257,17 @@ app.get('/api/check-audio/:id', (req, res) => {
             selected = origFile || maleFile || femaleFile;
         }
 
+        const meta = readAudioMeta();
+        const savedGender = meta[id]?.originalGender || (femaleFile && !maleFile ? 'female' : maleFile && !femaleFile ? 'male' : null);
+
         if (selected) {
             res.json({
                 exists: true,
                 url: `/custom_audio/${selected}`,
                 filename: selected,
                 isFallback,
+                originalGender: savedGender,
+                format: detectAudioFormat(path.join(CUSTOM_AUDIO_DIR, selected)),
                 availableVoices: {
                     original: !!origFile,
                     male: !!maleFile,
@@ -126,6 +277,8 @@ app.get('/api/check-audio/:id', (req, res) => {
         } else {
             res.json({
                 exists: false,
+                originalGender: null,
+                format: null,
                 availableVoices: {
                     original: false,
                     male: false,
@@ -136,14 +289,18 @@ app.get('/api/check-audio/:id', (req, res) => {
     });
 });
 
-// 3. List All Audio Recordings
+// 3. List All Audio Recordings (pass ?detailed=1 for batched inventory + sidecar metadata + format)
 app.get('/api/list-audio', (req, res) => {
-    fs.readdir(CUSTOM_AUDIO_DIR, (err, files) => {
-        if (err) {
-            return res.status(500).json({ error: 'Unable to scan directory' });
+    try {
+        if (req.query.detailed === '1' || req.query.detailed === 'true') {
+            const { items, files } = buildAudioInventory(true);
+            return res.json({ items, files });
         }
-        res.json(files);
-    });
+        const files = fs.readdirSync(CUSTOM_AUDIO_DIR);
+        return res.json(files);
+    } catch {
+        return res.status(500).json({ error: 'Unable to scan directory' });
+    }
 });
 
 // 4. Delete Audio Recording (Superadmin only)
@@ -154,6 +311,21 @@ app.delete('/api/delete-audio/:filename', AuthController.requireSuperAdmin, (req
     if (fs.existsSync(filepath)) {
         try {
             fs.unlinkSync(filepath);
+            const parsed = parseRecordingFilename(filename);
+            if (parsed) {
+                const { items } = buildAudioInventory(false);
+                const meta = readAudioMeta();
+                const remaining = items[parsed.baseId];
+                if (!remaining || (!remaining.original && !remaining.male && !remaining.female)) {
+                    if (meta[parsed.baseId]) {
+                        delete meta[parsed.baseId];
+                        writeAudioMeta(meta);
+                    }
+                } else if (parsed.slot === 'original' && meta[parsed.baseId]) {
+                    delete meta[parsed.baseId];
+                    writeAudioMeta(meta);
+                }
+            }
             res.json({ success: true });
         } catch (e) {
             res.status(500).json({ error: 'Failed to delete file' });

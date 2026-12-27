@@ -4,13 +4,15 @@ import ProgressService from '../../services/ProgressService';
 import PrayerModeService from '../../services/PrayerModeService';
 import { AudioManager } from '../../services/AudioManager';
 import VoiceTransformationService, { VOICE_TYPES } from '../../services/VoiceTransformationService';
+import { getGuidedStepAudioIds } from '../../utils/guidedLinks';
 import './GuidedRepetition.css';
 
 const REP_OPTIONS = [3, 5, 10];
 
-function buildPlaylist(sectionId, phrases, targetReps) {
+function buildPlaylist(section, phrases, targetReps) {
     const steps = [];
     const chainReps = Math.min(targetReps, 3);
+    const linkIds = getGuidedStepAudioIds(section, PrayerModeService.getMode());
     for (let i = 0; i < phrases.length; i++) {
         steps.push({
             type: 'single',
@@ -23,7 +25,7 @@ function buildPlaylist(sectionId, phrases, targetReps) {
         if (i > 0) {
             steps.push({
                 type: 'link',
-                audioId: `${sectionId}_link_${i}_${i + 1}`,
+                audioId: linkIds.link(i),
                 phrases: [phrases[i - 1], phrases[i]],
                 reps: targetReps,
                 label: `Link ${i} → ${i + 1}`,
@@ -33,7 +35,7 @@ function buildPlaylist(sectionId, phrases, targetReps) {
         if (i === 2 && phrases.length > 3) {
             steps.push({
                 type: 'milestone',
-                audioId: `${sectionId}_milestone_1_3`,
+                audioId: linkIds.milestone(),
                 phrases: phrases.slice(0, 3),
                 reps: chainReps,
                 label: 'Milestone: Phrases 1–3',
@@ -44,7 +46,7 @@ function buildPlaylist(sectionId, phrases, targetReps) {
     if (phrases.length >= 3) {
         steps.push({
             type: 'full',
-            audioId: `${sectionId}_full`,
+            audioId: linkIds.full(),
             phrases: [...phrases],
             reps: chainReps,
             label: 'Final Run: Full Section',
@@ -259,7 +261,7 @@ const GuidedRepetition = ({ section, onComplete }) => {
             // Preload individual phrases
             const idsToLoad = phrases.map(p => ({ id: p.id, fallback: p.audio }));
             // Also preload any continuous linked/milestone/full clips recorded in TeacherDashboard
-            const builtSteps = buildPlaylist(section?.id || 'section', phrases, targetReps);
+            const builtSteps = buildPlaylist(section, phrases, targetReps);
             builtSteps.forEach(step => {
                 if (step.type !== 'single' && step.audioId) {
                     idsToLoad.push({ id: step.audioId, fallback: null });
@@ -309,7 +311,7 @@ const GuidedRepetition = ({ section, onComplete }) => {
             setPlaylist([]);
             return;
         }
-        setPlaylist(buildPlaylist(section?.id || 'section', phrases, targetReps));
+        setPlaylist(buildPlaylist(section, phrases, targetReps));
         setCurrentStepIndex(0);
         setRepetitionCount(0);
         setIsFinished(false);

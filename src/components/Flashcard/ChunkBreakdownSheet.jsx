@@ -7,6 +7,8 @@ import {
 } from '../../utils/chunkQuizUtils';
 import './ChunkBreakdownSheet.css';
 
+const READING_TIP_KEY = 'salat-cbs-reading-tip-seen';
+
 const MINI_RETRY_MESSAGES = [
     'Close! Look again — you can catch it next time',
     "Almost! We'll circle back to this one in a moment",
@@ -30,6 +32,32 @@ const ChunkBreakdownSheet = ({ isOpen, onClose, phrase, seenWordKeys }) => {
     const audioRef = useRef(null);
     const advanceTimerRef = useRef(null);
 
+    // Show the quick Arabic reading tip ONLY the first time a learner opens Break down words
+    const [showReadingTip, setShowReadingTip] = useState(() => {
+        try {
+            return localStorage.getItem(READING_TIP_KEY) !== '1';
+        } catch {
+            return true;
+        }
+    });
+    const tipWasShownThisOpenRef = useRef(false);
+
+    const markReadingTipSeen = () => {
+        try {
+            localStorage.setItem(READING_TIP_KEY, '1');
+        } catch {
+            // Ignore storage errors
+        }
+        setShowReadingTip(false);
+    };
+
+    const handleClose = () => {
+        if (tipWasShownThisOpenRef.current) {
+            markReadingTipSeen();
+        }
+        onClose();
+    };
+
     const chunks = useMemo(() => {
         if (!phrase || !Array.isArray(phrase.chunks)) return [];
         return phrase.chunks.map((c, idx) => ({
@@ -49,6 +77,9 @@ const ChunkBreakdownSheet = ({ isOpen, onClose, phrase, seenWordKeys }) => {
             }
             return;
         }
+        if (showReadingTip) {
+            tipWasShownThisOpenRef.current = true;
+        }
         setRevealedMap({});
         setAllRevealed(false);
         setMode('explore');
@@ -64,7 +95,7 @@ const ChunkBreakdownSheet = ({ isOpen, onClose, phrase, seenWordKeys }) => {
     useEffect(() => {
         if (!isOpen) return;
         const onKeyDown = (e) => {
-            if (e.key === 'Escape') onClose();
+            if (e.key === 'Escape') handleClose();
         };
         const prevOverflow = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
@@ -125,6 +156,9 @@ const ChunkBreakdownSheet = ({ isOpen, onClose, phrase, seenWordKeys }) => {
     };
 
     const handleStartMiniDrill = () => {
+        if (tipWasShownThisOpenRef.current) {
+            markReadingTipSeen();
+        }
         // Deduplicate exact (arabic, meaning) pairs inside the verse just in case
         const seenPairs = new Set();
         const uniqueVerseChunks = [];
@@ -170,7 +204,7 @@ const ChunkBreakdownSheet = ({ isOpen, onClose, phrase, seenWordKeys }) => {
             role="dialog"
             aria-modal="true"
             aria-label="Break down words"
-            onClick={onClose}
+            onClick={handleClose}
         >
             <audio ref={audioRef} playsInline preload="none" style={{ display: 'none' }} />
 
@@ -189,7 +223,7 @@ const ChunkBreakdownSheet = ({ isOpen, onClose, phrase, seenWordKeys }) => {
                     <button
                         type="button"
                         className="cbs-close-btn"
-                        onClick={onClose}
+                        onClick={handleClose}
                         aria-label="Close word breakdown"
                     >
                         <span className="material-symbols-outlined">close</span>
@@ -268,10 +302,29 @@ const ChunkBreakdownSheet = ({ isOpen, onClose, phrase, seenWordKeys }) => {
                             })}
                         </div>
 
-                        <div className="cbs-footnote">
-                            <p>Words blend smoothly when spoken together (e.g., <strong>Bismil-lahi</strong> + <strong>ar-RaHmaan</strong> → <strong>Bismil-laher-RaHmaan</strong>).</p>
-                            <p>Arabic doesn&apos;t need a separate word for &ldquo;of&rdquo; — placing nouns side by side connects them automatically (e.g., <strong>Day</strong> + <strong>Judgment</strong> → &ldquo;Day of Judgment&rdquo;).</p>
-                        </div>
+                        {showReadingTip && (
+                            <div className="cbs-footnote" role="note">
+                                <div className="cbs-footnote-head">
+                                    <span className="cbs-footnote-title">
+                                        <span className="material-symbols-outlined">lightbulb</span>
+                                        Why pieces look slightly different from the full verse
+                                    </span>
+                                    <button
+                                        type="button"
+                                        className="cbs-footnote-dismiss"
+                                        onClick={markReadingTipSeen}
+                                    >
+                                        Got it
+                                    </button>
+                                </div>
+                                <p>
+                                    <strong>Sounds connect when spoken together:</strong> The end of one word often blends smoothly into the next, so you&apos;ll hear a slight shift compared to reading it alone (e.g., <strong>Bismil-lahi</strong> + <strong>ar-RaHmaan</strong> → <strong>Bismil-laher-RaHmaan</strong>).
+                                </p>
+                                <p>
+                                    <strong>&ldquo;Of&rdquo; is built in automatically:</strong> Arabic doesn&apos;t need a separate word for &ldquo;of&rdquo; — placing two nouns side by side connects them (e.g., <strong>Day</strong> + <strong>Judgment</strong> → &ldquo;Day of Judgment&rdquo;).
+                                </p>
+                            </div>
+                        )}
 
                         <div className="cbs-footer-actions">
                             <button
@@ -357,7 +410,7 @@ const ChunkBreakdownSheet = ({ isOpen, onClose, phrase, seenWordKeys }) => {
                             <button
                                 type="button"
                                 className="cbs-primary-btn"
-                                onClick={onClose}
+                                onClick={handleClose}
                             >
                                 Back to card
                             </button>

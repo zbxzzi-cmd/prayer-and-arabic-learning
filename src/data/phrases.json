@@ -548,6 +548,7 @@
       "phrases": [
         {
           "id": "ikhlas_0",
+          "audioId": "fatiha_1",
           "needsWav2VecCrossCheck": true,
           "arabic": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
           "transliteration": "Bismil laher RaHmannir RaHeem",
@@ -913,6 +914,7 @@
       "phrases": [
         {
           "id": "ruku_simple_1",
+          "audioId": "sujood_simple_1",
           "mode": "simple",
           "category": "wajib",
           "arabic": "سُبْحَانَ اللَّهِ (×٣)",
@@ -1112,6 +1114,7 @@
         },
         {
           "id": "ruku_salawat",
+          "audioId": "sujood_salawat",
           "mode": "full",
           "category": "mustahab",
           "arabic": "اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ وَآلِ مُحَمَّدٍ",
@@ -1277,6 +1280,7 @@
         },
         {
           "id": "ruku_3",
+          "audioId": "takbir_1",
           "arabic": "اللَّهُ أَكْبَر",
           "transliteration": "Ullahu Akbar",
           "translation": "Allah is the Greatest",
@@ -1722,6 +1726,7 @@
         },
         {
           "id": "sujood_3",
+          "audioId": "takbir_1",
           "arabic": "اللَّهُ أَكْبَر",
           "transliteration": "Ullahu Akbar",
           "translation": "Allah is the Greatest",
@@ -1794,6 +1799,7 @@
       "phrases": [
         {
           "id": "tasbihat_fatiha",
+          "isInstructional": true,
           "mode": "simple",
           "category": "wajib",
           "arabic": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ... (سُورَةُ الْفَاتِحَة)",
@@ -1904,6 +1910,7 @@
         },
         {
           "id": "tasbihat_3x",
+          "isInstructional": true,
           "mode": "full",
           "category": "mustahab",
           "arabic": "سُبْحَانَ اللَّهِ وَالْحَمْدُ لِلَّهِ وَلَا إِلَٰهَ إِلَّا اللَّهُ وَاللَّهُ أَكْبَرُ (×٣)",
@@ -1936,6 +1943,7 @@
         },
         {
           "id": "tasbihat_istighfar",
+          "audioId": "sujood_2",
           "mode": "full",
           "category": "mustahab",
           "arabic": "أَسْتَغْفِرُ اللَّهَ رَبِّي وَأَتُوبُ إِلَيْهِ",

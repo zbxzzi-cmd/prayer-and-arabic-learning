@@ -251,6 +251,7 @@
 - **Mobile Storage & UX Guardrails (Zero Bloat / Zero RAM Impact):**
   - **Voice compression:** Auto-compress saved explanation clips on the server/recorder into lightweight mono **48–64 kbps `.mp3`/`.m4a`** (~90–120 KB per 15s clip, ~10× smaller than raw `.wav`, so even 150+ clips stay around ~15 MB total).
   - **On-demand loading + single-voice filtering:** Never bundle all 150+ clips into initial app load; fetch a clip on demand when its card is played and cache it offline (with an optional *"Download all voice tips"* toggle in Settings), loading only the user's selected Brother OR Sister voice.
+    - *Caching note:* Serve `_expl` clips via **on-demand runtime caching** (rather than upfront Workbox precache) so initial offline install size stays lean on iOS Safari.
 - **Lightweight Synced Visual Animations (Zero-Video Alternative to Screen Recordings):**
   - While a mistake-specific explanation audio plays, drive smooth CSS/SVG animations synced to `audio.currentTime` using tiny JSON cue points (e.g., circling the exact `ّ` *shaddah* mark, circling the silent `ا` of *Hamzat al-Wasl* or silent Sun-letter `ل`, pulsing a missed short vowel like `أَنْعَمْتَ`, or animating a stretch underline under a *Madd* vowel like `الضَّالِّينَ`).
   - **Arabic Cursive-Joining Safeguard:** Render animated circles/arrows/highlights using an SVG/bounding-box overlay (rather than naive inline spans that can break Arabic cursive letter joining on iOS Safari).
@@ -268,6 +269,7 @@
 - **Asset Generation Fallback Rule:** Whenever generating custom icons or illustrations with `Nano Banana 3`, include an automatic fallback to clean inline vector SVGs if Google's image server returns HTTP 503.
 
 ### Post-Phase 3: Interactive Scenarios, Scaling & Launch Media
+- **Pre-Launch Audio Compression (`.wav` → `.m4a` AAC):** Keep recording and running Voice Studio in uncompressed PCM WAV during development for maximum clarity; once all prayer phrases (including Tashahhud & Tasleem) and Brother/Sister variants are finalized, run a one-time batch conversion to iOS-safe **AAC-LC (`.m4a`, ~96–128 kbps)** (and update `AudioManager.js` / server lookup paths) to shrink the offline PWA audio bundle from ~30–44 MB down to ~4–6 MB before public launch.
 - **Lock Hard-Won Fixes via `/learn`:** After completing major stability milestones (such as iOS Safari mic/audio playback), run `/learn` so Antigravity saves those exact rules globally across future sessions.
 - **Batch Phrase Audits via `/run-workflow`:** Once the Phase 3 SVG callout & coaching template is finalized on one verse, use `/run-workflow` on a lighter model to batch-audit or generate consistent metadata across all 20+ prayer phrases.
 - **Interactive Prayer Scenarios (Live Web Motion, Not Heavy MP4s):** Build prayer posture/scenario guides as lightweight, self-paced React/SVG editorial cards (keeping offline PWA storage small for iOS Safari) rather than bundling large MP4 files in the Service Worker cache.
