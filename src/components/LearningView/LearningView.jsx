@@ -648,7 +648,7 @@ const LearningView = ({ section, onComplete, onBack, onOpenTeacherMode }) => {
                 ) : (
                     <div className="focus-lesson-stage">
                         {/* Open Canvas: Verse + Practice Dock */}
-                        <div className="focus-lesson-card">
+                        <div className={`focus-lesson-card ${isAudioMissing ? 'focus-lesson-card--audio-missing' : ''}`}>
                             <div className="phrase-text-block centered-text-block focus-verse-block">
                                 <div className="arabic-text-display arabic-script centered-arabic">
                                     {currentPhrase.arabic}
@@ -682,8 +682,8 @@ const LearningView = ({ section, onComplete, onBack, onOpenTeacherMode }) => {
 
                                 <div className="practice-dock-record">
                                     {isAudioMissing && (
-                                        <p className="dhikr-once-note" role="status">
-                                            Teacher audio coming soon — you can still practice or continue.
+                                        <p className="dhikr-once-note focus-audio-soon-note" role="status">
+                                            Teacher audio coming soon — you can still practice or continue!
                                         </p>
                                     )}
                                     {isThreeTimesDhikr && (
@@ -706,6 +706,15 @@ const LearningView = ({ section, onComplete, onBack, onOpenTeacherMode }) => {
                                             </span>
                                         </div>
                                     )}
+                                    {!hasPassedCurrent && isAudioMissing && (
+                                        <button
+                                            type="button"
+                                            className="focus-skip-link"
+                                            onClick={handleNext}
+                                        >
+                                            {unlockedIndex === phrases.length - 1 ? 'Finish module →' : 'Skip for now →'}
+                                        </button>
+                                    )}
                                 </div>
                             </div>
                         </div>
@@ -721,8 +730,8 @@ const LearningView = ({ section, onComplete, onBack, onOpenTeacherMode }) => {
                             </div>
                         )}
 
-                        {/* Show compact Next Verse pill after passing; subtle Skip link only when teacher audio is missing */}
-                        {hasPassedCurrent ? (
+                        {/* Show compact Next Verse pill after passing */}
+                        {hasPassedCurrent && (
                             <div className="focus-pass-action">
                                 <button
                                     type="button"
@@ -732,17 +741,7 @@ const LearningView = ({ section, onComplete, onBack, onOpenTeacherMode }) => {
                                     {unlockedIndex === phrases.length - 1 ? 'Finish Module' : 'Next Verse →'}
                                 </button>
                             </div>
-                        ) : isAudioMissing ? (
-                            <div className="focus-pass-action">
-                                <button
-                                    type="button"
-                                    className="focus-skip-link"
-                                    onClick={handleNext}
-                                >
-                                    {unlockedIndex === phrases.length - 1 ? 'Finish module →' : 'Skip for now →'}
-                                </button>
-                            </div>
-                        ) : null}
+                        )}
 
                         {/* Bottom-pinned dock: Break down the verse + arrows + Superadmin link */}
                         <div className="focus-bottom-dock">
