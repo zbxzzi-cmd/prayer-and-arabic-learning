@@ -1,6 +1,6 @@
 # Project Status — Salat Journey (Prayer & Arabic Learning)
 
-*Last updated: 2026-12-26*
+*Last updated: 2026-12-27*
 
 ## 1. Tech Stack
 - **Language:** JavaScript (ES Modules), HTML, CSS
@@ -9,7 +9,7 @@
 - **Audio & Storage:** Browser Web Audio API (DSP pitch-shifting + live microphone recording/scoring), JSON file stores (`server/users_store.json`, `server/progress_store.json`), and user-scoped browser `localStorage`
 
 ## 2. Completed Features
-- **Step-by-Step Prayer Journey:** 6 sections (*Takbiratul Ihram*, *Surah Al-Fatiha*, *Surah Al-Ikhlas*, *Rukoo*, *Sujood*, *Tasbihat*) with **Simple Mode** (wajib) and **Full Mode** (complete with mustahab acts).
+- **Step-by-Step Prayer Journey:** 8 sections (*Takbiratul Ihram*, *Surah Al-Fatiha*, *Surah Al-Ikhlas*, *Rukoo*, *Sujood*, *Tashahhud*, *Tasbeehat*, *Tasleem*) with **Simple Mode** (wajib) and **Full Mode** (complete with mustahab acts).
 - **5 Learning Activities per Section:** *(Superseded — see 3-Step Loop below.)*
 - **Completed — Games Consolidation (Step 1):** Standardized `ProgressService` to 3 clean activity IDs (`pronunciation`, `meanings`, `guided_memorization`); built unified 2-stage `Meanings & Match` (Card Flip with `"Still Learning"` re-queue + Simple-Mode-safe Tap-to-Match); streamlined `ActivityHub` to the 3-step loop; repurposed Play tab (`GamesHub`) into quick standalone cross-section Tap-to-Match.
 - **Completed — `GuidedRepetition` Overhaul (Step 2):** Pair-Bridge + Milestone (`V1–V3`) + Final Full Run playlist; `AudioManager` + Brother/Sister voice + `<audio playsInline>` + Teacher Dashboard dedicated continuous clip slots (`_link_`, `_milestone_1_3`, `_full`); hands-free `"Your turn"` rhythm (`× 1.15 + 1.0s`, min `3.0s`, visible countdown, auto-pause on `Tap to peek`/`Record`, `Replay` button resuming countdown); `Hide Text: On` across all step types with per-card peek; optional local-only `MediaRecorder`; inline top-right `<ThemeSwitcher inHeader />`; smooth 7-verse scrolling; all multi-verse cards consistently bordered.
@@ -30,6 +30,10 @@
   - **Sunlit Courtyard Teacher Dashboard & Auto-Generate Safety:** Top `12 of 19 Essential Clips Recorded` progress card, compact `Reuses <canonical>` rows with collapsed override disclosures, collapsed-by-default accordions (`Grouped Phrases`, `Word-by-Word`, `Explanation Audio`, `Linked & Milestone Clips`), full `Amiri` / `Manrope` / `Inter` font parity and theme-responsive tints across all light/dark themes, plus overwrite-safe **Auto-Generate Missing Voices** preview modal (never overwrites existing voices, skips un-overridden duplicates, flags ambiguous base genders, per-clip `try/catch`).
   - **First-Time Reading Tip (`ChunkBreakdownSheet`):** Rewrote the word-blending & implied-“of” tip with a plain-English header and `Got it` button, persisted in `localStorage` so it appears only on a learner's first breakdown.
   - **93/93 Verified 16-bit PCM WAV Migration:** Converted all 85 legacy WebM-in-`.wav` recordings (`takbir_*`, `fatiha_*` incl. `_female`, `_s*`, `_w*`, `_expl`) in place to 48 kHz mono 16-bit PCM WAV (`RIFF...WAVE`) with zero voice change; all 8 existing `sujood_*` WAV files remained bit-for-bit unchanged; zero legacy WebM warnings remain. `npx vite build` passes cleanly (**112 Workbox PWA precache entries**).
+- **Completed — Tashahhud & Tasleem (Full 8-Section Salat Curriculum) + Superadmin Visual Upload/Delete System:**
+  - **Chronological 8-Node Journey Map (`phrases.json`, `guides.json`, `SectionSelector.jsx`, `chunkQuizUtils.js`, `FollowAlongPrayer.jsx`, `TeacherDashboard.jsx`):** Added `tashahhud` (Node 6) and `tasleem` (Node 8) in exact prayer order (`Takbir → Al-Fatiha → Al-Ikhlas → Rukoo → Sujood → Tashahhud → Tasbeehat → Tasleem`) with Simple (Wajib) vs. Full (Mustahab) modes, curated `chunks[]` + `Seen before` links (`ashhadu`, `salam`, `rahmah`, `barakah`), mode-isolated Level 2 rounds (`tashahhud`: 2 Simple / 3 Full; `tasleem`: 1 Simple / 2 Full), `audioId` aliases (`tashahhud_salawat → sujood_salawat`, `tasleem_takbir_3x → takbir_1`; **12 of 26** essential clips recorded, **8** duplicates auto-reused), dynamic `FollowAlongPrayer` sync (fixing missing Salawat & keeping Rak'ah 2 to Tashahhud only vs. final Rak'ah Tashahhud + Tasleem), extended 8-node S-curve SVG, dynamic `All Sections (8)` dropdown, and Steps 7 & 8 in `guides.json`.
+  - **Pronunciation Lab Polish (`LearningView.jsx`, `AudioPlayer.jsx`, `phrases.json`):** Kept `translation` strings 100% pure (moving optional `fiqhNote` behind the `(i)` modal), slimmed `Next Verse →` to a compact centered pill, and added a safe unrecorded-audio fallback (`Skip for now →` + unlocked Record/pager, zero flash on recorded clips).
+  - **Superadmin Visual Upload/Delete System (`server/index.js`, `src/utils/imageUpload.js`, `MissingImageDropBox`, `SuperadminImageDeleteButton`, `Flashcard`, `GuidedRepetition`, `MatchGame`, `FollowAlongPrayer`, `TeacherDashboard`):** Added Superadmin-only `POST /api/save-visual`, `GET /api/list-visuals`, and `DELETE /api/delete-visual/:target/:filename` with client-side ≤`1024px` PNG normalization, disk storage for Follow-Along posture photos (`public/assets/postures/`), inline + collapsed Teacher Dashboard **Missing Images** drop boxes (height-matched to Fatiha visuals), subtle top-right delete-to-replace trash button, and `useVisualInventory()` live disk sync + Cache API purge (with full offline fallback). `npx.cmd vite build` passes cleanly (**112 Workbox PWA precache entries**).
 
 ## 3. Main Folder Structure
 - `src/components/` — UI views (`SectionSelector`, `LearningView`, `FollowAlongPrayer`, `GuidedRepetition`, `FlashcardView`, `Games`, `PronunciationLab`, `TeacherDashboard`, `GuidesTab`, `Auth`, `Avatar`, `ProfileTab`, `Navigation`)
@@ -45,6 +49,6 @@
 - One unused fallback (`Activity Coming Soon`) remains in `src/App.jsx`.
 
 ## 5. Top Recommended Next Steps
-1. **Add Tashahhud & Tasleem** (with verified `chunks` & audio).
-2. **Step 3 — Unified Sunlit Courtyard UI Polish:** Apply the Sunlit Courtyard design system across remaining screens (`ActivityHub`, `Meanings & Match`, `GuidedRepetition`, Play tab) and replace placeholder artwork with calm wordless visual anchors.
-3. **Phase 2 retention/transfer upgrades** tracked in `FUTURE_ROADMAP.md` (plus live revert testing on the 11/11 Hybrid Pronunciation Lab and Phase 3 mistake-specific audio explanations / cloud DB migration).
+1. **Record remaining 14 essential teacher audio clips** (and calibrate `needsWav2VecCrossCheck` on the new `ح` phrases once recorded) + **upload remaining visual illustrations**.
+2. **Step 3 — Unified Sunlit Courtyard UI Polish:** Apply the Sunlit Courtyard design system across remaining screens (`ActivityHub`, `Meanings & Match`, `GuidedRepetition`, Play tab), replace placeholder artwork with calm wordless visual anchors, and fix the pre-existing `FollowAlongPrayer` sticky playback bar overlap on Card 1, ~`5px` mobile body overflow, and nested `<main>` in `GuidedRepetition`.
+3. **Phase 2/3 items in `FUTURE_ROADMAP.md`** (retention/transfer upgrades, live revert testing on the 11/11 Hybrid Pronunciation Lab, mistake-specific audio explanations, and cloud DB migration).

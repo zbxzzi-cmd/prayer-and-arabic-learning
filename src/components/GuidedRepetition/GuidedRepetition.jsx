@@ -5,6 +5,9 @@ import PrayerModeService from '../../services/PrayerModeService';
 import { AudioManager } from '../../services/AudioManager';
 import VoiceTransformationService, { VOICE_TYPES } from '../../services/VoiceTransformationService';
 import { getGuidedStepAudioIds } from '../../utils/guidedLinks';
+import MissingImageDropBox from '../MissingImageDropBox/MissingImageDropBox';
+import SuperadminImageDeleteButton from '../MissingImageDropBox/SuperadminImageDeleteButton';
+import { getVisualFilenameFromPath, useVisualInventory } from '../../utils/imageUpload';
 import './GuidedRepetition.css';
 
 const REP_OPTIONS = [3, 5, 10];
@@ -81,6 +84,8 @@ const GuidedRepetition = ({ section, onComplete }) => {
     const [isFinished, setIsFinished] = useState(false);
     const [hasAwarded, setHasAwarded] = useState(false);
     const [imgFailed, setImgFailed] = useState(false);
+    const [uploadedVisuals, setUploadedVisuals] = useState({});
+    const { isKnownMissing, resolveUrl } = useVisualInventory();
     const [audioNotice, setAudioNotice] = useState('');
     const [audioUrls, setAudioUrls] = useState({});
     const [studentVoice, setStudentVoice] = useState(() => VoiceTransformationService.getStudentVoice());
@@ -239,6 +244,26 @@ const GuidedRepetition = ({ section, onComplete }) => {
         }
         setPhase('idle');
     }, [clearTurnCountdown]);
+
+    useEffect(() => {
+        const handler = (e) => {
+            if (e.detail?.target === 'visuals' && e.detail?.filename) {
+                if (e.detail?.url) {
+                    setUploadedVisuals(prev => ({ ...prev, [e.detail.filename]: e.detail.url }));
+                    setImgFailed(false);
+                } else {
+                    setUploadedVisuals(prev => {
+                        const next = { ...prev };
+                        delete next[e.detail.filename];
+                        return next;
+                    });
+                    setImgFailed(true);
+                }
+            }
+        };
+        window.addEventListener('visual-image-updated', handler);
+        return () => window.removeEventListener('visual-image-updated', handler);
+    }, []);
 
     // Listen to global Brother/Sister voice changes
     useEffect(() => {
@@ -801,16 +826,48 @@ const GuidedRepetition = ({ section, onComplete }) => {
     const renderContent = () => {
         if (currentStep.type === 'single') {
             const { phrase } = currentStep;
+            const visualName = getVisualFilenameFromPath(phrase.image);
+            const activeVisualSrc = (visualName && uploadedVisuals[visualName]) || resolveUrl(phrase.image);
+            const isLongSingle =
+                (phrase.transliteration || '').length > 48 ||
+                (phrase.translation || '').length > 52;
             return (
-                <div className="step-content single">
-                    {phrase.image && !imgFailed ? (
+                <div className={`step-content single ${isLongSingle ? 'step-content--long' : ''}`}>
+                    {activeVisualSrc && !imgFailed && !isKnownMissing(phrase.image) ? (
                         <div className="visual-anchor">
                             <img
-                                src={phrase.image}
+                                src={activeVisualSrc}
                                 alt={phrase.visual_description || 'Visual Anchor'}
                                 onError={() => setImgFailed(true)}
                             />
+                            <SuperadminImageDeleteButton
+                                targetPath={phrase.image}
+                                onDeleted={() => {
+                                    if (visualName) {
+                                        setUploadedVisuals(prev => {
+                                            const next = { ...prev };
+                                            delete next[visualName];
+                                            return next;
+                                        });
+                                    }
+                                    setImgFailed(true);
+                                }}
+                            />
                         </div>
+                    ) : phrase.image ? (
+                        <MissingImageDropBox
+                            targetPath={phrase.image}
+                            description={phrase.visual_description}
+                            fallback={phrase.visual_description ? (
+                                <div className="visual-anchor-fallback">
+                                    <p>{phrase.visual_description}</p>
+                                </div>
+                            ) : null}
+                            onUploaded={(url) => {
+                                if (visualName) setUploadedVisuals(prev => ({ ...prev, [visualName]: url }));
+                                setImgFailed(false);
+                            }}
+                        />
                     ) : phrase.visual_description ? (
                         <div className="visual-anchor-fallback">
                             <p>{phrase.visual_description}</p>

@@ -3,6 +3,9 @@ import phrasesData from '../../data/phrases.json';
 import { AudioManager } from '../../services/AudioManager';
 import VoiceTransformationService from '../../services/VoiceTransformationService';
 import { ProgressionManager } from '../../services/ProgressionManager';
+import PrayerModeService from '../../services/PrayerModeService';
+import AuthService from '../../services/AuthService';
+import { listServerVisuals, uploadVisualImage, deleteVisualImage } from '../../utils/imageUpload';
 import TransliterationKeyGuide from './TransliterationKeyGuide';
 import { splitTranslitShaddah } from '../../utils/phraseBreakdown';
 import './FollowAlongPrayer.css';
@@ -76,7 +79,7 @@ function getSectionPhrases(sectionId) {
   return sec ? sec.phrases : [];
 }
 
-function buildPrayerSteps(rakaatCount) {
+function buildPrayerSteps(rakaatCount, prayerMode = null) {
   const steps = [];
   const takbir = getSectionPhrases('takbir');
   const fatiha = getSectionPhrases('fatiha');
@@ -84,6 +87,14 @@ function buildPrayerSteps(rakaatCount) {
   const ruku = getSectionPhrases('ruku');
   const sujood = getSectionPhrases('sujood');
   const tasbihat = getSectionPhrases('tasbihat');
+  const tashahhudSec = phrasesData.sections.find(s => s.id === 'tashahhud');
+  const tasleemSec = phrasesData.sections.find(s => s.id === 'tasleem');
+  const tashahhudPhrases = tashahhudSec
+    ? PrayerModeService.getPhrasesForSection(tashahhudSec, prayerMode)
+    : [];
+  const tasleemPhrases = tasleemSec
+    ? PrayerModeService.getPhrasesForSection(tasleemSec, prayerMode)
+    : [];
 
   // Niyyah
   steps.push({
@@ -284,34 +295,81 @@ function buildPrayerSteps(rakaatCount) {
       audio: sujoodPhrase.audio,
     });
 
-    // Tashahhud after Raka'at 2 or final Raka'at
+    // Tashahhud after Raka'at 2 or final Raka'at (sourced from phrases.json for active mode)
     if (r === 2 || r === rakaatCount) {
-      steps.push({
-        id: `r${r}_tashahhud`,
-        rakaat: r,
-        posture: 'sitting',
-        postureLabel: `Raka'at ${r} • Sitting (Tashahhud)`,
-        title: 'Tashahhud',
-        arabic: 'أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ',
-        transliteration: 'Ash-hadu an la ilaha illallahu wahdahu la sharika lah, wa ash-hadu anna Muhammadan abduhu wa rasuluh',
-        translation: 'I bear witness that there is no god but Allah alone without partner, and I bear witness that Muhammad is His servant and Messenger.',
-        phraseId: null,
-      });
+      if (tashahhudPhrases.length > 0) {
+        tashahhudPhrases.forEach((p, idx) => {
+          steps.push({
+            id: `r${r}_tashahhud_${p.id}`,
+            rakaat: r,
+            posture: 'sitting',
+            postureLabel: idx === 0
+              ? `Raka'at ${r} • Sitting (Tashahhud)`
+              : `Tashahhud (${idx + 1}/${tashahhudPhrases.length})`,
+            title: idx === 0 ? 'Tashahhud' : null,
+            arabic: p.arabic,
+            transliteration: p.transliteration,
+            translation: p.translation,
+            phraseId: p.id,
+            audio: p.audio,
+            showImage: idx === 0,
+          });
+        });
+      } else {
+        steps.push({
+          id: `r${r}_tashahhud`,
+          rakaat: r,
+          posture: 'sitting',
+          postureLabel: `Raka'at ${r} • Sitting (Tashahhud)`,
+          title: 'Tashahhud',
+          arabic: 'أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ وَآلِ مُحَمَّدٍ',
+          transliteration: 'Ash-hadu an la ilaha illal-lawhu waHdahu la shareeka lah, wa ash-hadu anna MuHammadan 3abduhu wa rasooluh, Allahumma salli 3ala MuHammadin wa Aali MuHammad',
+          translation: 'I bear witness that there is no god but Allah alone without partner, and I bear witness that Muhammad is His servant and Messenger. O Allah, send blessings upon Muhammad and the family of Muhammad.',
+          phraseId: null,
+        });
+      }
     }
 
-    // Salam at the end of the final Raka'at
+    // Tasleem (Salam) ONLY at the end of the final Raka'at (sourced from phrases.json for active mode)
     if (r === rakaatCount) {
-      steps.push({
-        id: `r${r}_salam`,
-        rakaat: r,
-        posture: 'salam',
-        postureLabel: `Raka'at ${r} • Concluding Salam`,
-        title: 'Salam (Concluding Prayer)',
-        arabic: 'السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ',
-        transliteration: 'As-salamu alaykum wa rahmatullahi wa barakatuh',
-        translation: 'Peace, mercy, and blessings of Allah be upon you.',
-        phraseId: null,
-      });
+      if (tasleemPhrases.length > 0) {
+        tasleemPhrases.forEach((p, idx) => {
+          const isClosingTakbir = p.id === 'tasleem_takbir_3x';
+          steps.push({
+            id: `r${r}_tasleem_${p.id}`,
+            rakaat: r,
+            posture: isClosingTakbir ? 'takbir' : 'salam',
+            postureLabel: isClosingTakbir
+              ? `Raka'at ${r} • Closing Takbir (Optional 3×)`
+              : idx === 0
+                ? `Raka'at ${r} • Concluding Tasleem (Salam)`
+                : `Tasleem (${idx + 1}/${tasleemPhrases.filter(tp => tp.id !== 'tasleem_takbir_3x').length})`,
+            title: isClosingTakbir
+              ? 'Closing Takbir (3×)'
+              : idx === 0
+                ? 'Tasleem (Concluding Prayer)'
+                : null,
+            arabic: p.arabic,
+            transliteration: p.transliteration,
+            translation: p.translation,
+            phraseId: p.id,
+            audio: p.audio,
+            showImage: idx === 0 || isClosingTakbir,
+          });
+        });
+      } else {
+        steps.push({
+          id: `r${r}_salam`,
+          rakaat: r,
+          posture: 'salam',
+          postureLabel: `Raka'at ${r} • Concluding Salam`,
+          title: 'Salam (Concluding Prayer)',
+          arabic: 'السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ',
+          transliteration: 'As-salamu 3alaykum wa raHmatul-lawhi wa barakatuh',
+          translation: 'Peace be upon you all, and the mercy of Allah and His blessings.',
+          phraseId: null,
+        });
+      }
     } else if (r !== 2) {
       // Rising for next Raka'at (after Raka'at 1 or 3)
       steps.push(makeTakbir(`r${r}_takbir_rise`, r, `Rising for Raka'at ${r + 1}`));
@@ -324,28 +382,45 @@ function buildPrayerSteps(rakaatCount) {
   return steps;
 }
 
-const PostureImageDropBox = ({ posture, imageSrc, onUpload, onRemove }) => {
+const PostureImageDropBox = ({ posture, imageSrc, isSuperAdmin, onUpload, onRemove }) => {
   const [isDragging, setIsDragging] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
   const inputRef = useRef(null);
 
-  const handleFile = (file) => {
-    if (!file || !file.type.startsWith('image/')) return;
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      onUpload(posture, e.target.result);
-    };
-    reader.readAsDataURL(file);
+  const handleFile = async (file) => {
+    if (!file || !file.type.startsWith('image/')) {
+      setErrorMsg('Please drop a valid image file.');
+      return;
+    }
+    setErrorMsg('');
+    setIsUploading(true);
+    try {
+      await onUpload(posture, file);
+    } catch (err) {
+      setErrorMsg(err?.message || 'Could not save posture photo.');
+    } finally {
+      setIsUploading(false);
+      if (inputRef.current) inputRef.current.value = '';
+    }
   };
+
+  // Non-superadmin users never see empty upload boxes
+  if (!imageSrc && !isSuperAdmin) {
+    return null;
+  }
 
   return (
     <div
-      className={`posture-dropbox ${isDragging ? 'dragging' : ''} ${imageSrc ? 'has-image' : ''}`}
+      className={`posture-dropbox ${isDragging ? 'dragging' : ''} ${imageSrc ? 'has-image' : ''} ${isUploading ? 'is-uploading' : ''}`}
       onDragOver={(e) => {
+        if (!isSuperAdmin) return;
         e.preventDefault();
         setIsDragging(true);
       }}
       onDragLeave={() => setIsDragging(false)}
       onDrop={(e) => {
+        if (!isSuperAdmin) return;
         e.preventDefault();
         setIsDragging(false);
         const file = e.dataTransfer.files?.[0];
@@ -353,48 +428,57 @@ const PostureImageDropBox = ({ posture, imageSrc, onUpload, onRemove }) => {
       }}
       onClick={(e) => {
         e.stopPropagation();
-        if (!imageSrc) inputRef.current?.click();
+        if (!imageSrc && isSuperAdmin && !isUploading) inputRef.current?.click();
       }}
     >
-      <input
-        ref={inputRef}
-        type="file"
-        accept="image/*"
-        style={{ display: 'none' }}
-        onChange={(e) => handleFile(e.target.files?.[0])}
-      />
+      {isSuperAdmin && (
+        <input
+          ref={inputRef}
+          type="file"
+          accept="image/*"
+          style={{ display: 'none' }}
+          onChange={(e) => handleFile(e.target.files?.[0])}
+        />
+      )}
       {imageSrc ? (
         <div className="posture-image-wrap">
           <img src={imageSrc} alt={`${posture} posture`} />
-          <div className="posture-image-actions">
-            <button
-              type="button"
-              className="posture-img-btn"
-              onClick={(e) => {
-                e.stopPropagation();
-                inputRef.current?.click();
-              }}
-              title="Replace image"
-            >
-              <span className="material-symbols-outlined">edit</span>
-            </button>
-            <button
-              type="button"
-              className="posture-img-btn danger"
-              onClick={(e) => {
-                e.stopPropagation();
-                onRemove(posture);
-              }}
-              title="Remove image"
-            >
-              <span className="material-symbols-outlined">delete</span>
-            </button>
-          </div>
+          {isSuperAdmin && (
+            <div className="posture-image-actions">
+              <button
+                type="button"
+                className="posture-img-btn"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  inputRef.current?.click();
+                }}
+                title="Replace image"
+              >
+                <span className="material-symbols-outlined">edit</span>
+              </button>
+              <button
+                type="button"
+                className="posture-img-btn danger"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onRemove(posture);
+                }}
+                title="Remove image"
+              >
+                <span className="material-symbols-outlined">delete</span>
+              </button>
+            </div>
+          )}
         </div>
       ) : (
         <div className="posture-dropbox-empty">
           <span className="material-symbols-outlined">add_photo_alternate</span>
-          <span>Drop or click to add {posture.replace(/_/g, ' ')} photo</span>
+          <span>
+            {isUploading
+              ? 'Saving PNG…'
+              : `Drop or click to add ${posture.replace(/_/g, ' ')} photo`}
+          </span>
+          {errorMsg && <span style={{ color: '#b3261e', fontSize: '0.75rem' }}>{errorMsg}</span>}
         </div>
       )}
     </div>
@@ -408,7 +492,53 @@ const FollowAlongPrayer = ({ onBack }) => {
   const [isAutoPlaying, setIsAutoPlaying] = useState(false);
   const [isCompleted, setIsCompleted] = useState(false);
   const [postureImages, setPostureImages] = useState(() => loadPostureImages());
+  const [diskPostureUrls, setDiskPostureUrls] = useState({});
   const [displayPrefs, setDisplayPrefs] = useState(() => loadDisplayPrefs());
+  const [prayerMode, setPrayerMode] = useState(() => PrayerModeService.getMode());
+  const [isSuperAdmin, setIsSuperAdmin] = useState(() => AuthService.isSuperAdmin());
+
+  useEffect(() => {
+    const modeHandler = () => setPrayerMode(PrayerModeService.getMode());
+    const authHandler = () => setIsSuperAdmin(AuthService.isSuperAdmin());
+    window.addEventListener('prayer-mode-change', modeHandler);
+    window.addEventListener('auth-state-change', authHandler);
+    return () => {
+      window.removeEventListener('prayer-mode-change', modeHandler);
+      window.removeEventListener('auth-state-change', authHandler);
+    };
+  }, []);
+
+  // Load saved posture PNGs from disk (public/assets/postures/), falling back to localStorage
+  useEffect(() => {
+    let active = true;
+    const syncPostures = async () => {
+      const { postures } = await listServerVisuals();
+      if (!active) return;
+      const map = {};
+      for (const file of postures) {
+        const key = file.replace(/\.png$/i, '');
+        map[key] = `/assets/postures/${file}`;
+      }
+      setDiskPostureUrls(prev => ({ ...map, ...Object.fromEntries(Object.entries(prev).filter(([k, v]) => map[k] && String(v).includes('?t='))) }));
+    };
+    syncPostures();
+
+    const onVisualUpdate = (e) => {
+      if (e.detail?.target !== 'postures' || !e.detail?.filename) return;
+      const key = e.detail.filename.replace(/\.png$/i, '');
+      setDiskPostureUrls(prev => {
+        const next = { ...prev };
+        if (e.detail.url) next[key] = e.detail.url;
+        else delete next[key];
+        return next;
+      });
+    };
+    window.addEventListener('visual-image-updated', onVisualUpdate);
+    return () => {
+      active = false;
+      window.removeEventListener('visual-image-updated', onVisualUpdate);
+    };
+  }, []);
 
   const updateDisplayPref = (key, updater) => {
     setDisplayPrefs(prev => {
@@ -455,25 +585,37 @@ const FollowAlongPrayer = ({ onBack }) => {
   const stepRefs = useRef([]);
 
   const steps = useMemo(
-    () => buildPrayerSteps(selectedPrayer.rakaat),
-    [selectedPrayer]
+    () => buildPrayerSteps(selectedPrayer.rakaat, prayerMode),
+    [selectedPrayer, prayerMode]
   );
 
   const currentStep = steps[stepIndex];
 
-  const handleUploadImage = (posture, dataUrl) => {
+  const handleUploadImage = async (posture, file) => {
+    const safeFile = `${posture}.png`;
+    const result = await uploadVisualImage({ filename: safeFile, file, target: 'postures' });
+    setDiskPostureUrls(prev => ({ ...prev, [posture]: result.url }));
+    // Clear any legacy browser-only copy once safely persisted to disk
     setPostureImages(prev => {
-      const next = { ...prev, [posture]: dataUrl };
+      if (!prev[posture]) return prev;
+      const next = { ...prev };
+      delete next[posture];
       try {
         localStorage.setItem(POSTURE_IMAGE_STORAGE_KEY, JSON.stringify(next));
       } catch {
-        // Ignore quota errors
+        // Ignore
       }
       return next;
     });
   };
 
-  const handleRemoveImage = (posture) => {
+  const handleRemoveImage = async (posture) => {
+    await deleteVisualImage({ filename: `${posture}.png`, target: 'postures' });
+    setDiskPostureUrls(prev => {
+      const next = { ...prev };
+      delete next[posture];
+      return next;
+    });
     setPostureImages(prev => {
       const next = { ...prev };
       delete next[posture];
@@ -760,7 +902,8 @@ const FollowAlongPrayer = ({ onBack }) => {
           {currentStep.showImage !== false && (
             <PostureImageDropBox
               posture={currentStep.posture}
-              imageSrc={postureImages[currentStep.posture]}
+              imageSrc={diskPostureUrls[currentStep.posture] || postureImages[currentStep.posture]}
+              isSuperAdmin={isSuperAdmin}
               onUpload={handleUploadImage}
               onRemove={handleRemoveImage}
             />
@@ -812,7 +955,8 @@ const FollowAlongPrayer = ({ onBack }) => {
                 {step.showImage !== false && (
                   <PostureImageDropBox
                     posture={step.posture}
-                    imageSrc={postureImages[step.posture]}
+                    imageSrc={diskPostureUrls[step.posture] || postureImages[step.posture]}
+                    isSuperAdmin={isSuperAdmin}
                     onUpload={handleUploadImage}
                     onRemove={handleRemoveImage}
                   />

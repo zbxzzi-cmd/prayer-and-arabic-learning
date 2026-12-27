@@ -5,7 +5,7 @@ import InlineAudioBar from './InlineAudioBar';
 
 const ARABIC_SPEEDS = ['0.5', '0.75', '1', '1.25'];
 
-const AudioPlayer = ({ src, initialSpeed = 1.0, phraseId, onEnded, listenCount, listenGoal }) => {
+const AudioPlayer = ({ src, initialSpeed = 1.0, phraseId, onEnded, onAvailabilityChange, listenCount, listenGoal }) => {
     const [activeSrc, setActiveSrc] = useState(null);
     const [isCustom, setIsCustom] = useState(false);
     const [loading, setLoading] = useState(true);
@@ -32,6 +32,7 @@ const AudioPlayer = ({ src, initialSpeed = 1.0, phraseId, onEnded, listenCount, 
 
         const loadAudio = async () => {
             setLoading(true);
+            onAvailabilityChange?.('loading');
             try {
                 if (phraseId) {
                     const voiceKey = studentVoice === VOICE_TYPES.SISTER ? 'female' : 'male';
@@ -65,6 +66,7 @@ const AudioPlayer = ({ src, initialSpeed = 1.0, phraseId, onEnded, listenCount, 
                                             setActiveSrc(objectUrl);
                                             setIsCustom(true);
                                             setLoading(false);
+                                            onAvailabilityChange?.('ready');
                                             return;
                                         }
                                         URL.revokeObjectURL(transformed.url);
@@ -80,6 +82,7 @@ const AudioPlayer = ({ src, initialSpeed = 1.0, phraseId, onEnded, listenCount, 
                                     setActiveSrc(objectUrl);
                                     setIsCustom(true);
                                     setLoading(false);
+                                    onAvailabilityChange?.('ready');
                                     return;
                                 }
                             }
@@ -92,6 +95,7 @@ const AudioPlayer = ({ src, initialSpeed = 1.0, phraseId, onEnded, listenCount, 
                             setActiveSrc(details.url);
                             setIsCustom(true);
                             setLoading(false);
+                            onAvailabilityChange?.('ready');
                             return;
                         }
                     }
@@ -103,9 +107,12 @@ const AudioPlayer = ({ src, initialSpeed = 1.0, phraseId, onEnded, listenCount, 
 
             // Fallback to default
             if (isMounted) {
-                setActiveSrc(src);
+                setActiveSrc(src || null);
                 setIsCustom(false);
                 setLoading(false);
+                if (!src) {
+                    onAvailabilityChange?.('missing');
+                }
             }
         };
 
@@ -132,6 +139,7 @@ const AudioPlayer = ({ src, initialSpeed = 1.0, phraseId, onEnded, listenCount, 
                 if (mediaErr?.code === 1) return; // Ignore expected abort on rapid section/phrase switch
                 if (!isCustom) {
                     setActiveSrc(null); // Graceful fallback when optional default .mp3 isn't bundled yet
+                    onAvailabilityChange?.('missing');
                     return;
                 }
                 console.warn('[AudioPlayer] Audio could not be decoded:', mediaErr?.message || mediaErr?.code || 'unknown');

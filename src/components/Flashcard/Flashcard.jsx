@@ -1,11 +1,16 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { AudioManager } from '../../services/AudioManager';
 import VoiceTransformationService, { VOICE_TYPES } from '../../services/VoiceTransformationService';
+import MissingImageDropBox from '../MissingImageDropBox/MissingImageDropBox';
+import SuperadminImageDeleteButton from '../MissingImageDropBox/SuperadminImageDeleteButton';
+import { getVisualFilenameFromPath, useVisualInventory } from '../../utils/imageUpload';
 import './Flashcard.css';
 
 const Flashcard = ({ phraseId, arabic, transliteration, translation, audio, image, visualDescription, hasChunks = false, onOpenBreakdown }) => {
     const [isFlipped, setIsFlipped] = useState(false);
     const [imgFailed, setImgFailed] = useState(false);
+    const [uploadedImgUrl, setUploadedImgUrl] = useState(null);
+    const { isKnownMissing, resolveUrl } = useVisualInventory();
     const [audioSrc, setAudioSrc] = useState(null);
     const [isPlaying, setIsPlaying] = useState(false);
     const [studentVoice, setStudentVoice] = useState(() => VoiceTransformationService.getStudentVoice());
@@ -23,6 +28,7 @@ const Flashcard = ({ phraseId, arabic, transliteration, translation, audio, imag
     useEffect(() => {
         setIsFlipped(false);
         setImgFailed(false);
+        setUploadedImgUrl(null);
         setIsPlaying(false);
 
         if (audioRef.current) {
@@ -71,6 +77,24 @@ const Flashcard = ({ phraseId, arabic, transliteration, translation, audio, imag
         };
     }, [phraseId, audio, studentVoice]);
 
+    useEffect(() => {
+        const expectedName = getVisualFilenameFromPath(image);
+        if (!expectedName) return undefined;
+        const handler = (e) => {
+            if (e.detail?.target === 'visuals' && e.detail?.filename === expectedName) {
+                if (e.detail?.url) {
+                    setUploadedImgUrl(e.detail.url);
+                    setImgFailed(false);
+                } else {
+                    setUploadedImgUrl(null);
+                    setImgFailed(true);
+                }
+            }
+        };
+        window.addEventListener('visual-image-updated', handler);
+        return () => window.removeEventListener('visual-image-updated', handler);
+    }, [image]);
+
     const handlePlayAudio = (e) => {
         e.stopPropagation();
         const el = audioRef.current;
@@ -101,16 +125,34 @@ const Flashcard = ({ phraseId, arabic, transliteration, translation, audio, imag
 
             <div className="flashcard-inner">
                 <div className="flashcard-front">
-                    {image && !imgFailed && (
+                    {image && !imgFailed && !isKnownMissing(image) ? (
                         <div className="fc-visual-frame">
                             <img
-                                src={image}
+                                src={uploadedImgUrl || resolveUrl(image)}
                                 alt={visualDescription || 'Visual anchor'}
                                 className="fc-visual-img"
                                 onError={() => setImgFailed(true)}
                             />
+                            <SuperadminImageDeleteButton
+                                targetPath={image}
+                                onDeleted={() => {
+                                    setUploadedImgUrl(null);
+                                    setImgFailed(true);
+                                }}
+                            />
                         </div>
-                    )}
+                    ) : image ? (
+                        <div className="fc-visual-frame fc-visual-frame--empty">
+                            <MissingImageDropBox
+                                targetPath={image}
+                                description={visualDescription}
+                                onUploaded={(url) => {
+                                    setUploadedImgUrl(url);
+                                    setImgFailed(false);
+                                }}
+                            />
+                        </div>
+                    ) : null}
 
                     <div className="fc-text-block">
                         <p className="fc-arabic" dir="rtl">{arabic}</p>

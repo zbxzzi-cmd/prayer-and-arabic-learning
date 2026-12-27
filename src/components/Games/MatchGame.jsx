@@ -3,6 +3,9 @@ import { ProgressionManager } from '../../services/ProgressionManager';
 import PrayerModeService from '../../services/PrayerModeService';
 import { AudioManager } from '../../services/AudioManager';
 import VoiceTransformationService, { VOICE_TYPES } from '../../services/VoiceTransformationService';
+import MissingImageDropBox from '../MissingImageDropBox/MissingImageDropBox';
+import SuperadminImageDeleteButton from '../MissingImageDropBox/SuperadminImageDeleteButton';
+import { getVisualFilenameFromPath, useVisualInventory } from '../../utils/imageUpload';
 import './MatchGame.css';
 
 const MISMATCH_MESSAGES = [
@@ -23,7 +26,37 @@ const MatchGame = ({ section, onComplete, embedded = false, rewardPoints = 50 })
     const [mismatchedIds, setMismatchedIds] = useState([]);
     const [isChecking, setIsChecking] = useState(false);
     const [failedImages, setFailedImages] = useState({});
+    const [uploadedImages, setUploadedImages] = useState({});
+    const { isKnownMissing, resolveUrl } = useVisualInventory();
     const [attempts, setAttempts] = useState(0);
+
+    useEffect(() => {
+        const handler = (e) => {
+            if (e.detail?.target === 'visuals' && e.detail?.filename) {
+                if (e.detail?.url) {
+                    setUploadedImages(prev => ({ ...prev, [e.detail.filename]: e.detail.url }));
+                    setFailedImages({});
+                } else {
+                    setUploadedImages(prev => {
+                        const next = { ...prev };
+                        delete next[e.detail.filename];
+                        return next;
+                    });
+                    setFailedImages(prev => {
+                        const next = { ...prev };
+                        items.forEach(it => {
+                            if (getVisualFilenameFromPath(it.image) === e.detail.filename) {
+                                next[it.id] = true;
+                            }
+                        });
+                        return next;
+                    });
+                }
+            }
+        };
+        window.addEventListener('visual-image-updated', handler);
+        return () => window.removeEventListener('visual-image-updated', handler);
+    }, [items]);
     const [gameComplete, setGameComplete] = useState(false);
     const [hasanatEarned, setHasanatEarned] = useState(0);
 
@@ -223,17 +256,42 @@ const MatchGame = ({ section, onComplete, embedded = false, rewardPoints = 50 })
                                         <span className="material-symbols-outlined">volume_up</span>
                                     </button>
                                 </div>
-                            ) : item.image && !failedImages[item.id] ? (
+                            ) : item.image && !failedImages[item.id] && !isKnownMissing(item.image) ? (
                                 <div className="card-visual">
                                     <img
-                                        src={item.image}
+                                        src={uploadedImages[getVisualFilenameFromPath(item.image)] || resolveUrl(item.image)}
                                         alt={item.visualDescription || 'visual clue'}
                                         onError={() => setFailedImages(prev => ({ ...prev, [item.id]: true }))}
+                                    />
+                                    <SuperadminImageDeleteButton
+                                        targetPath={item.image}
+                                        compact
+                                        onDeleted={() => {
+                                            setFailedImages(prev => ({ ...prev, [item.id]: true }));
+                                        }}
                                     />
                                     <span className="visual-label">{item.content}</span>
                                 </div>
                             ) : (
-                                item.content
+                                <div className="card-meaning-wrap">
+                                    <span>{item.content}</span>
+                                    {item.image && (
+                                        <MissingImageDropBox
+                                            targetPath={item.image}
+                                            description={item.visualDescription}
+                                            compact
+                                            onUploaded={(url) => {
+                                                const key = getVisualFilenameFromPath(item.image);
+                                                if (key) setUploadedImages(prev => ({ ...prev, [key]: url }));
+                                                setFailedImages(prev => {
+                                                    const next = { ...prev };
+                                                    delete next[item.id];
+                                                    return next;
+                                                });
+                                            }}
+                                        />
+                                    )}
+                                </div>
                             )}
                         </div>
                     ))}

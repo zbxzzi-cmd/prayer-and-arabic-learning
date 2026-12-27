@@ -924,6 +924,39 @@ details[open] > summary .td-chevron {
     color: var(--color-on-surface);
 }
 
+/* Missing Images Gallery (Collapsed by default) */
+.td-missing-images-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 12px;
+}
+
+.td-missing-image-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.td-missing-image-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.td-missing-image-sections {
+    font-family: var(--font-headline);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--color-on-surface);
+}
+
+.td-missing-image-used {
+    font-size: 0.72rem;
+    color: var(--color-on-surface-variant);
+    white-space: nowrap;
+}
+
 .td-links-body {
     padding: 0 18px 18px;
     display: flex;

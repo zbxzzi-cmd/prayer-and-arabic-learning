@@ -20,6 +20,8 @@ app.use(express.json());
 const PUBLIC_DIR = path.join(__dirname, '../public');
 const CUSTOM_AUDIO_DIR = path.join(PUBLIC_DIR, 'custom_audio');
 const DEV_SAMPLES_DIR = path.join(PUBLIC_DIR, 'dev_samples');
+const VISUALS_DIR = path.join(PUBLIC_DIR, 'assets', 'visuals');
+const POSTURES_DIR = path.join(PUBLIC_DIR, 'assets', 'postures');
 const DATA_DIR = path.join(__dirname, '../src/data');
 const PROGRESS_FILE = path.join(__dirname, 'progress_store.json');
 const AUDIO_META_FILE = path.join(__dirname, 'audio_meta.json');
@@ -30,6 +32,12 @@ if (!fs.existsSync(CUSTOM_AUDIO_DIR)) {
 }
 if (!fs.existsSync(DEV_SAMPLES_DIR)) {
     fs.mkdirSync(DEV_SAMPLES_DIR, { recursive: true });
+}
+if (!fs.existsSync(VISUALS_DIR)) {
+    fs.mkdirSync(VISUALS_DIR, { recursive: true });
+}
+if (!fs.existsSync(POSTURES_DIR)) {
+    fs.mkdirSync(POSTURES_DIR, { recursive: true });
 }
 
 function readAudioMeta() {
@@ -424,6 +432,80 @@ app.get('/api/dev-samples/:slot/audio', AuthController.requireSuperAdmin, valida
     }
     res.setHeader('Cache-Control', 'no-store');
     res.sendFile(filepath);
+});
+
+const SAFE_VISUAL_NAME_RE = /^[a-z0-9_-]+\.png$/i;
+const VISUAL_TARGETS = {
+    visuals: VISUALS_DIR,
+    postures: POSTURES_DIR,
+};
+const visualUpload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 5 * 1024 * 1024 },
+});
+
+function isPngBuffer(buf) {
+    return (
+        Buffer.isBuffer(buf) &&
+        buf.length >= 8 &&
+        buf[0] === 0x89 &&
+        buf[1] === 0x50 &&
+        buf[2] === 0x4e &&
+        buf[3] === 0x47 &&
+        buf[4] === 0x0d &&
+        buf[5] === 0x0a &&
+        buf[6] === 0x1a &&
+        buf[7] === 0x0a
+    );
+}
+
+app.get('/api/list-visuals', (req, res) => {
+    const readDirPngs = (dir) => {
+        if (!fs.existsSync(dir)) return [];
+        return fs.readdirSync(dir).filter((f) => SAFE_VISUAL_NAME_RE.test(f));
+    };
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({
+        visuals: readDirPngs(VISUALS_DIR),
+        postures: readDirPngs(POSTURES_DIR),
+    });
+});
+
+app.post('/api/save-visual', AuthController.requireSuperAdmin, visualUpload.single('image'), (req, res) => {
+    const target = String(req.body?.target || req.query?.target || 'visuals').toLowerCase();
+    const targetDir = VISUAL_TARGETS[target];
+    if (!targetDir) {
+        return res.status(400).json({ error: 'Invalid upload target.' });
+    }
+    const rawName = String(req.body?.filename || req.query?.filename || req.file?.originalname || '');
+    const safeName = path.basename(rawName);
+    if (!SAFE_VISUAL_NAME_RE.test(safeName)) {
+        return res.status(400).json({ error: 'Invalid filename. Expected a safe .png basename.' });
+    }
+    if (!req.file || !isPngBuffer(req.file.buffer)) {
+        return res.status(400).json({ error: 'Invalid image payload. Expected a PNG file.' });
+    }
+    fs.mkdirSync(targetDir, { recursive: true });
+    const destPath = path.join(targetDir, safeName);
+    fs.writeFileSync(destPath, req.file.buffer);
+    const url = `/assets/${target}/${safeName}?t=${Date.now()}`;
+    console.log(`Saved visual: ${target}/${safeName} (${req.file.buffer.length} bytes)`);
+    res.json({ success: true, target, filename: safeName, size: req.file.buffer.length, url });
+});
+
+app.delete('/api/delete-visual/:target/:filename', AuthController.requireSuperAdmin, (req, res) => {
+    const target = String(req.params.target || '').toLowerCase();
+    const targetDir = VISUAL_TARGETS[target];
+    const safeName = path.basename(String(req.params.filename || ''));
+    if (!targetDir || !SAFE_VISUAL_NAME_RE.test(safeName)) {
+        return res.status(400).json({ error: 'Invalid target or filename.' });
+    }
+    const destPath = path.join(targetDir, safeName);
+    if (fs.existsSync(destPath)) {
+        fs.unlinkSync(destPath);
+        console.log(`Deleted visual: ${target}/${safeName}`);
+    }
+    res.json({ success: true, target, filename: safeName });
 });
 
 app.listen(PORT, () => {

@@ -8,6 +8,8 @@ import phrasesData from '../../data/phrases.json';
 import { getPhraseWords } from '../../utils/phraseBreakdown';
 import { buildSectionLinks } from '../../utils/guidedLinks';
 import { startWavRecordingSession } from '../../utils/wavRecorder';
+import { listServerVisuals, getUniqueVisualEntries } from '../../utils/imageUpload';
+import MissingImageDropBox from '../MissingImageDropBox/MissingImageDropBox';
 import './TeacherDashboard.css';
 
 const buildPhraseLookup = () => {
@@ -57,9 +59,38 @@ const TeacherDashboard = ({ onBack }) => {
     const [isBatchProcessing, setIsBatchProcessing] = useState(false);
     const [batchSummary, setBatchSummary] = useState(null);
 
+    // Visual Assets Inventory (for collapsed Missing Images gallery)
+    const [visualFiles, setVisualFiles] = useState([]);
+    const [visualsLoaded, setVisualsLoaded] = useState(false);
+
     useEffect(() => {
         loadInventory();
+        loadVisuals();
+        const onVisualUpdate = (e) => {
+            if (e.detail?.target === 'visuals' && e.detail?.filename) {
+                if (e.detail?.url) {
+                    setVisualFiles((prev) => (prev.includes(e.detail.filename) ? prev : [...prev, e.detail.filename]));
+                } else {
+                    setVisualFiles((prev) => prev.filter((f) => f !== e.detail.filename));
+                }
+            }
+        };
+        window.addEventListener('visual-image-updated', onVisualUpdate);
+        return () => window.removeEventListener('visual-image-updated', onVisualUpdate);
     }, []);
+
+    const loadVisuals = async () => {
+        const res = await listServerVisuals();
+        if (!res.error) {
+            setVisualFiles(res.visuals || []);
+        }
+        setVisualsLoaded(true);
+    };
+
+    const missingVisuals = useMemo(() => {
+        const allEntries = getUniqueVisualEntries(phrasesData.sections, visualFiles);
+        return allEntries.filter((entry) => !entry.exists);
+    }, [visualFiles]);
 
     useEffect(() => {
         return () => {
@@ -825,7 +856,7 @@ const TeacherDashboard = ({ onBack }) => {
                         onChange={(e) => setSelectedSection(e.target.value)}
                         className="td-select"
                     >
-                        <option value="all">All Sections (6)</option>
+                        <option value="all">All Sections ({phrasesData.sections.length})</option>
                         {phrasesData.sections.map((s) => (
                             <option key={s.id} value={s.id}>{s.title}</option>
                         ))}
@@ -862,6 +893,66 @@ const TeacherDashboard = ({ onBack }) => {
                         <span className="material-symbols-outlined">close</span>
                     </button>
                 </div>
+            )}
+
+            {/* Collapsed Missing Images Gallery (Superadmin-only) */}
+            {visualsLoaded && (
+                <details className="td-card td-card-links td-missing-images-card">
+                    <summary className="td-links-summary">
+                        <div>
+                            <span className="td-eyebrow">Visual Assets · Optional</span>
+                            <h3>
+                                {missingVisuals.length > 0
+                                    ? `Missing Images (${missingVisuals.length})`
+                                    : 'All Phrase Images Uploaded'}
+                            </h3>
+                        </div>
+                        <span className="td-acc-right">
+                            <span className={`td-acc-count ${missingVisuals.length === 0 ? 'has-some' : ''}`}>
+                                {missingVisuals.length > 0 ? `${missingVisuals.length} missing` : 'Complete'}
+                            </span>
+                            <span className="material-symbols-outlined td-chevron">expand_more</span>
+                        </span>
+                    </summary>
+
+                    <div className="td-links-body">
+                        {missingVisuals.length === 0 ? (
+                            <p className="td-links-hint">
+                                Every visual referenced in your prayer sections is saved on disk in <code>public/assets/visuals/</code>.
+                            </p>
+                        ) : (
+                            <>
+                                <p className="td-links-hint">
+                                    Drop any PNG, JPG, or WebP here. Each image is resized to a lightweight PNG (max 1024px) and saved straight to <code>public/assets/visuals/</code> so it appears everywhere — even offline.
+                                </p>
+                                <div className="td-missing-images-grid">
+                                    {missingVisuals.map((entry) => (
+                                        <div key={entry.filename} className="td-missing-image-tile">
+                                            <div className="td-missing-image-meta">
+                                                <span className="td-missing-image-sections">
+                                                    {entry.sectionTitles.join(' · ')}
+                                                </span>
+                                                <span className="td-missing-image-used">
+                                                    Used by {entry.phraseIds.length} phrase{entry.phraseIds.length === 1 ? '' : 's'}
+                                                </span>
+                                            </div>
+                                            <MissingImageDropBox
+                                                targetPath={entry.path}
+                                                filename={entry.filename}
+                                                description={entry.description}
+                                                onUploaded={() => {
+                                                    setVisualFiles((prev) =>
+                                                        prev.includes(entry.filename) ? prev : [...prev, entry.filename]
+                                                    );
+                                                }}
+                                            />
+                                        </div>
+                                    ))}
+                                </div>
+                            </>
+                        )}
+                    </div>
+                </details>
             )}
 
             {/* Sections List */}

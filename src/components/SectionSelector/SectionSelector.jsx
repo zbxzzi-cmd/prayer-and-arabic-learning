@@ -6,12 +6,14 @@ import PrayerModeService, { PRAYER_MODES } from '../../services/PrayerModeServic
 import AuthService from '../../services/AuthService';
 
 const SECTION_ICONS = {
-    takbir:   'front_hand',
-    fatiha:   'auto_stories',
-    ikhlas:   'flare',
-    ruku:     'keyboard_arrow_down',
-    sujood:   'person_celebrate',
-    tasbihat: 'format_quote',
+    takbir:    'front_hand',
+    fatiha:    'auto_stories',
+    ikhlas:    'flare',
+    ruku:      'keyboard_arrow_down',
+    sujood:    'person_celebrate',
+    tashahhud: 'self_improvement',
+    tasbihat:  'format_quote',
+    tasleem:   'spa',
 };
 
 const allSectionIds = phrasesData.sections.map(s => s.id);
@@ -178,9 +180,9 @@ const SectionSelector = ({ onSelectSection, onOpenTeacherMode, onOpenFollowAlong
                 <div className="journey-map-wrap">
                     {/* Decorative S-curve path */}
                     <div className="path-bg" aria-hidden="true">
-                        <svg viewBox="0 0 400 1200" fill="none" preserveAspectRatio="xMidYMin meet">
+                        <svg viewBox="0 0 400 1680" fill="none" preserveAspectRatio="xMidYMid meet">
                             <path
-                                d="M200 0C200 150 50 150 50 300C50 450 350 450 350 600C350 750 200 750 200 900"
+                                d="M200 0C200 120 280 120 280 240C280 360 200 360 200 480C200 600 120 600 120 720C120 840 200 840 200 960C200 1080 280 1080 280 1200C280 1320 200 1320 200 1440C200 1560 120 1560 120 1680"
                                 style={{ stroke: 'var(--color-outline)' }}
                                 strokeWidth="4"
                                 strokeDasharray="12 12"
@@ -679,7 +681,7 @@ const SectionSelector = ({ onSelectSection, onOpenTeacherMode, onOpenFollowAlong
 
                 .path-bg {
                     position: absolute;
-                    inset: 0;
+                    inset: 88px 0 110px;
                     display: flex;
                     justify-content: center;
                     pointer-events: none;

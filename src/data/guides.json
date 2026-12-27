@@ -117,6 +117,22 @@
           "transliteration": "Astaghfirullaha Rabbi wa atoobu ilayh",
           "translation": "I seek forgiveness from Allah, my Lord, and I repent to Him",
           "instruction": "Rise to sit upright calmly between the two prostrations before performing the second Sajdah."
+        },
+        {
+          "step": 7,
+          "title": "Tashahhud (Testimony of Faith)",
+          "arabic": "أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ، اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ وَآلِ مُحَمَّدٍ",
+          "transliteration": "Ash-hadu an la ilaha illal-lawhu waHdahu la shareeka lah, wa ash-hadu anna MuHammadan 3abduhu wa rasooluh, Allahumma salli 3ala MuHammadin wa Aali MuHammad",
+          "translation": "I bear witness that there is no god but Allah, alone, without partner, and I bear witness that Muhammad is His servant and His Messenger. O Allah, send blessings upon Muhammad and the family of Muhammad.",
+          "instruction": "After the second prostration of the 2nd Rak'ah (and the final Rak'ah), sit calmly facing the Qibla with hands resting on your thighs and recite Tashahhud. Saying just \"Al-Hamdu lil-lah\" before Tashahhud is a great shorter mustahab opening. In 3- and 4-Rak'ah prayers, rise for the next Rak'ah after Tashahhud."
+        },
+        {
+          "step": 8,
+          "title": "Tasleem (Concluding Salam)",
+          "arabic": "السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ",
+          "transliteration": "As-salamu 3alaykum wa raHmatul-lawhi wa barakatuh",
+          "translation": "Peace be upon you all, and the mercy of Allah and His blessings",
+          "instruction": "After the final Tashahhud, stay seated calmly facing the Qibla (without turning your head right or left) and recite the concluding Salam (saying just \"As-salamu 3alaykum\" is the absolute wajib minimum). Optionally finish by reciting Allahu Akbar 3 times while raising your hands gently."
         }
       ]
     },

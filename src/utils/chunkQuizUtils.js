@@ -24,6 +24,10 @@ export const WORD_KEY_LABELS = {
   salawat: 'Salawat',
   istighfar: 'Istighfar',
   tawbah: 'Tawbah',
+  ashhadu: 'Ash-hadu',
+  salam: 'Salam',
+  rahmah: 'RaHmah',
+  barakah: 'Barakah',
 };
 
 export function getWordKeyLabel(wordKey) {
@@ -51,7 +55,14 @@ export function sectionHasMasteryChunks(phrases, minUnique = 3) {
  * ('round_1', 'round_2', ...) 100% backward compatible.
  */
 export function getLevel2RoundIdPrefix(sectionId, mode) {
-  if ((sectionId === 'ruku' || sectionId === 'sujood' || sectionId === 'tasbihat') && mode === 'simple') {
+  if (
+    (sectionId === 'ruku' ||
+      sectionId === 'sujood' ||
+      sectionId === 'tashahhud' ||
+      sectionId === 'tasbihat' ||
+      sectionId === 'tasleem') &&
+    mode === 'simple'
+  ) {
     return 'simple_';
   }
   return '';

@@ -1793,6 +1793,298 @@
       ]
     },
     {
+      "id": "tashahhud",
+      "title": "Tashahhud",
+      "description": "The testimony of faith recited while seated in the 2nd and final Rak'ah",
+      "phrases": [
+        {
+          "id": "tashahhud_opening",
+          "mode": "full",
+          "category": "mustahab",
+          "arabic": "بِسْمِ اللَّهِ وَبِاللَّهِ وَالْحَمْدُ لِلَّهِ وَخَيْرُ الْأَسْمَاءِ لِلَّهِ",
+          "transliteration": "Bismil-lahi wa bil-lahi wal-Hamdu lil-lahi wa khayrul-asma-ee lil-lah",
+          "translation": "In the name of Allah, by Allah, all praise is for Allah, and the best of names belong to Allah",
+          "fiqhNote": "Saying just \"Al-Hamdu lil-lah\" before Tashahhud is also a great shorter mustahab option.",
+          "chunks": [
+            {
+              "arabic": "بِسْمِ اللَّهِ",
+              "transliteration": "Bismil-lahi",
+              "meaning": "In the name of Allah",
+              "wordKey": "allah"
+            },
+            {
+              "arabic": "وَبِاللَّهِ",
+              "transliteration": "wa bil-lahi",
+              "meaning": "and by Allah",
+              "wordKey": "allah"
+            },
+            {
+              "arabic": "وَالْحَمْدُ لِلَّهِ",
+              "transliteration": "wal-Hamdu lil-lahi",
+              "meaning": "and all praise is for Allah",
+              "wordKey": "hamd"
+            },
+            {
+              "arabic": "وَخَيْرُ الْأَسْمَاءِ لِلَّهِ",
+              "transliteration": "wa khayrul-asma-ee lil-lah",
+              "meaning": "and the best of names belong to Allah"
+            }
+          ],
+          "audio": "/audio/tashahhud_opening.mp3",
+          "image": "/assets/visuals/tashahhud_sitting.png",
+          "visual_description": "Seated calmly after the second prostration, opening Tashahhud with praise and the best of Allah's names",
+          "feedback_guide": {
+            "key_points": [
+              "Saying just 'Al-Hamdu lil-lah' before Tashahhud is also a great shorter mustahab option",
+              "Keep the Lam in 'Bismil-lahi', 'bil-lahi', and 'lil-lahi' light (Tarqiq) after the 'i' sound",
+              "Clear sharp Ha (ح) in 'wal-Hamdu'"
+            ],
+            "common_errors": [
+              "Making the Lam in 'lillahi' heavy instead of light",
+              "Softening the Ha (ح) in 'wal-Hamdu'"
+            ],
+            "tajweed_rules": [
+              "Tarqiq (lightness) on Lam of Allah after Kasrah",
+              "Izhar and clear moon-letter Lam in 'al-Hamdu' and 'al-asma-ee'"
+            ],
+            "definitions": [
+              {
+                "term": "Shorter Mustahab Opening",
+                "definition": "Saying just 'Al-Hamdu lil-lah' before Tashahhud is also a great shorter mustahab option."
+              },
+              {
+                "term": "Khayrul-Asma' (خَيْرُ الْأَسْمَاءِ)",
+                "definition": "The best and most beautiful names (Al-Asma' al-Husna) belong to Allah alone."
+              }
+            ]
+          }
+        },
+        {
+          "id": "tashahhud_1",
+          "mode": "all",
+          "category": "wajib",
+          "arabic": "أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ",
+          "transliteration": "Ash-hadu an la ilaha illal-lawhu waHdahu la shareeka lah",
+          "translation": "I bear witness that there is no god but Allah, alone, without partner",
+          "chunks": [
+            {
+              "arabic": "أَشْهَدُ",
+              "transliteration": "Ash-hadu",
+              "meaning": "I bear witness",
+              "wordKey": "ashhadu"
+            },
+            {
+              "arabic": "أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ",
+              "transliteration": "an la ilaha illal-lawhu",
+              "meaning": "that there is no god but Allah",
+              "wordKey": "allah"
+            },
+            {
+              "arabic": "وَحْدَهُ",
+              "transliteration": "waHdahu",
+              "meaning": "He is alone",
+              "note": "One and alone — affirming pure Tawhid"
+            },
+            {
+              "arabic": "لَا شَرِيكَ لَهُ",
+              "transliteration": "la shareeka lah",
+              "meaning": "with no partner"
+            }
+          ],
+          "audio": "/audio/tashahhud_1.mp3",
+          "image": "/assets/visuals/tashahhud_sitting.png",
+          "visual_description": "Seated upright in stillness, testifying to Allah's absolute oneness",
+          "feedback_guide": {
+            "key_points": [
+              "Recited while seated and completely still",
+              "Soft 'h' (هـ) in 'Ash-hadu', then sharp throat Ha (ح) in 'waHdahu'",
+              "Heavy Lam (Tafkheem) in 'illal-lawhu' after Fatha"
+            ],
+            "common_errors": [
+              "Confusing soft 'h' (هـ) in 'Ash-hadu' with sharp Ha (ح) in 'waHdahu'",
+              "Pausing too abruptly between 'an' and 'la'"
+            ],
+            "tajweed_rules": [
+              "Idgham without ghunnah — 'an la' merges smoothly into 'alla'",
+              "Tafkheem (heaviness) on Lam of Allah in 'illal-lawhu'"
+            ],
+            "definitions": [
+              {
+                "term": "Tashahhud (تَشَهُّد)",
+                "definition": "The act of bearing witness to Allah's Oneness and the Prophethood of Muhammad (s), recited seated after the 2nd prostration of the 2nd and final Rak'ah."
+              }
+            ]
+          }
+        },
+        {
+          "id": "tashahhud_2",
+          "mode": "all",
+          "category": "wajib",
+          "arabic": "وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ",
+          "transliteration": "Wa ash-hadu anna MuHammadan 3abduhu wa rasooluh",
+          "translation": "And I bear witness that Muhammad is His servant and His Messenger",
+          "chunks": [
+            {
+              "arabic": "وَأَشْهَدُ",
+              "transliteration": "Wa ash-hadu",
+              "meaning": "And I bear witness",
+              "wordKey": "ashhadu"
+            },
+            {
+              "arabic": "أَنَّ مُحَمَّدًا",
+              "transliteration": "anna MuHammadan",
+              "meaning": "that Muhammad",
+              "wordKey": "muhammad"
+            },
+            {
+              "arabic": "عَبْدُهُ",
+              "transliteration": "3abduhu",
+              "meaning": "is His servant"
+            },
+            {
+              "arabic": "وَرَسُولُهُ",
+              "transliteration": "wa rasooluh",
+              "meaning": "and His Messenger"
+            }
+          ],
+          "audio": "/audio/tashahhud_2.mp3",
+          "image": "/assets/visuals/tashahhud_sitting.png",
+          "visual_description": "Testifying to the servitude and messengership of Prophet Muhammad (s)",
+          "feedback_guide": {
+            "key_points": [
+              "Hold the Shaddah with gentle nasalization (Ghunnah) on Noon in 'anna'",
+              "Sharp throat Ha (ح) and doubled Meem in 'MuHammadan'",
+              "Clear deep throat Ayn (ع) in '3abduhu'"
+            ],
+            "common_errors": [
+              "Skipping the doubled Meem in 'MuHammadan'",
+              "Pronouncing '3abduhu' as 'abduhu' without the Ayn (ع)"
+            ],
+            "tajweed_rules": [
+              "Ghunnah (nasal hum) on Noon Mushaddadah in 'anna'",
+              "Izhar — clear Tanween before throat letter Ayn (ع) in 'MuHammadan 3abduhu'"
+            ],
+            "definitions": [
+              {
+                "term": "3abduhu wa Rasooluh",
+                "definition": "His servant and His Messenger — reminding us of Prophet Muhammad's (s) humility before Allah and his honored role as Allah's final Messenger."
+              }
+            ]
+          }
+        },
+        {
+          "id": "tashahhud_salawat",
+          "audioId": "sujood_salawat",
+          "mode": "all",
+          "category": "wajib",
+          "arabic": "اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ وَآلِ مُحَمَّدٍ",
+          "transliteration": "Allahumma salli 3ala MuHammadin wa Aali MuHammad",
+          "translation": "O Allah, send blessings upon Muhammad and the family of Muhammad",
+          "chunks": [
+            {
+              "arabic": "اللَّهُمَّ",
+              "transliteration": "Allahumma",
+              "meaning": "O Allah",
+              "wordKey": "allah"
+            },
+            {
+              "arabic": "صَلِّ عَلَىٰ",
+              "transliteration": "salli 3ala",
+              "meaning": "send blessings upon",
+              "wordKey": "salawat",
+              "note": "Obligatory (wajib) inside Tashahhud"
+            },
+            {
+              "arabic": "مُحَمَّدٍ",
+              "transliteration": "MuHammad",
+              "meaning": "Muhammad",
+              "wordKey": "muhammad"
+            },
+            {
+              "arabic": "وَآلِ مُحَمَّدٍ",
+              "transliteration": "wa Aali MuHammad",
+              "meaning": "and the family of Muhammad",
+              "wordKey": "aal"
+            }
+          ],
+          "audio": "/audio/salawat.mp3",
+          "image": "/assets/visuals/tashahhud_sitting.png",
+          "visual_description": "Sending obligatory blessings upon Prophet Muhammad (s) and his purified family at the close of Tashahhud",
+          "feedback_guide": {
+            "key_points": [
+              "Obligatory (wajib) as the 3rd line of Tashahhud",
+              "Same pronunciation and audio as the Salawat in Rukoo and Sujood",
+              "Clear heavy Saad (ص) and doubled Lam in 'salli'"
+            ],
+            "common_errors": [
+              "Forgetting to include Salawat at the end of Tashahhud",
+              "Separating 'Aali' from 'MuHammad'"
+            ],
+            "tajweed_rules": [
+              "Shaddah emphasis on Lam of 'salli' and Meem of 'MuHammad'",
+              "Clear articulation of Ayn (ع) in '3ala'"
+            ],
+            "definitions": [
+              {
+                "term": "Wajib Salawat in Tashahhud",
+                "definition": "While Salawat is mustahab in Rukoo and Sujood, in Ja'fari fiqh sending blessings on Muhammad and Aali Muhammad is an obligatory (wajib) part of Tashahhud."
+              }
+            ]
+          }
+        },
+        {
+          "id": "tashahhud_closing",
+          "mode": "full",
+          "category": "mustahab",
+          "arabic": "وَتَقَبَّلْ شَفَاعَتَهُ وَارْفَعْ دَرَجَتَهُ",
+          "transliteration": "Wa taqabbal shafa3atahu warfa3 darajatah",
+          "translation": "And accept his intercession and raise his rank",
+          "chunks": [
+            {
+              "arabic": "وَتَقَبَّلْ",
+              "transliteration": "Wa taqabbal",
+              "meaning": "And accept"
+            },
+            {
+              "arabic": "شَفَاعَتَهُ",
+              "transliteration": "shafa3atahu",
+              "meaning": "his intercession",
+              "note": "Asking Allah to accept Prophet Muhammad's (s) intercession for the believers"
+            },
+            {
+              "arabic": "وَارْفَعْ دَرَجَتَهُ",
+              "transliteration": "warfa3 darajatah",
+              "meaning": "and raise his rank"
+            }
+          ],
+          "audio": "/audio/tashahhud_closing.mp3",
+          "image": "/assets/visuals/tashahhud_sitting.png",
+          "visual_description": "A heartfelt recommended closing supplication after Salawat in Tashahhud",
+          "feedback_guide": {
+            "key_points": [
+              "Deep Qaf (ق) and doubled Ba in 'taqabbal'",
+              "Clear Ayn (ع) in both 'shafa3atahu' and 'warfa3'",
+              "Heavy Ra (ر) in 'warfa3' and 'darajatah'"
+            ],
+            "common_errors": [
+              "Softening Qaf (ق) into a regular K",
+              "Skipping the final Ayn (ع) in 'warfa3'"
+            ],
+            "tajweed_rules": [
+              "Tafkheem (heaviness) on Qaf (ق) and Ra (ر) after Fatha",
+              "Shaddah emphasis on Ba in 'taqabbal'"
+            ],
+            "definitions": [
+              {
+                "term": "Shafa'ah (شَفَاعَة)",
+                "definition": "Intercession — asking Allah to accept the Prophet's (s) plea on behalf of believers on the Day of Judgment."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
       "id": "tasbihat",
       "title": "Tasbeehat (Rak'ah 3 & 4)",
       "description": "The recitation for the 3rd and 4th units of prayer — choose between Surah Al-Fatiha (once) or Tasbeehat Al-Arba'ah (1x or 3x)",
@@ -1995,6 +2287,239 @@
               "audio": "/audio/sujood_2.mp3"
             }
           ]
+        }
+      ]
+    },
+    {
+      "id": "tasleem",
+      "title": "Tasleem (Salam)",
+      "description": "The concluding greetings of peace that end the prayer",
+      "phrases": [
+        {
+          "id": "tasleem_1",
+          "mode": "full",
+          "category": "mustahab",
+          "arabic": "السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ",
+          "transliteration": "As-salamu 3alayka ayyuhan-nabiyyu wa raHmatul-lawhi wa barakatuh",
+          "translation": "Peace be upon you, O Prophet, and the mercy of Allah and His blessings",
+          "chunks": [
+            {
+              "arabic": "السَّلَامُ",
+              "transliteration": "As-salamu",
+              "meaning": "Peace",
+              "wordKey": "salam"
+            },
+            {
+              "arabic": "عَلَيْكَ",
+              "transliteration": "3alayka",
+              "meaning": "be upon you"
+            },
+            {
+              "arabic": "أَيُّهَا النَّبِيُّ",
+              "transliteration": "ayyuhan-nabiyyu",
+              "meaning": "O Prophet",
+              "note": "Addressing Prophet Muhammad (s) with humility as the prayer concludes"
+            },
+            {
+              "arabic": "وَرَحْمَةُ اللَّهِ",
+              "transliteration": "wa raHmatul-lawhi",
+              "meaning": "and Allah's mercy",
+              "wordKey": "rahmah",
+              "note": "Shares the same root of mercy as Ar-RaHmaan & Ar-RaHeem"
+            },
+            {
+              "arabic": "وَبَرَكَاتُهُ",
+              "transliteration": "wa barakatuh",
+              "meaning": "and His blessings",
+              "wordKey": "barakah"
+            }
+          ],
+          "audio": "/audio/tasleem_1.mp3",
+          "image": "/assets/visuals/tasleem_salam.png",
+          "visual_description": "Seated facing the Qibla, offering peace, mercy, and blessings upon the Prophet (s)",
+          "feedback_guide": {
+            "key_points": [
+              "Stay seated facing the Qibla (do not turn your head right or left)",
+              "Sun letters: skip the 'l' in 'As-salamu' and 'an-nabiyyu'",
+              "Sharp throat Ha (ح) in 'raHmatul-lawhi', heavy Lam after Dhamma"
+            ],
+            "common_errors": [
+              "Turning the head to the right/left during Salam",
+              "Skipping the doubled Ya in 'ayyuhan-nabiyyu'"
+            ],
+            "tajweed_rules": [
+              "Sun Letters (Shamssiyah) — Seen (س) in 'As-salamu' and Noon (ن) in 'an-nabiyyu'",
+              "Ghunnah on Noon Mushaddadah in 'an-nabiyyu'",
+              "Tafkheem (heaviness) on Lam of Allah in 'raHmatul-lawhi'"
+            ],
+            "definitions": [
+              {
+                "term": "Facing the Qibla",
+                "definition": "In Shia Ithna Ashari fiqh, remain seated facing the Qibla calmly throughout Tasleem rather than turning the head right and left."
+              }
+            ]
+          }
+        },
+        {
+          "id": "tasleem_2",
+          "mode": "full",
+          "category": "mustahab",
+          "arabic": "السَّلَامُ عَلَيْنَا وَعَلَىٰ عِبَادِ اللَّهِ الصَّالِحِينَ",
+          "transliteration": "As-salamu 3alayna wa 3ala 3ibadil-lahiss-sawliHeen",
+          "translation": "Peace be upon us and upon the righteous servants of Allah",
+          "chunks": [
+            {
+              "arabic": "السَّلَامُ",
+              "transliteration": "As-salamu",
+              "meaning": "Peace",
+              "wordKey": "salam"
+            },
+            {
+              "arabic": "عَلَيْنَا",
+              "transliteration": "3alayna",
+              "meaning": "be upon us"
+            },
+            {
+              "arabic": "وَعَلَىٰ عِبَادِ اللَّهِ",
+              "transliteration": "wa 3ala 3ibadil-lahi",
+              "meaning": "and upon the servants of Allah"
+            },
+            {
+              "arabic": "الصَّالِحِينَ",
+              "transliteration": "ass-sawliHeen",
+              "meaning": "the righteous",
+              "note": "Includes the angels, Prophets, Ahlulbayt (a.s.), and all righteous believers"
+            }
+          ],
+          "audio": "/audio/tasleem_2.mp3",
+          "image": "/assets/visuals/tasleem_salam.png",
+          "visual_description": "Sending peace upon ourselves and all righteous servants of Allah throughout creation",
+          "feedback_guide": {
+            "key_points": [
+              "Light Lam (Tarqiq) in '3ibadil-lahi' because '3ibadi' ends with Kasrah",
+              "Heavy Saad (ص) sun letter in 'as-sawliHeen'",
+              "Sharp throat Ha (ح) in 'as-sawliHeen'"
+            ],
+            "common_errors": [
+              "Pronouncing Lam in '3ibadil-lahi' heavy instead of light",
+              "Softening Saad (ص) into a regular 's'"
+            ],
+            "tajweed_rules": [
+              "Tarqiq (lightness) on Lam of Allah after Kasrah in '3ibadil-lahi'",
+              "Sun Letter + Tafkheem on Saad (ص) in 'as-sawliHeen'"
+            ],
+            "definitions": [
+              {
+                "term": "Light Lam in 3ibadil-lahi",
+                "definition": "The name Allah is pronounced light/thin (Tarqiq) whenever the letter directly before it carries a Kasrah ('i'), as in 'Bismil-lahi' and '3ibadil-lahi'."
+              }
+            ]
+          }
+        },
+        {
+          "id": "tasleem_3",
+          "mode": "all",
+          "category": "wajib",
+          "arabic": "السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ",
+          "transliteration": "As-salamu 3alaykum wa raHmatul-lawhi wa barakatuh",
+          "translation": "Peace be upon you all, and the mercy of Allah and His blessings",
+          "fiqhNote": "Saying just \"As-salamu 3alaykum\" is the absolute wajib minimum to conclude your prayer.",
+          "chunks": [
+            {
+              "arabic": "السَّلَامُ",
+              "transliteration": "As-salamu",
+              "meaning": "Peace",
+              "wordKey": "salam"
+            },
+            {
+              "arabic": "عَلَيْكُمْ",
+              "transliteration": "3alaykum",
+              "meaning": "be upon you all"
+            },
+            {
+              "arabic": "وَرَحْمَةُ اللَّهِ",
+              "transliteration": "wa raHmatul-lawhi",
+              "meaning": "and Allah's mercy",
+              "wordKey": "rahmah",
+              "note": "Shares the same root of mercy as Ar-RaHmaan & Ar-RaHeem"
+            },
+            {
+              "arabic": "وَبَرَكَاتُهُ",
+              "transliteration": "wa barakatuh",
+              "meaning": "and His blessings",
+              "wordKey": "barakah"
+            }
+          ],
+          "audio": "/audio/tasleem_3.mp3",
+          "image": "/assets/visuals/tasleem_salam.png",
+          "visual_description": "Concluding the prayer seated facing the Qibla with peace, mercy, and blessings",
+          "feedback_guide": {
+            "key_points": [
+              "Saying just 'As-salamu 3alaykum' is the absolute wajib minimum to conclude your prayer",
+              "Stay seated facing the Qibla with serenity",
+              "Heavy Lam in 'raHmatul-lawhi' after Dhamma, clear throat Ha (ح)"
+            ],
+            "common_errors": [
+              "Rushing to stand up before finishing the final Salam",
+              "Softening Ha (ح) in 'raHmatul-lawhi'"
+            ],
+            "tajweed_rules": [
+              "Sun Letter — skip the 'l' in 'As-salamu'",
+              "Tafkheem (heaviness) on Lam of Allah in 'raHmatul-lawhi'"
+            ],
+            "definitions": [
+              {
+                "term": "Minimum Wajib Salam",
+                "definition": "Saying just 'As-salamu 3alaykum' is the absolute wajib minimum to conclude your prayer, while completing 'wa raHmatul-lawhi wa barakatuh' is strongly recommended."
+              }
+            ]
+          }
+        },
+        {
+          "id": "tasleem_takbir_3x",
+          "audioId": "takbir_1",
+          "mode": "full",
+          "category": "mustahab",
+          "arabic": "اللَّهُ أَكْبَر",
+          "transliteration": "Ullahu Akbar (3 times)",
+          "translation": "Allah is Greater than anything we can imagine",
+          "fiqhNote": "Recite 3× while raising your hands gently after Salam.",
+          "chunks": [
+            {
+              "arabic": "اللَّهُ",
+              "transliteration": "Allahu",
+              "meaning": "Allah",
+              "wordKey": "allah"
+            },
+            {
+              "arabic": "أَكْبَر",
+              "transliteration": "Akbar",
+              "meaning": "is Greater",
+              "wordKey": "akbar"
+            }
+          ],
+          "audio": "/audio/takbir.mp3",
+          "image": "/assets/visuals/takbir_1_hands.png",
+          "visual_description": "Gently raising both hands to the ears three times at the joyful conclusion of prayer",
+          "feedback_guide": {
+            "key_points": [
+              "Recite 3× while raising your hands gently after Salam",
+              "Same pronunciation and audio as the opening Takbiratul Ihram",
+              "Heavy Lam in Allah and sharp K in Akbar"
+            ],
+            "common_errors": [
+              "Skipping the Shaddah on Lam in Allah"
+            ],
+            "tajweed_rules": [
+              "Tafkheem (heaviness) on Lam of Allah and Ra in Akbar"
+            ],
+            "definitions": [
+              {
+                "term": "Closing Takbirat (Mustahab)",
+                "definition": "After finishing Salam, it is recommended to say 'Allahu Akbar' 3 times while gently raising both hands level with your ears."
+              }
+            ]
+          }
         }
       ]
     }

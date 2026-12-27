@@ -130,6 +130,11 @@ const VerseBreakdownPanel = ({ phrase, studentVoice }) => {
                         <strong>Word by Word</strong>. Tap any piece to listen as many times as you like,
                         record yourself, and get instant AI pronunciation feedback before putting the full verse together!
                     </p>
+                    {phrase?.fiqhNote && (
+                        <p className="breakdown-fiqh-note">
+                            <strong>Fiqh note:</strong> {phrase.fiqhNote}
+                        </p>
+                    )}
                 </div>
             )}
 
@@ -444,6 +449,7 @@ const LearningView = ({ section, onComplete, onBack, onOpenTeacherMode }) => {
     const phrases = PrayerModeService.getPhrasesForSection(section, prayerMode, rak3Option);
     const [unlockedIndex, setUnlockedIndex] = useState(0);
     const [listenCounts, setListenCounts] = useState({});
+    const [audioStatusMap, setAudioStatusMap] = useState({});
     const [latestFeedback, setLatestFeedback] = useState(null);
     const [isSectionFinished, setIsSectionFinished] = useState(false);
     const [hasAwardedModule, setHasAwardedModule] = useState(false);
@@ -530,7 +536,8 @@ const LearningView = ({ section, onComplete, onBack, onOpenTeacherMode }) => {
     };
 
     const getListenCount = (id) => listenCounts[id] || 0;
-    const canRecord = (id) => getListenCount(id) >= 3;
+    const isAudioMissing = audioStatusMap[currentPhrase.id] === 'missing';
+    const canRecord = (id) => getListenCount(id) >= 3 || audioStatusMap[id] === 'missing';
     const remainingListens = Math.max(0, 3 - getListenCount(currentPhrase.id));
     const hasPassedCurrent = Boolean(latestFeedback?.passed);
     const isSuperAdmin = AuthService.isSuperAdmin();
@@ -667,9 +674,18 @@ const LearningView = ({ section, onComplete, onBack, onOpenTeacherMode }) => {
                                     src={currentPhrase.audio}
                                     phraseId={currentPhrase.id}
                                     onEnded={() => handleAudioEnd(currentPhrase.id)}
+                                    onAvailabilityChange={(status) => {
+                                        const pid = currentPhrase.id;
+                                        setAudioStatusMap(prev => (prev[pid] === status ? prev : { ...prev, [pid]: status }));
+                                    }}
                                 />
 
                                 <div className="practice-dock-record">
+                                    {isAudioMissing && (
+                                        <p className="dhikr-once-note" role="status">
+                                            Teacher audio coming soon — you can still practice or continue.
+                                        </p>
+                                    )}
                                     {isThreeTimesDhikr && (
                                         <p className="dhikr-once-note" role="note">
                                             Recite once clearly here — say it 3 times in prayer.
@@ -705,8 +721,8 @@ const LearningView = ({ section, onComplete, onBack, onOpenTeacherMode }) => {
                             </div>
                         )}
 
-                        {/* Show bold Next Verse button ONLY once the learner passes */}
-                        {hasPassedCurrent && (
+                        {/* Show compact Next Verse pill after passing; subtle Skip link only when teacher audio is missing */}
+                        {hasPassedCurrent ? (
                             <div className="focus-pass-action">
                                 <button
                                     type="button"
@@ -716,7 +732,17 @@ const LearningView = ({ section, onComplete, onBack, onOpenTeacherMode }) => {
                                     {unlockedIndex === phrases.length - 1 ? 'Finish Module' : 'Next Verse →'}
                                 </button>
                             </div>
-                        )}
+                        ) : isAudioMissing ? (
+                            <div className="focus-pass-action">
+                                <button
+                                    type="button"
+                                    className="focus-skip-link"
+                                    onClick={handleNext}
+                                >
+                                    {unlockedIndex === phrases.length - 1 ? 'Finish module →' : 'Skip for now →'}
+                                </button>
+                            </div>
+                        ) : null}
 
                         {/* Bottom-pinned dock: Break down the verse + arrows + Superadmin link */}
                         <div className="focus-bottom-dock">

@@ -2184,7 +2184,7 @@
     display: inline-flex;
 }
 
-/* Only show bold Next Verse CTA after passing */
+/* Compact centered Next Verse pill after passing */
 .focus-pass-action {
     width: 100%;
     display: flex;
@@ -2192,15 +2192,53 @@
 }
 
 .focus-pass-action .complete-btn--primary {
-    width: 100%;
-    max-width: 320px;
-    padding: 14px 26px;
+    width: auto;
+    max-width: none;
+    padding: 10px 24px;
+    font-size: 0.9rem;
     border-radius: 999px;
     background: var(--color-primary);
     color: var(--color-on-primary);
     border: none;
-    box-shadow: 0 8px 20px color-mix(in srgb, var(--color-primary) 26%, transparent);
-    font-weight: 800;
+    box-shadow: 0 6px 16px color-mix(in srgb, var(--color-primary) 22%, transparent);
+    font-weight: 700;
+}
+
+/* Subtle secondary text link when teacher audio isn't recorded yet */
+.focus-skip-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 12px;
+    border: none;
+    background: transparent;
+    color: var(--color-on-surface-variant);
+    font-family: var(--font-headline);
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    border-radius: 999px;
+    transition: color 160ms ease, background-color 160ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .focus-skip-link:hover {
+        color: var(--color-primary);
+        background: color-mix(in srgb, var(--color-primary) 7%, transparent);
+    }
+}
+
+.breakdown-fiqh-note {
+    margin: 10px 0 0;
+    padding-top: 10px;
+    border-top: 1px dashed color-mix(in srgb, var(--color-primary) 20%, transparent);
+    font-size: 0.84rem;
+    line-height: 1.45;
+    color: var(--color-on-surface-variant);
+}
+
+.breakdown-fiqh-note strong {
+    color: var(--color-primary);
 }
 
 /* Soft, gentle rounded tinted border on Feedback Card (replaces sharp left stripe) */
