@@ -215,7 +215,6 @@ function buildPrayerSteps(rakaatCount, prayerMode = null, rak3Option = RAK3_OPTI
             posture: 'standing',
             postureLabel: `Rik'a ${r} · Standing (Qiyam)`,
             title: idx === 0 ? 'Surah Al-Fatiha' : null,
-            subtitle: idx === 0 ? 'Recited quietly (in a whisper)' : null,
             showRak3Switcher: idx === 0,
             arabic: p.arabic,
             transliteration: p.transliteration,
@@ -228,9 +227,9 @@ function buildPrayerSteps(rakaatCount, prayerMode = null, rak3Option = RAK3_OPTI
         const tasbih1x = tasbihat.find(p => p.id === 'tasbihat_1x') || {
           id: 'tasbihat_1x',
           arabic: 'سُبْحَانَ اللَّهِ وَالْحَمْدُ لِلَّهِ وَلَا إِلَٰهَ إِلَّا اللَّهُ وَاللَّهُ أَكْبَرُ',
-          transliteration: 'SubHaanallahi wal-Hamdu lillahi wa la ilaha illallahu wallahu Akbar',
-          translation: 'Glory be to Allah, all praise is due to Allah, there is no god but Allah, and Allah is the Greatest',
         };
+        const tasbihTranslit = 'SubHaanal-lahi wal-Hamdu lil-lahi wala ilaha illal-lahu wal-lahu Akbar';
+        const tasbihTranslation = 'Glory be to Allah, and all praise is due to Allah, and there is no god but Allah, and Allah is Greater than anything we can imagine';
 
         if (rak3Option === RAK3_OPTIONS.TASBIHAT_1X) {
           steps.push({
@@ -239,11 +238,10 @@ function buildPrayerSteps(rakaatCount, prayerMode = null, rak3Option = RAK3_OPTI
             posture: 'standing',
             postureLabel: `Rik'a ${r} · Standing (Qiyam)`,
             title: 'Tasbihat al-Arba3a (1×)',
-            subtitle: 'Recited quietly (in a whisper)',
             showRak3Switcher: true,
             arabic: tasbih1x.arabic,
-            transliteration: tasbih1x.transliteration,
-            translation: tasbih1x.translation,
+            transliteration: tasbihTranslit,
+            translation: tasbihTranslation,
             phraseId: 'tasbihat_1x',
             audio: tasbih1x.audio || null,
           });
@@ -256,12 +254,11 @@ function buildPrayerSteps(rakaatCount, prayerMode = null, rak3Option = RAK3_OPTI
               posture: 'standing',
               postureLabel: `Rik'a ${r} · Standing (Qiyam)`,
               title: rep === 1 ? 'Tasbihat al-Arba3a (3×)' : null,
-              subtitle: rep === 1 ? 'Recited quietly (in a whisper)' : null,
               showRak3Switcher: rep === 1,
               repTag: repLabel,
               arabic: tasbih1x.arabic,
-              transliteration: tasbih1x.transliteration,
-              translation: tasbih1x.translation,
+              transliteration: tasbihTranslit,
+              translation: tasbihTranslation,
               phraseId: 'tasbihat_1x',
               audio: tasbih1x.audio || null,
             });
