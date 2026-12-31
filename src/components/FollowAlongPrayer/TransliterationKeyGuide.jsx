@@ -8,7 +8,7 @@ const KEY_ITEMS = [
     id: 'translit_key_H',
     symbol: 'H',
     arabic: 'ح',
-    desc: 'Sharp throat H (from middle of throat)',
+    desc: 'Sharp throat H (middle of throat)',
   },
   {
     id: 'translit_key_h',
@@ -27,9 +27,30 @@ const KEY_ITEMS = [
     symbol: 'll / nn',
     arabic: 'ّ',
     isShaddah: true,
-    desc: 'Shaddah — hold/stress the letter twice as long',
+    desc: 'Shaddah — hold/stress twice as long',
   },
 ];
+
+const VolumeIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M11 5 6 9H3v6h3l5 4V5Z" />
+    <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+    <path d="M18.5 6a8.5 8.5 0 0 1 0 12" />
+  </svg>
+);
+
+const StopIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" />
+  </svg>
+);
+
+const MicIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="9" y="3" width="6" height="11" rx="3" />
+    <path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6" />
+  </svg>
+);
 
 const TransliterationKeyGuide = () => {
   const [audioStatus, setAudioStatus] = useState({});
@@ -110,7 +131,7 @@ const TransliterationKeyGuide = () => {
         await refreshAvailability();
         window.dispatchEvent(
           new CustomEvent('toast-notification', {
-            detail: { message: 'Pronunciation explanation saved! 🎙️', type: 'success' },
+            detail: { message: 'Pronunciation explanation saved!', type: 'success' },
           })
         );
       };
@@ -128,48 +149,49 @@ const TransliterationKeyGuide = () => {
   };
 
   return (
-    <div className="translit-key-guide" aria-label="Transliteration Key Guide">
-      <div className="key-guide-label">
-        <span className="material-symbols-outlined">translate</span>
-        <span>Pronunciation Key:</span>
+    <div className="translit-key-guide" aria-label="Pronunciation Key Guide">
+      <div className="key-guide-header">
+        <span className="key-guide-title">Pronunciation Key</span>
+        <span className="key-guide-sub">Tap any sound to listen</span>
       </div>
 
-      <div className="key-guide-items">
+      <div className="key-guide-list">
         {KEY_ITEMS.map((item) => {
           const hasAudio = audioStatus[item.id];
           const isPlaying = playingId === item.id;
           const isRec = recordingId === item.id;
 
           return (
-            <div key={item.id} className="key-guide-pill" title={item.desc}>
-              <span className={`key-symbol ${item.isShaddah ? 'shaddah-highlight' : ''}`}>{item.symbol}</span>
-              <span className="key-eq">=</span>
-              <span className="key-arabic">{item.arabic}</span>
+            <div key={item.id} className="key-guide-row">
+              <div className="key-guide-glyphs">
+                <span className={`key-symbol ${item.isShaddah ? 'shaddah-highlight' : ''}`}>{item.symbol}</span>
+                <span className="key-eq">=</span>
+                <span className="key-arabic" dir="rtl">{item.arabic}</span>
+              </div>
+
               <span className="key-short-desc">{item.desc}</span>
 
-              <button
-                type="button"
-                className={`key-audio-btn ${hasAudio ? 'ready' : ''} ${isPlaying ? 'playing' : ''}`}
-                onClick={() => handlePlay(item.id)}
-                title={hasAudio ? `Listen to ${item.symbol} (${item.arabic})` : 'Not recorded yet'}
-              >
-                <span className="material-symbols-outlined">
-                  {isPlaying ? 'stop' : 'volume_up'}
-                </span>
-              </button>
-
-              {isSuperAdmin && (
+              <div className="key-guide-actions">
                 <button
                   type="button"
-                  className={`key-rec-btn ${isRec ? 'recording' : ''}`}
-                  onClick={() => handleToggleRecord(item.id)}
-                  title={isRec ? 'Stop recording' : `Record explanation for ${item.symbol} (${item.arabic})`}
+                  className={`key-audio-btn ${hasAudio ? 'ready' : ''} ${isPlaying ? 'playing' : ''}`}
+                  onClick={() => handlePlay(item.id)}
+                  aria-label={hasAudio ? `Listen to ${item.symbol} (${item.arabic})` : `${item.symbol} not recorded yet`}
                 >
-                  <span className="material-symbols-outlined">
-                    {isRec ? 'stop_circle' : 'mic'}
-                  </span>
+                  {isPlaying ? <StopIcon /> : <VolumeIcon />}
                 </button>
-              )}
+
+                {isSuperAdmin && (
+                  <button
+                    type="button"
+                    className={`key-rec-btn ${isRec ? 'recording' : ''}`}
+                    onClick={() => handleToggleRecord(item.id)}
+                    aria-label={isRec ? 'Stop recording' : `Record ${item.symbol}`}
+                  >
+                    {isRec ? <StopIcon /> : <MicIcon />}
+                  </button>
+                )}
+              </div>
             </div>
           );
         })}

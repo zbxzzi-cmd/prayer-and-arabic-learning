@@ -919,7 +919,7 @@
           "category": "wajib",
           "arabic": "سُبْحَانَ اللَّهِ (×٣)",
           "transliteration": "Subhanallah (3 times)",
-          "translation": "Glory be to Allah (recited 3 times with stillness — minimal obligatory bowing dhikr)",
+          "translation": "Glory be to Allah",
           "chunks": [
             {
               "arabic": "سُبْحَانَ",
@@ -1356,7 +1356,7 @@
           "category": "wajib",
           "arabic": "سُبْحَانَ اللَّهِ (×٣)",
           "transliteration": "Subhanallah (3 times)",
-          "translation": "Glory be to Allah (recited 3 times with forehead on turbah — minimal obligatory prostration dhikr)",
+          "translation": "Glory be to Allah",
           "chunks": [
             {
               "arabic": "سُبْحَانَ",

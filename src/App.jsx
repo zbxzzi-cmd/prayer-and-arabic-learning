@@ -21,6 +21,7 @@ import AuthModal from './components/Auth/AuthModal';
 import AvatarCustomizerModal from './components/Avatar/AvatarCustomizerModal';
 import OnboardingFlow from './components/Auth/OnboardingFlow';
 import FollowAlongPrayer from './components/FollowAlongPrayer/FollowAlongPrayer';
+import PrayerPickerSheet, { DAILY_PRAYERS } from './components/FollowAlongPrayer/PrayerPickerSheet';
 import phrasesData from './data/phrases.json';
 
 function App() {
@@ -29,6 +30,8 @@ function App() {
   const [currentActivity, setCurrentActivity] = useState(null);
   const [isTeacherMode, setIsTeacherMode] = useState(false);
   const [isFollowAlong, setIsFollowAlong] = useState(false);
+  const [isHomePrayerPickerOpen, setIsHomePrayerPickerOpen] = useState(false);
+  const [followAlongInitialPrayer, setFollowAlongInitialPrayer] = useState(DAILY_PRAYERS[0]);
 
   // ── Auth state ─────────────────────────────────────────────────────
   const [currentUser, setCurrentUser] = useState(() => AuthService.getCurrentUser());
@@ -111,7 +114,7 @@ function App() {
   };
 
   const isLearningView = currentActivity === 'pronunciation';
-  const isFocusActivity = Boolean(currentSection && currentActivity);
+  const isFocusActivity = Boolean((currentSection && currentActivity) || isFollowAlong);
 
   const renderContent = () => {
     if (isTeacherMode && currentUser?.role === 'superadmin') {
@@ -119,7 +122,12 @@ function App() {
     }
 
     if (isFollowAlong) {
-      return <FollowAlongPrayer onBack={() => setIsFollowAlong(false)} />;
+      return (
+        <FollowAlongPrayer
+          initialPrayer={followAlongInitialPrayer}
+          onBack={() => setIsFollowAlong(false)}
+        />
+      );
     }
 
     if (currentSection) {
@@ -155,7 +163,7 @@ function App() {
           <SectionSelector
             onSelectSection={handleSelectSection}
             onOpenTeacherMode={handleOpenTeacherMode}
-            onOpenFollowAlong={() => setIsFollowAlong(true)}
+            onOpenFollowAlong={() => setIsHomePrayerPickerOpen(true)}
           />
         );
       case 'guides':
@@ -173,7 +181,7 @@ function App() {
           <SectionSelector
             onSelectSection={handleSelectSection}
             onOpenTeacherMode={handleOpenTeacherMode}
-            onOpenFollowAlong={() => setIsFollowAlong(true)}
+            onOpenFollowAlong={() => setIsHomePrayerPickerOpen(true)}
           />
         );
     }
@@ -219,7 +227,7 @@ function App() {
   }
 
   return (
-    <div className={`app-container layout-${layoutOption} ${isLearningView ? 'is-learning-mode' : ''} ${isFocusActivity && !isLearningView ? 'is-activity-focus' : ''}`}>
+    <div className={`app-container layout-${layoutOption} ${isLearningView ? 'is-learning-mode' : ''} ${isFocusActivity && !isLearningView ? 'is-activity-focus' : ''} ${isFollowAlong ? 'is-follow-along-mode' : ''}`}>
       {!isFocusActivity && (
         <SideNavBar
           activeTab={activeTab}
@@ -256,6 +264,16 @@ function App() {
       <AuthModal />
       <AvatarCustomizerModal />
       <OnboardingFlow currentUser={currentUser} onCompleteRedirect={handleOnboardingRedirect} />
+      <PrayerPickerSheet
+        isOpen={isHomePrayerPickerOpen}
+        selectedPrayerId={null}
+        onSelectPrayer={(prayer) => {
+          setFollowAlongInitialPrayer(prayer);
+          setIsHomePrayerPickerOpen(false);
+          setIsFollowAlong(true);
+        }}
+        onClose={() => setIsHomePrayerPickerOpen(false)}
+      />
 
       <style>{`
         .main-wrapper {
@@ -337,6 +355,12 @@ function App() {
 
         .app-container.is-activity-focus .activity-top-bar {
           margin-bottom: 12px;
+        }
+
+        .app-container.is-follow-along-mode .main-canvas {
+          margin: 0 !important;
+          padding: 0 !important;
+          max-width: 100% !important;
         }
 
         @media (max-width: 768px) {

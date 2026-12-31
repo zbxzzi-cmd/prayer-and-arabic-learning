@@ -46,6 +46,7 @@
   --color-inverse-on-surface:        #f2f0ed;
 
   /* ── Typography ──────────────────────────────────────────────────────── */
+  --font-display:  'Newsreader', Georgia, serif;
   --font-headline: 'Manrope', system-ui, sans-serif;
   --font-body:     'Inter', system-ui, sans-serif;
   --font-arabic:   'Amiri', serif;
@@ -80,13 +81,17 @@
 }
 
 /* ── Base ────────────────────────────────────────────────────────────────── */
+html {
+  overflow-x: clip;
+}
+
 body {
   font-family: var(--font-body);
   background-color: var(--color-background);
   color: var(--color-on-surface);
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 h1, h2, h3, h4, .font-headline {

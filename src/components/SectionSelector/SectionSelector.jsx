@@ -581,6 +581,8 @@ const SectionSelector = ({ onSelectSection, onOpenTeacherMode, onOpenFollowAlong
                     display: flex;
                     justify-content: space-between;
                     align-items: flex-end;
+                    flex-wrap: wrap;
+                    gap: 12px;
                 }
 
                 .journey-title {
@@ -616,11 +618,33 @@ const SectionSelector = ({ onSelectSection, onOpenTeacherMode, onOpenFollowAlong
                 .mode-pills-row {
                     display: inline-flex;
                     align-items: center;
+                    flex-wrap: wrap;
+                    max-width: 100%;
                     background: var(--color-surface-container-low, #fcfaf6);
                     border: 1.5px solid color-mix(in srgb, var(--color-outline-variant, #ccc) 30%, transparent);
                     border-radius: 999px;
                     padding: 3px;
                     gap: 4px;
+                }
+
+                @media (max-width: 520px) {
+                    .cta-inner {
+                        padding: 22px 18px;
+                        gap: 16px;
+                    }
+                    .cta-left {
+                        gap: 14px;
+                    }
+                    .cta-icon-box {
+                        width: 60px;
+                        height: 60px;
+                    }
+                    .cta-title {
+                        font-size: 1.35rem;
+                    }
+                    .bento-module-card {
+                        padding: 22px 18px;
+                    }
                 }
 
                 .journey-mode-pill {

@@ -1019,9 +1019,9 @@ const GuidedRepetition = ({ section, onComplete }) => {
                         </div>
                     )}
 
-                    <main className="focus-area">
+                    <div className="focus-area">
                         {renderContent()}
-                    </main>
+                    </div>
 
                     <div className="controls-area">
                         {micError && <p className="self-mic-error">{micError}</p>}
