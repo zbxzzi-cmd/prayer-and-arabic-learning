@@ -46,7 +46,7 @@
   --color-inverse-on-surface:        #f2f0ed;
 
   /* ── Typography ──────────────────────────────────────────────────────── */
-  --font-display:  'Newsreader', Georgia, serif;
+  --font-display:  'Cormorant Garamond', Georgia, serif;
   --font-headline: 'Manrope', system-ui, sans-serif;
   --font-body:     'Inter', system-ui, sans-serif;
   --font-arabic:   'Amiri', serif;

@@ -71,11 +71,11 @@
 .prayer-sheet-title {
   font-family: var(--font-display, Georgia, serif);
   font-weight: 600;
-  font-size: 1.5rem;
-  line-height: 1.2;
+  font-size: 1.62rem;
+  line-height: 1.18;
   color: var(--color-primary);
   margin: 0;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.005em;
 }
 
 .prayer-sheet-subtitle {
@@ -180,7 +180,7 @@
 
 .prayer-option-name {
   font-family: var(--font-display, Georgia, serif);
-  font-size: 1.12rem;
+  font-size: 1.22rem;
   font-weight: 600;
   color: var(--color-on-surface, #1b1c1a);
   line-height: 1.2;
@@ -337,9 +337,9 @@
 
 .prayer-guide-heading {
   font-family: var(--font-display, Georgia, serif);
-  font-size: 1.5rem;
+  font-size: 1.62rem;
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.18;
   color: var(--color-primary);
   margin: 0;
 }
@@ -372,7 +372,7 @@
 
 .prayer-window-title {
   font-family: var(--font-display, Georgia, serif);
-  font-size: 1.04rem;
+  font-size: 1.14rem;
   font-weight: 600;
   color: var(--color-primary);
 }

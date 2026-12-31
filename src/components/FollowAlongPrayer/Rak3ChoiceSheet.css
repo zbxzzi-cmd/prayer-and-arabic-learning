@@ -70,9 +70,9 @@
 
 .rak3-sheet-title {
   font-family: var(--font-display, Georgia, serif);
-  font-size: 1.35rem;
+  font-size: 1.46rem;
   font-weight: 600;
-  line-height: 1.22;
+  line-height: 1.2;
   color: var(--color-primary);
   margin: 0;
 }
@@ -160,7 +160,7 @@
 
 .rak3-option-title {
   font-family: var(--font-display, Georgia, serif);
-  font-size: 1.08rem;
+  font-size: 1.18rem;
   font-weight: 600;
   color: var(--color-on-surface, #1b1c1a);
 }

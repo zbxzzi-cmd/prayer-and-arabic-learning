@@ -26,7 +26,6 @@ function renderShaddahText(text) {
 
 const POSTURE_IMAGE_STORAGE_KEY = 'salat_posture_images';
 const DISPLAY_PREFS_STORAGE_KEY = 'salat_follow_display_prefs';
-const DISPLAY_FONT_PREVIEW_KEY = 'salat_preview_display_font';
 const RAK3_PROMPTED_KEY = 'salat_rak3_prompted_v1';
 
 const COURTYARD_LEAF_MAP = {
@@ -687,13 +686,6 @@ const FollowAlongPrayer = ({ onBack, initialPrayer = DAILY_PRAYERS[0] }) => {
   const [isSuperAdmin, setIsSuperAdmin] = useState(() => AuthService.isSuperAdmin());
   const [openPopover, setOpenPopover] = useState(null); // null | 'aa' | 'key'
   const [isPrayerPickerOpen, setIsPrayerPickerOpen] = useState(false);
-  const [previewDisplayFont, setPreviewDisplayFont] = useState(() => {
-    try {
-      return localStorage.getItem(DISPLAY_FONT_PREVIEW_KEY) || 'newsreader';
-    } catch {
-      return 'newsreader';
-    }
-  });
   const [activeThemeId, setActiveThemeId] = useState(() => localStorage.getItem('app-theme') || 'emerald');
   const [courtyardLeafUrl, setCourtyardLeafUrl] = useState(() =>
     getCourtyardLeafUrl(localStorage.getItem('app-theme') || 'emerald')
@@ -729,30 +721,6 @@ const FollowAlongPrayer = ({ onBack, initialPrayer = DAILY_PRAYERS[0] }) => {
     setIsDarkTheme(isBackgroundDark());
     setCourtyardLeafUrl(getCourtyardLeafUrl(activeThemeId));
   }, [activeThemeId]);
-
-  // Apply temporary Superadmin-only display serif comparison (--font-display)
-  useEffect(() => {
-    if (!isSuperAdmin) {
-      document.documentElement.style.removeProperty('--font-display');
-      return;
-    }
-    const fontStack = previewDisplayFont === 'cormorant'
-      ? "'Cormorant Garamond', Georgia, serif"
-      : "'Newsreader', Georgia, serif";
-    document.documentElement.style.setProperty('--font-display', fontStack);
-    return () => {
-      document.documentElement.style.removeProperty('--font-display');
-    };
-  }, [isSuperAdmin, previewDisplayFont]);
-
-  const handleSelectPreviewFont = (fontId) => {
-    setPreviewDisplayFont(fontId);
-    try {
-      localStorage.setItem(DISPLAY_FONT_PREVIEW_KEY, fontId);
-    } catch {
-      // Ignore
-    }
-  };
 
   // Dismiss Aa / ع popovers on outside tap or Escape
   useEffect(() => {
@@ -1236,28 +1204,6 @@ const FollowAlongPrayer = ({ onBack, initialPrayer = DAILY_PRAYERS[0] }) => {
                         {opt.label}
                       </button>
                     ))}
-                  </div>
-                </div>
-              )}
-
-              {isSuperAdmin && (
-                <div className="follow-popover-section follow-popover-section--admin">
-                  <span className="follow-popover-heading">Heading Serif Preview (Admin)</span>
-                  <div className="follow-serif-toggle" role="group" aria-label="Display serif font preview">
-                    <button
-                      type="button"
-                      className={`follow-serif-opt ${previewDisplayFont === 'newsreader' ? 'active' : ''}`}
-                      onClick={() => handleSelectPreviewFont('newsreader')}
-                    >
-                      Newsreader
-                    </button>
-                    <button
-                      type="button"
-                      className={`follow-serif-opt ${previewDisplayFont === 'cormorant' ? 'active' : ''}`}
-                      onClick={() => handleSelectPreviewFont('cormorant')}
-                    >
-                      Cormorant
-                    </button>
                   </div>
                 </div>
               )}

@@ -231,8 +231,9 @@
 
 .follow-prayer-trigger-name {
   font-family: var(--font-display, Georgia, serif);
-  font-size: 1rem;
+  font-size: 1.08rem;
   font-weight: 600;
+  letter-spacing: 0.005em;
   color: var(--color-primary);
   line-height: 1.2;
 }
@@ -383,16 +384,14 @@
   cursor: not-allowed;
 }
 
-/* Reading Order & Temporary Superadmin Font Comparison Toggle */
-.follow-order-toggle,
-.follow-serif-toggle {
+/* Reading Order Toggle */
+.follow-order-toggle {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 6px;
 }
 
-.follow-order-opt,
-.follow-serif-opt {
+.follow-order-opt {
   padding: 7px 10px;
   border-radius: 10px;
   border: 1px solid color-mix(in srgb, var(--color-outline-variant, #bfc9c5) 50%, transparent);
@@ -406,7 +405,6 @@
 }
 
 .follow-order-opt.active,
-.follow-serif-opt.active,
 .follow-rak3-opt.active {
   border-color: var(--color-primary);
   background: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface-container-lowest, #FFFFFF));
@@ -450,7 +448,7 @@
 
 .key-guide-title {
   font-family: var(--font-display, Georgia, serif);
-  font-size: 1.05rem;
+  font-size: 1.16rem;
   font-weight: 600;
   color: var(--color-primary);
 }
@@ -624,21 +622,22 @@
 
 .follow-posture-heading {
   font-family: var(--font-display, Georgia, serif);
-  font-size: 1rem;
+  font-size: 1.12rem;
   font-weight: 600;
+  letter-spacing: 0.005em;
   color: var(--color-primary);
-  line-height: 1.3;
+  line-height: 1.28;
 }
 
 .follow-step-title,
 .follow-scroll-title {
   font-family: var(--font-display, Georgia, serif);
-  font-size: 1.35rem;
+  font-size: 1.48rem;
   font-weight: 600;
   color: var(--color-on-surface, #1b1c1a);
   margin: 0;
   text-align: center;
-  line-height: 1.25;
+  line-height: 1.22;
 }
 
 /* ── Melted, Borderless Posture Visual Slot ────────────────────────────── */
@@ -812,20 +811,21 @@
 
 .follow-translit {
   font-family: var(--font-display, Georgia, serif);
-  font-size: 1.32rem;
-  line-height: 1.45;
+  font-size: 1.42rem;
+  line-height: 1.42;
+  letter-spacing: 0.005em;
   color: var(--color-primary);
   margin: 0;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .follow-translation {
   font-family: var(--font-display, Georgia, serif);
-  font-size: 1.06rem;
-  line-height: 1.5;
+  font-size: 1.16rem;
+  line-height: 1.48;
   color: var(--color-on-surface-variant, #3f4946);
   margin: 0;
-  font-weight: 400;
+  font-weight: 500;
   font-style: italic;
 }
 
@@ -970,8 +970,9 @@
 
 .follow-surah-subheader span {
   font-family: var(--font-display, Georgia, serif);
-  font-size: 0.98rem;
+  font-size: 1.08rem;
   font-weight: 600;
+  letter-spacing: 0.005em;
   color: var(--color-primary);
   white-space: nowrap;
 }
@@ -1055,8 +1056,9 @@
 
 .follow-transition-meta {
   font-family: var(--font-display, Georgia, serif);
-  font-size: 0.98rem;
+  font-size: 1.08rem;
   font-weight: 600;
+  letter-spacing: 0.005em;
   color: var(--color-primary);
   text-align: left;
 }
@@ -1209,7 +1211,7 @@
 
 .follow-complete-title {
   font-family: var(--font-display, Georgia, serif);
-  font-size: 1.85rem;
+  font-size: 2rem;
   font-weight: 600;
   color: var(--color-primary);
   margin: 0;

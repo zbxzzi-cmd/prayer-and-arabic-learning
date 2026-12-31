@@ -55,10 +55,8 @@ Do **NOT** propose, build, or reintroduce any of the following discarded ideas:
 
 ### Typography (`--font-display`, `--font-body`, `--font-arabic`)
 * **Editorial Display Serif (`--font-display`) — 100% Offline Bundled via `@fontsource`:**
-  * Install **both** packages locally via `npm` (Latin subset only) during Wave 1 for live side-by-side testing:
-    * `@fontsource/newsreader` (weights `400`, `500`, `600`) — **default**.
-    * `@fontsource/cormorant-garamond` (weights `500`, `600` — intentionally skipping `400` so strokes never look faint on mobile screens).
-  * Include a **temporary Superadmin-only** `Newsreader | Cormorant` quick-toggle inside Prayer Sanctuary's `Aa` popover to compare both serifs directly next to live `Amiri` Arabic. Once the final serif is chosen, uninstall the unused package to keep the offline PWA bundle lean.
+  * **Finalized:** `@fontsource/cormorant-garamond` (Latin subset only: `500`, `500-italic`, `600`, `600-italic` — intentionally skipping `400` so strokes stay crisp on mobile screens and bundling true italics for translations).
+  * `@fontsource/newsreader` and the temporary Superadmin comparison toggle have been removed to keep the offline PWA bundle lean.
 * **UI Controls & Body (`--font-body` / `--font-headline`):** Keep `Inter` / `Manrope` for crisp small labels, controls, and transliteration.
 * **Arabic Script (`--font-arabic`):** Keep `Amiri` large, high-contrast, and completely unobstructed by background art so *tashkeel* stays razor-sharp.
 * **App-Wide Serif vs. Sans-Serif Rule:** **Prayer Sanctuary verse cards** keep the all-serif book feel (`--font-display` on posture/Surah titles, transliteration, and italic translation alongside `Amiri` Arabic, with sans-serif only on UI chrome/buttons), while the **rest of the app** (`Learn`, `Library`, `Activity Hub`, `Profile`, `Home`, sheets) uses **Editorial Serif (`--font-display`) strictly for headings/section titles** paired with **clean sans-serif (`Inter`/`Manrope`) for subtitles, body text, buttons, and labels**.
@@ -108,9 +106,9 @@ Do **NOT** propose, build, or reintroduce any of the following discarded ideas:
 ## 5. Phased Implementation Roadmap (Step 3 Waves)
 
 ### Wave 1 — Prayer Sanctuary Overhaul + Shared Editorial Foundation + 3 Mobile Fixes *(ACTIVE)*
-1. **Shared Font Foundation:**
-   * Bundle `@fontsource/newsreader` (`400`, `500`, `600`) and `@fontsource/cormorant-garamond` (`500`, `600`) locally; set `--font-display` default to `Newsreader`.
-   * Add temporary **Superadmin-only** `Newsreader | Cormorant` toggle at the bottom of `FollowAlongPrayer`'s `Aa` popover.
+1. **Shared Font Foundation *(Finalized)*:**
+   * Bundled `@fontsource/cormorant-garamond` (`500`, `500-italic`, `600`, `600-italic`, Latin subset) locally as the sole `--font-display` serif (`'Cormorant Garamond', Georgia, serif`).
+   * Uninstalled `@fontsource/newsreader` and removed the temporary Superadmin comparison toggle from `FollowAlongPrayer`.
 2. **Prayer Sanctuary (`FollowAlongPrayer`) Overhaul (`390×844`):**
    * **Editorial Typography & Theme-Token Polish:**
      * Apply `--font-display` (editorial serif) to **prayer titles, posture headings, and Surah/section labels** inside Prayer Sanctuary; keep UI controls in clean sans-serif (`Inter`/`Manrope`) and keep `Amiri` Arabic large, crisp, and untouched.
@@ -124,7 +122,7 @@ Do **NOT** propose, build, or reintroduce any of the following discarded ideas:
    * **Decluttered Top Bar + Floating Popovers:**
      * Row 1: `←` Back + borderless `Fajr · 2 rak'ahs ▾` (with `2 rak'ahs` in primary dark ink, auto-hiding smoothly in place during Focus Mode playback) on the left | **`Aa`** & **`ع`** buttons on the right.
      * Row 2: Centered underlined **`Scroll | Focus`** tabs with a whisper-thin bottom hairline.
-     * `Aa` popover holds `Arabic`, `Transliteration`, `Translation` checkboxes + `-`/`+` size controls, **`Reading order`** (`Arabic first | Transliteration first`, defaulting to `Arabic first`), and the temporary Superadmin `Newsreader | Cormorant` toggle. `ع` popover holds interactive `Pronunciation Key`. Opening one closes the other; outside tap dismisses.
+     * `Aa` popover holds `Arabic`, `Transliteration`, `Translation` checkboxes + `-`/`+` size controls and **`Reading order`** (`Arabic first | Transliteration first`, defaulting to `Arabic first`). `ع` popover holds interactive `Pronunciation Key`. Opening one closes the other; outside tap dismisses.
    * **Reusable `PrayerPickerSheet` Component:**
      * Lists all **5 daily prayers in chronological dawn-to-night order** with plain-English time cues (`Fajr`, `Dhuhr`, `Asr`, `Maghrib`, `Isha`), mapping `Dhuhr`, `Asr`, and `Isha` directly to the existing 4-rak'ah step/audio engine.
      * Uses airy white hairline-divided rows, a flat hairline-separated *"New to the 5 daily prayers?"* button, and a dedicated sticky-header *"Five Quiet Meetings With Allah"* guide view.
